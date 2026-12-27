@@ -1,10 +1,12 @@
-# Tilt Kart
+# TV Games
 
-A kart race on one big screen, with phones as the steering wheels. It runs entirely in the browser and is hosted on GitHub Pages.
+Games for one big screen, with phones as the controllers. They run entirely in the browser and are hosted on GitHub Pages. The front page (`index.html`, `landing.css`, `landing.js`) lists the games and takes join codes; each game has its own folder.
 
-## Play
+## Canadian Driver
 
-1. Open the site on a TV or a computer everyone can see and choose **Show the race here**. It shows a 4-digit code.
+A kart race with phones as the steering wheels, in `canadian-driver/`.
+
+1. Open the site on a TV or a computer everyone can see, pick **Canadian Driver**, then **Show the race here**. It shows a 4-digit code.
 2. On each phone, open the same site, type the code, add a name, pick a kart color and tap **Join**. If someone already has that color, you get the next free one. iPhones ask for motion access; allow it. Up to four can play.
 3. The first player taps **Start race**. Three laps.
 
@@ -18,6 +20,28 @@ Phones without a motion sensor get steering buttons. On a computer, the arrow ke
 
 Phones and the big screen should be on the same Wi-Fi. They talk directly to each other over WebRTC; [PeerJS](https://peerjs.com)'s free public server is only used to introduce them.
 
+## Not Uno
+
+A color-matching card game for two to ten, in `cards/`. The TV is the table, and each hand is on its owner's phone.
+
+1. On the TV, pick **Not Uno**, then **Set the table here**. It shows a 4-digit code.
+2. On each phone, open the same site, type the code, add a name and tap **Join**. Anyone who joins mid-round is dealt in on the next one.
+3. The first player picks what to play to (500, 200 or a single round) and taps **Deal**.
+
+Match the last card by color, or by number or symbol, or play a wild. The tablecloth and every phone turn the color in play, and each color also has its own shape. If you can't or don't want to play, draw a card; if it fits, you may play it straight away.
+
+- Down to one card? Tap **Last card!** as you play your second-to-last card or right after. If someone taps **Catch** first, you draw two.
+- **Wild +4** is only allowed when you have no card of the color in play, but nobody stops you bluffing. The next player can challenge: if you were bluffing you draw 4, and if not they draw 6.
+- Whoever goes out scores everyone else's cards: face value for numbers, 20 for skip, reverse and +2, and 50 for wilds.
+
+A phone that locks or drops out gets its hand back when it returns. If its turn comes up while it's away, the table waits 15 seconds, then draws for it. Refreshing the TV ends the game.
+
+## Adding a game
+
+1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
+2. Copy the `<a class="game">` block in the front page's `index.html`, with a 2000×1125 poster in the game's folder.
+3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Canadian Driver uses 1 to 4 and Not Uno 5 to 9, so the next game needs some of theirs.
+
 ## Hosting
 
 There is no build step. In the repository, go to Settings → Pages, choose **Deploy from a branch**, and pick the branch and the `/ (root)` folder.
@@ -26,11 +50,16 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 
 | Path | What it does |
 | --- | --- |
-| `js/sim/` | Track, kart handling and race rules. No display code. Handling numbers are in `TUNING` in `kart.js`; the track is the `CORNERS` list in `track.js`, and the jumps are `JUMPS` there. |
-| `js/host.js`, `js/render.js`, `js/sound.js` | The big screen: running the race, drawing it, and its sounds (all generated, no audio files) |
-| `js/music.js` | The race and menu tunes, written out as notes |
-| `js/controller.js`, `js/tilt.js` | The phone |
-| `js/net.js` | Rooms and codes |
-| `vendor/` | three.js 0.188, PeerJS 1.5.5, qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
+| `canadian-driver/js/sim/` | Track, kart handling and race rules. No display code. Handling numbers are in `TUNING` in `kart.js`; the track is the `CORNERS` list in `track.js`, and the jumps are `JUMPS` there. |
+| `canadian-driver/js/host.js`, `canadian-driver/js/render.js`, `canadian-driver/js/sound.js` | The big screen: running the race, drawing it, and its sounds (all generated, no audio files) |
+| `canadian-driver/js/music.js` | The race and menu tunes, written out as notes |
+| `canadian-driver/js/controller.js`, `canadian-driver/js/tilt.js` | The phone |
+| `canadian-driver/js/net.js` | Rooms and codes |
+| `cards/js/rules.js` | The card game's rules. No display or network code. |
+| `cards/js/host.js`, `cards/js/sound.js` | The TV: runs the game, draws the table, and sends each phone only its own cards |
+| `cards/js/phone.js`, `cards/js/layout.js` | The hand on the phone |
+| `cards/js/art.js` | The card faces, drawn as SVG. The card game's title font is Bagel Fat One (OFL), in `cards/fonts/`. |
+| `cards/js/net.js` | The card game's rooms and codes |
+| `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5, qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site.
+Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.

@@ -1,12 +1,9 @@
-// Rooms. GitHub Pages can only serve files, so the phones talk straight to the
-// big screen over WebRTC. PeerJS's free public server introduces them to each
-// other using the 4-digit code; no game data passes through it.
+// Rooms. The phones talk straight to the big screen over WebRTC. PeerJS's free
+// public server introduces them using the 4-digit code; no game data passes through it.
 
-import { pickColor, makeLook } from './players.js';
-
-const PREFIX = 'patrickpoulin-tilt-kart-v1-';
-export const MAX_PLAYERS = 4;
-const PLAYER_GONE = 12000; // ms of silence before a lobby seat is freed
+const PREFIX = 'patrickpoulin-cards-v1-';
+export const NAME_LENGTH = 10;
+export const QUIET = 8000; // ms of silence before a phone counts as away
 
 // For local testing: ?broker=9000 uses a PeerServer on this computer.
 function peerOptions() {
@@ -16,16 +13,22 @@ function peerOptions() {
   }
   return {};
 }
-
 const newPeer = (id) => (id ? new window.Peer(id, peerOptions()) : new window.Peer(peerOptions()));
-const randomCode = () => String(1000 + Math.floor(Math.random() * 9000));
+
+// The first digit tells the front page which game a code belongs to. This one has 5 to 9.
+const randomCode = () => String(5000 + Math.floor(Math.random() * 5000));
+
+export function cleanName(raw) {
+  const text = String(raw ?? '').replace(/[\p{C}\s]+/gu, ' ').trim();
+  return Array.from(text).slice(0, NAME_LENGTH).join('').trim();
+}
 
 // ---- Big screen ----
 
-// Events: code(code), trouble(isTrouble), join(player, isReturning), leave(player), command(player, name)
-export function hostRoom(events) {
-  const players = new Map(); // slot -> player
-  let peer = null, retry = 1000;
+// Events: code(code), trouble(isTrouble), join(player, isReturning), message(player, msg)
+export function hostRoom(maxPlayers, events) {
+  const players = new Map(); // id -> { id, token, name, conn, seen }
+  let peer = null, retry = 1000, nextId = 1;
 
   function open(code) {
     peer = newPeer(PREFIX + code);
@@ -57,88 +60,65 @@ export function hostRoom(events) {
         if (!player) {
           conn.send({ t: 'full' });
           setTimeout(() => conn.close(), 500);
-          return;
         }
-        conn.send({ t: 'welcome', slot: player.slot, color: player.color, name: player.look.name });
         return;
       }
       if (!player || player.conn !== conn) return;
       player.seen = performance.now();
-      if (msg.t === 'i' && msg.n > player.n) {
-        player.n = msg.n;
-        const steer = Number(msg.s);
-        player.input = {
-          steer: Number.isFinite(steer) ? Math.max(-1, Math.min(1, steer)) : 0,
-          gas: !!msg.g, brake: !!msg.b, drift: !!msg.d,
-        };
-      } else if (msg.t === 'start') {
-        events.command(player, 'start');
-      }
+      if (msg.t !== 'ping') events.message(player, msg);
     });
     conn.on('close', () => { if (player && player.conn === conn) player.conn = null; });
     conn.on('error', () => {});
   }
 
-  function dress(player, msg) {
-    const taken = [...players.values()].filter((p) => p !== player).map((p) => p.color);
-    player.color = pickColor(msg.color, taken);
-    player.look = makeLook(msg.name, player.color);
+  function freeName(wanted, id) {
+    const base = cleanName(wanted) || `Player ${id}`;
+    const taken = [...players.values()].map((p) => p.name.toLowerCase());
+    let name = base;
+    for (let n = 2; taken.includes(name.toLowerCase()); n++) name = `${base} ${n}`;
+    return name;
   }
 
   function seat(msg, conn) {
     const token = String(msg.token);
-    // A phone that dropped out gets its own kart back.
-    const known = [...players.values()].find((p) => p.token === token);
-    if (known) {
-      if (known.conn) known.conn.close();
-      Object.assign(known, { conn, n: 0, seen: performance.now() });
-      dress(known, msg);
-      events.join(known, true);
-      return known;
+    // A phone that dropped out gets its own hand back.
+    let player = [...players.values()].find((p) => p.token === token);
+    const returning = !!player;
+    if (returning) {
+      const old = player.conn;
+      Object.assign(player, { conn, seen: performance.now() });
+      old?.close();
+    } else {
+      if (players.size >= maxPlayers) return null;
+      const id = nextId++;
+      player = { id, token, name: freeName(msg.name, id), conn, seen: performance.now() };
+      players.set(id, player);
     }
-    for (let slot = 0; slot < MAX_PLAYERS; slot++) {
-      if (players.has(slot)) continue;
-      const player = { slot, token, conn, n: 0, seen: performance.now(), input: null };
-      dress(player, msg);
-      players.set(slot, player);
-      events.join(player, false);
-      return player;
-    }
-    return null;
+    conn.send({ t: 'welcome', id: player.id, name: player.name });
+    events.join(player, returning);
+    return player;
   }
 
   open(randomCode());
 
+  const isAway = (p) => !p.conn || performance.now() - p.seen > QUIET;
   return {
     players,
-    leader: () => [...players.values()].filter((p) => p.conn).sort((a, b) => a.slot - b.slot)[0] || null,
-    // Controls go neutral if a phone has gone quiet, so a kart never drives off by itself.
-    inputs() {
-      const now = performance.now(), out = {};
-      for (const p of players.values()) if (p.conn && p.input && now - p.seen < 700) out[p.slot] = p.input;
-      return out;
-    },
-    send(slot, msg) {
-      const conn = players.get(slot)?.conn;
-      if (conn?.open) conn.send(msg);
-    },
-    dropAbsent() {
-      const now = performance.now();
-      for (const p of [...players.values()]) {
-        if (now - p.seen < PLAYER_GONE) continue;
-        p.conn?.close();
-        players.delete(p.slot);
-        events.leave(p);
-      }
+    isAway,
+    leader: () => [...players.values()].find((p) => !isAway(p)) || null,
+    send(player, msg) { if (player.conn?.open) player.conn.send(msg); },
+    remove(player) {
+      players.delete(player.id);
+      const { conn } = player;
+      setTimeout(() => conn?.close(), 500);
     },
   };
 }
 
 // ---- Phone ----
 
-// Events: status('connecting' | 'joined' | 'lost' | 'full' | 'no-room' | 'blocked' | 'offline'), message(msg)
-// `me` is { name, color }, as chosen on the join screen.
-export function joinRoom(code, me, events) {
+// Events: status('joined' | 'lost' | 'full' | 'no-room' | 'blocked' | 'offline'), message(msg)
+export function joinRoom(code, name, events) {
   const token = myToken();
   let peer = null, conn = null, joined = false, over = false, heard = 0, timer = null, attempt = 0, drops = 0;
 
@@ -153,8 +133,8 @@ export function joinRoom(code, me, events) {
     peer.on('open', () => {
       if (!current()) return;
       introduced = true;
-      conn = peer.connect(PREFIX + code, { serialization: 'json', reliable: false });
-      conn.on('open', () => { if (current()) conn.send({ t: 'hello', token, ...me }); });
+      conn = peer.connect(PREFIX + code, { serialization: 'json', reliable: true });
+      conn.on('open', () => { if (current()) conn.send({ t: 'hello', token, name }); });
       conn.on('data', (msg) => {
         if (!current()) return;
         heard = performance.now();
@@ -162,7 +142,6 @@ export function joinRoom(code, me, events) {
         if (msg.t === 'welcome') {
           joined = true;
           drops = 0;
-          if (Number.isInteger(msg.color)) me = { ...me, color: msg.color }; // keep it if we reconnect
           clearTimeout(timer);
           events.status('joined');
         }
@@ -187,37 +166,39 @@ export function joinRoom(code, me, events) {
 
   function lost() {
     attempt++; // ignore anything still arriving from the old connection
-    if (++drops > 12) { stop(); events.status('no-room'); return; } // the big screen has gone
+    if (++drops > 40) { stop(); events.status('no-room'); return; } // the big screen has gone
     events.status('lost');
     clearTimeout(timer);
-    timer = setTimeout(connect, 1500);
+    timer = setTimeout(connect, drops === 1 ? 200 : 1500);
     heard = 0;
   }
 
-  // The big screen talks several times a second, so silence means trouble.
-  const watch = setInterval(() => {
-    if (joined && heard && performance.now() - heard > 4000) lost();
+  // The big screen talks every second, so silence means trouble.
+  const beat = setInterval(() => {
+    if (!joined || !heard) return;
+    if (performance.now() - heard > 5000) lost();
+    else if (conn?.open) conn.send({ t: 'ping' });
   }, 1000);
 
   function stop() {
     over = true;
     clearTimeout(timer);
-    clearInterval(watch);
+    clearInterval(beat);
     peer?.destroy();
   }
 
   addEventListener('pagehide', () => peer?.destroy());
   addEventListener('pageshow', (e) => { if (e.persisted && joined && !over) lost(); });
 
-  events.status('connecting');
   connect();
   return { send(msg) { if (!over && conn?.open) conn.send(msg); }, stop };
 }
 
+// Kept for good on this phone, so scanning the code again picks up the same hand.
 function myToken() {
   const make = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
   try {
-    return sessionStorage.token || (sessionStorage.token = make());
+    return localStorage.cardsToken || (localStorage.cardsToken = make());
   } catch {
     return make(); // storage blocked, e.g. private browsing
   }

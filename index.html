@@ -2,83 +2,57 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
-<title>Tilt Kart</title>
-<meta name="description" content="A kart race on your big screen. Every phone is a steering wheel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TV Games</title>
+<meta name="description" content="Games for the big screen. Your phone is the controller.">
 <meta name="theme-color" content="#2a2433">
-<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23fff3dc' d='M0 0h8v8H0z'/><path fill='%23ff5a43' d='M0 0h4v4H0zM4 4h4v4H4z'/></svg>">
-<link rel="stylesheet" href="css/style.css">
-<script src="vendor/peerjs.min.js" defer></script>
-<script type="module" src="js/main.js"></script>
+<script>
+// Join links from before each game had its own page: send them on, code and all.
+if (/[?&]code=\d{4}(&|$)/.test(location.search)) location.replace('canadian-driver/' + location.search);
+</script>
+<link rel="stylesheet" href="landing.css">
 </head>
-<body data-view="home">
+<body>
 
-<main id="home">
-  <h1>Tilt Kart</h1>
-  <div class="ways">
-    <form id="join" novalidate>
-      <h2>Playing on this phone?</h2>
-      <label for="code">Type the code from the big screen</label>
-      <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error">
-      <label for="name">Your name</label>
-      <input id="name" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done">
-      <fieldset><legend>Your kart</legend><div id="colors"></div></fieldset>
-      <button id="join-button" type="submit">Join</button>
-      <p id="join-error" class="error" role="alert"></p>
-    </form>
-    <div class="host-way">
-      <h2>Is this the big screen?</h2>
-      <p>Open this page on a TV or computer everyone can see. It shows the race and gives you a code.</p>
-      <button id="host" type="button">Show the race here</button>
-      <p id="host-error" class="error" role="alert"></p>
-    </div>
+<header>
+  <div>
+    <h1>TV Games</h1>
+    <p>Pick a game on the big screen. Your phone is the controller.</p>
   </div>
+  <form id="join" action="canadian-driver/" novalidate>
+    <label for="code">Type the code from the big screen</label>
+    <div class="entry">
+      <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" aria-describedby="join-error">
+      <button type="submit">Join</button>
+    </div>
+    <p id="join-error" role="alert"></p>
+  </form>
+</header>
+
+<main>
+  <a class="game" id="canadian-driver" href="canadian-driver/">
+    <div class="poster">
+      <img src="canadian-driver/poster.webp" srcset="canadian-driver/poster-small.webp 1200w, canadian-driver/poster.webp 2000w" sizes="(max-aspect-ratio: 1/1) 180vw, 100vw" width="2000" height="1125" alt="A red kart flying off a ramp over water, with three more karts behind it and pine trees along the track.">
+      <h2>Canadian Driver</h2>
+    </div>
+    <div class="about">
+      <p>Kart racing for one to four players. Tilt your phone to steer, drift the corners and hit the ramps, or end up in the water.</p>
+      <span class="play">Play</span>
+    </div>
+  </a>
+  <a class="game" id="cards" href="cards/">
+    <div class="poster">
+      <img src="cards/poster.webp" srcset="cards/poster-small.webp 1200w, cards/poster.webp 2000w" sizes="(max-aspect-ratio: 1/1) 180vw, 100vw" width="2000" height="1125" alt="A hand of colorful playing cards fanned out over a red Christmas tablecloth.">
+      <h2>Not Uno</h2>
+    </div>
+    <div class="about">
+      <p>A color-matching card game for two to ten players. The TV is the table, and your hand stays on your phone.</p>
+      <span class="play">Play</span>
+    </div>
+  </a>
 </main>
 
-<section id="screen" hidden>
-  <canvas id="view"></canvas>
-
-  <div id="lobby">
-    <p class="step">On your phone, go to</p>
-    <p id="room-url"></p>
-    <p class="step">and type this code</p>
-    <p id="room-code">····</p>
-    <div class="scan"><div id="qr"></div><p>Or scan this with your phone’s camera.</p></div>
-    <ul id="seats"></ul>
-    <p id="lobby-hint"></p>
-  </div>
-
-  <div id="race-ui">
-    <div id="panes"></div>
-    <canvas id="map" width="400" height="300"></canvas>
-    <div id="count"></div>
-  </div>
-
-  <div id="results">
-    <h2>Results</h2>
-    <ol id="result-list"></ol>
-    <p>Press Race again on your phone. Join with code <b id="room-code-small"></b></p>
-  </div>
-
-  <button id="sound" type="button">Sound on</button>
-  <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
-</section>
-
-<section id="controller" hidden>
-  <div class="press steer" data-press="left">Left</div>
-  <div class="press steer" data-press="right">Right</div>
-  <div class="press brake" data-press="brake">Brake</div>
-  <div class="press drift" data-press="drift">Drift</div>
-  <div class="dash">
-    <p id="pad-name"></p>
-    <div id="pad-wheel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41"/><path d="M10 52h26M64 52h26M50 64v26"/><circle class="hub" cx="50" cy="52" r="14"/><path class="top" d="M43 9h14"/></svg></div>
-    <p id="pad-big"></p>
-    <p id="pad-status"></p>
-    <button id="pad-start" type="button" hidden>Start race</button>
-  </div>
-  <div class="press gas" data-press="gas">Gas</div>
-</section>
-
+<script src="landing.js"></script>
 </body>
 </html>
