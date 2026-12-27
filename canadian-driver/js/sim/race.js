@@ -43,7 +43,7 @@ function stepRace(race, inputs) {
     kart.lap = Math.max(kart.lap, Math.floor(kart.distance / race.track.length) + 1);
     if (race.phase === 'racing' && kart.finishTime === null && kart.lap > race.laps) {
       kart.finishTime = race.time;
-      race.firstFinish ??= race.time;
+      if (race.firstFinish == null) race.firstFinish = race.time;
     }
   }
   for (let i = 0; i < race.karts.length; i++) {
@@ -67,9 +67,10 @@ function stepRace(race, inputs) {
 
 // Karts in finishing order, best first.
 export function standings(race) {
+  const finish = (k) => (k.finishTime === null ? Infinity : k.finishTime);
   return [...race.karts].sort((a, b) => {
     if (a.finishTime !== null || b.finishTime !== null) {
-      return (a.finishTime ?? Infinity) - (b.finishTime ?? Infinity) || b.distance - a.distance;
+      return finish(a) - finish(b) || b.distance - a.distance;
     }
     return b.distance - a.distance;
   });

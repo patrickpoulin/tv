@@ -1,4 +1,6 @@
 // Front page: either become the big screen, or join one with its code.
+// Everything the TV loads (all but controller.js and tilt.js) must run in the old Chrome built into
+// Samsung TVs, back to version 69: no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
 import { askForMotion } from './tilt.js';
 import { COLORS, NAME_LENGTH, cleanName } from './players.js';
 
@@ -57,7 +59,7 @@ $('join').addEventListener('submit', async (event) => {
   }
   const me = { name: cleanName($('name').value), color: Number(new FormData($('join')).get('color')) };
   const motion = askForMotion(); // before anything else, while the tap still counts
-  document.activeElement?.blur();
+  if (document.activeElement) document.activeElement.blur();
   try { localStorage.me = JSON.stringify(me); } catch { /* storage blocked */ }
   $('join-button').disabled = true;
   $('join-button').textContent = 'Joining';

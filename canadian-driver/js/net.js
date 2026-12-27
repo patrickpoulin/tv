@@ -51,9 +51,12 @@ export function hostRoom(events) {
 
   function welcome(conn) {
     let player = null;
-    conn.on('data', (msg) => {
+    const receive = (msg) => {
       if (!msg || typeof msg !== 'object') return;
       if (msg.t === 'hello' && !player) {
+        // In older Chrome the first message can beat the 'open' event, and anything sent
+        // before then is lost. So answer once the connection can carry it.
+        if (!conn.open) { conn.on('open', () => receive(msg)); return; }
         player = seat(msg, conn);
         if (!player) {
           conn.send({ t: 'full' });
@@ -75,7 +78,8 @@ export function hostRoom(events) {
       } else if (msg.t === 'start') {
         events.command(player, 'start');
       }
-    });
+    };
+    conn.on('data', receive);
     conn.on('close', () => { if (player && player.conn === conn) player.conn = null; });
     conn.on('error', () => {});
   }
@@ -120,14 +124,14 @@ export function hostRoom(events) {
       return out;
     },
     send(slot, msg) {
-      const conn = players.get(slot)?.conn;
-      if (conn?.open) conn.send(msg);
+      const player = players.get(slot);
+      if (player && player.conn && player.conn.open) player.conn.send(msg);
     },
     dropAbsent() {
       const now = performance.now();
       for (const p of [...players.values()]) {
         if (now - p.seen < PLAYER_GONE) continue;
-        p.conn?.close();
+        if (p.conn) p.conn.close();
         players.delete(p.slot);
         events.leave(p);
       }
@@ -148,7 +152,7 @@ export function joinRoom(code, me, events) {
     const mine = ++attempt;
     const current = () => mine === attempt && !over;
     clearTimeout(timer);
-    peer?.destroy();
+    if (peer) peer.destroy();
     let introduced = false;
     peer = newPeer();
     peer.on('open', () => {
@@ -204,15 +208,15 @@ export function joinRoom(code, me, events) {
     over = true;
     clearTimeout(timer);
     clearInterval(watch);
-    peer?.destroy();
+    if (peer) peer.destroy();
   }
 
-  addEventListener('pagehide', () => peer?.destroy());
+  addEventListener('pagehide', () => { if (peer) peer.destroy(); });
   addEventListener('pageshow', (e) => { if (e.persisted && joined && !over) lost(); });
 
   events.status('connecting');
   connect();
-  return { send(msg) { if (!over && conn?.open) conn.send(msg); }, stop };
+  return { send(msg) { if (!over && conn && conn.open) conn.send(msg); }, stop };
 }
 
 function myToken() {

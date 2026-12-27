@@ -9,6 +9,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23fff3dc' d='M0 0h8v8H0z'/><path fill='%23ff5a43' d='M0 0h4v4H0zM4 4h4v4H4z'/></svg>">
 <link rel="stylesheet" href="css/style.css">
+<script>
+// three.js uses these to free memory. Older TV browsers don't have them, and the race runs fine without.
+window.FinalizationRegistry = window.FinalizationRegistry || class { register() {} unregister() {} };
+window.WeakRef = window.WeakRef || class { constructor(target) { this.target = target; } deref() { return this.target; } };
+</script>
 <script src="../vendor/peerjs.min.js" defer></script>
 <script type="module" src="js/main.js"></script>
 </head>
