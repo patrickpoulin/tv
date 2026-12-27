@@ -4,6 +4,7 @@ import { hostRoom, MAX_PLAYERS } from './net.js';
 import { PLAYERS, ordinal } from './players.js';
 import { createRenderer } from './render.js';
 import { createSound } from './sound.js';
+import { createMusic } from './music.js';
 import { createTrack } from './sim/track.js';
 import { createRace, advanceRace, standings, formatTime } from './sim/race.js';
 
@@ -147,6 +148,13 @@ export function startHost() {
     }));
   }
 
+  // Silence for the countdown and the finish tune; a faster beat once anyone is on the last lap.
+  function playMusic() {
+    if (mode !== 'race') audio?.music.play('menu');
+    else if (race.phase !== 'racing') audio?.music.play(null);
+    else audio?.music.play('race', race.karts.some((k) => k.lap >= race.laps));
+  }
+
   // ---- Phones ----
 
   function tellPhones() {
@@ -192,6 +200,7 @@ export function startHost() {
         if (race.phase === 'finished' && (ended += dt) > RESULTS_DELAY) showResults();
       }
     }
+    playMusic();
     renderer.draw(race, mode, panes, dt);
 
     if ((sinceTell += dt) > 0.12) { sinceTell = 0; tellPhones(); }
@@ -225,6 +234,7 @@ function createAudio() {
   if (!Context) { $('sound').hidden = true; return null; }
   const ctx = new Context();
   const sound = createSound(ctx);
+  const music = createMusic(ctx, sound.output);
   const wake = () => { if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); };
   wake();
   // If the browser held sound back, the next click or key press lets it through.
@@ -232,13 +242,17 @@ function createAudio() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) ctx.suspend(); else wake(); });
 
   const button = $('sound');
+  const settings = ['Sound on', 'Music off', 'Sound off'];
+  let setting = 0;
   const toggle = () => {
-    sound.mute(!sound.muted);
-    button.textContent = sound.muted ? 'Sound off' : 'Sound on';
+    setting = (setting + 1) % settings.length;
+    music.mute(setting > 0);
+    sound.mute(setting === 2);
+    button.textContent = settings[setting];
   };
   button.addEventListener('click', toggle);
   addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !e.repeat) toggle(); });
-  return { sound };
+  return { sound, music };
 }
 
 function createMap(canvas, track) {

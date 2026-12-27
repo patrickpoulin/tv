@@ -17,7 +17,7 @@ export function createSound(ctx) {
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
 
-  let voices = [], race = null, lastCount = 0, raceOver = false, muted = false;
+  let voices = [], race = null, lastCount = 0, raceOver = false;
 
   // ---- One-off sounds ----
 
@@ -187,11 +187,10 @@ export function createSound(ctx) {
 
   return {
     follow,
+    output: master,
     joined(slot) { [392, 523 + slot * 60].forEach((f, n) => tone(f, { at: n * 0.09, length: 0.2, volume: 0.22 })); },
     quiet() { clearVoices(); race = null; },
-    get muted() { return muted; },
     mute(on) {
-      muted = on;
       master.gain.setTargetAtTime(on ? 0 : 0.7, ctx.currentTime, 0.02);
     },
   };

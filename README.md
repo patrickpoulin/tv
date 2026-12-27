@@ -10,7 +10,7 @@ A kart race on one big screen, with phones as the steering wheels. It runs entir
 
 Hold the phone sideways and turn it like a wheel. Hold **Gas** to go; **Brake** slows you, then reverses. Hold **Drift** while turning to slide round tight corners. Hold it long enough for the sparks to turn blue, then orange, and letting go gives a short burst of speed.
 
-Sound plays from the big screen. Click **Sound on** or press M there to mute it.
+Sound plays from the big screen. Click **Sound on** or press M there to turn off the music, and again to turn off everything.
 
 Phones without a motion sensor get steering buttons. On a computer, the arrow keys drive and Space drifts.
 
@@ -26,6 +26,7 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | --- | --- |
 | `js/sim/` | Track, kart handling and race rules. No display code. Handling numbers are in `TUNING` in `kart.js`; the track is the `CORNERS` list in `track.js`. |
 | `js/host.js`, `js/render.js`, `js/sound.js` | The big screen: running the race, drawing it, and its sounds (all generated, no audio files) |
+| `js/music.js` | The race and menu tunes, written out as notes |
 | `js/controller.js`, `js/tilt.js` | The phone |
 | `js/net.js` | Rooms and codes |
 | `vendor/` | three.js 0.188, PeerJS 1.5.5, qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
