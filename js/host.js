@@ -3,6 +3,7 @@ import qrcode from '../vendor/qrcode.mjs';
 import { hostRoom, MAX_PLAYERS } from './net.js';
 import { PLAYERS, ordinal } from './players.js';
 import { createRenderer } from './render.js';
+import { createSound } from './sound.js';
 import { createTrack } from './sim/track.js';
 import { createRace, advanceRace, standings, formatTime } from './sim/race.js';
 
@@ -14,14 +15,15 @@ export function startHost() {
   const renderer = createRenderer($('view'), track);
   let mode = 'lobby'; // lobby -> race -> results -> race ...
   let race = createRace(track, []);
-  let ended = 0, sinceTell = 0, sinceTidy = 0, panes = [], last = performance.now();
+  let ended = 0, sinceTell = 0, sinceTidy = 0, panes = [], pans = {}, last = performance.now();
   const bumps = {};
+  const audio = createAudio();
   const drawMap = createMap($('map'), track);
 
   const room = hostRoom({
     code: showCode,
     trouble(on) { $('trouble').hidden = !on; },
-    join: seatsChanged,
+    join(player) { seatsChanged(); audio?.sound.joined(player.slot); },
     leave: seatsChanged,
     command(player, name) {
       if (name === 'start' && mode !== 'race' && player === room.leader()) startRace();
@@ -45,6 +47,7 @@ export function startHost() {
 
   function backToLobby() {
     mode = 'lobby';
+    audio?.sound.quiet();
     $('screen').dataset.mode = mode;
     seatsChanged();
   }
@@ -97,6 +100,8 @@ export function startHost() {
       const [place, lap, charge, notice] = el.children;
       return { slot: k.slot, x, y, w, h, el, place, lap, charge, notice };
     });
+    // Each kart is heard from its own side of the screen.
+    pans = Object.fromEntries(panes.map((p) => [p.slot, n === 1 ? 0 : p.x > 0 ? 0.6 : -0.6]));
     $('panes').replaceChildren(...panes.map((p) => p.el));
     $('screen').dataset.players = n;
   }
@@ -180,7 +185,8 @@ export function startHost() {
       for (const k of race.karts) k.steer = inputs[k.slot]?.steer ?? 0;
     } else {
       advanceRace(race, inputs, dt);
-      for (const k of race.karts) if (k.bump > 6) bumps[k.slot] = Math.max(bumps[k.slot] || 0, k.bump);
+      for (const k of race.karts) if (k.hit > 6) bumps[k.slot] = Math.max(bumps[k.slot] || 0, k.hit);
+      audio?.sound.follow(race, pans);
       if (mode === 'race') {
         showRace();
         if (race.phase === 'finished' && (ended += dt) > RESULTS_DELAY) showResults();
@@ -211,6 +217,28 @@ export function startHost() {
   stayAwake();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) stayAwake(); });
   document.documentElement.requestFullscreen?.().catch(() => {});
+}
+
+// Sound, its on/off button, and the browser's rules about when it may play.
+function createAudio() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) { $('sound').hidden = true; return null; }
+  const ctx = new Context();
+  const sound = createSound(ctx);
+  const wake = () => { if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); };
+  wake();
+  // If the browser held sound back, the next click or key press lets it through.
+  for (const type of ['pointerdown', 'keydown']) addEventListener(type, wake);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) ctx.suspend(); else wake(); });
+
+  const button = $('sound');
+  const toggle = () => {
+    sound.mute(!sound.muted);
+    button.textContent = sound.muted ? 'Sound off' : 'Sound on';
+  };
+  button.addEventListener('click', toggle);
+  addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !e.repeat) toggle(); });
+  return { sound };
 }
 
 function createMap(canvas, track) {

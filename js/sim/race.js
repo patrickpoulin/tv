@@ -18,6 +18,7 @@ export function createRace(track, slots, { laps = LAPS } = {}) {
 
 // `inputs` maps a slot to { steer, gas, brake, drift }.
 export function advanceRace(race, inputs, seconds) {
+  for (const kart of race.karts) kart.hit = 0;
   race.leftover += Math.min(seconds, 0.1); // after a stall, slow down rather than jump
   while (race.leftover >= STEP) {
     race.leftover -= STEP;
@@ -52,6 +53,7 @@ function stepRace(race, inputs) {
       if (a.finishTime === null && b.finishTime === null) collideKarts(a, b);
     }
   }
+  for (const kart of race.karts) kart.hit = Math.max(kart.hit, kart.bump);
 
   if (race.phase === 'racing') {
     const allHome = race.karts.every((k) => k.finishTime !== null);

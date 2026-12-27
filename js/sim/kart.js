@@ -47,6 +47,7 @@ export function createKart(slot, spot) {
     offRoad: false,
     wrongWay: 0,      // seconds spent going backwards
     bump: 0,          // strength of the last hit this step
+    hit: 0,           // strongest hit since the display last looked
     finishTime: null,
   };
 }

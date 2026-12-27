@@ -86,7 +86,9 @@ h1 { font-weight: 800; font-style: italic; font-size: clamp(72px, 15vw, 210px); 
 #result-list li { counter-increment: place; display: flex; align-items: baseline; gap: 2vh; padding: 1.4vh 0; border-top: .2vh solid var(--road); font-size: 4.6vh; font-variant-numeric: tabular-nums; }
 #result-list li::before { content: counter(place); width: 1em; }
 #result-list b { color: var(--c); flex: 1; font-weight: 800; font-style: italic; }
-#trouble { position: absolute; right: 2vh; top: 2vh; padding: 1vh 2vh; border-radius: 1vh; background: var(--sun); color: #2e2000; }
+#sound { position: absolute; left: 50%; top: 1.6vh; transform: translateX(-50%); padding: .6vh 1.6vh; border-radius: 1vh; background: var(--night); font-size: 2.2vh; }
+#screen:not([data-mode='race']) #sound { left: auto; right: 2vh; transform: none; }
+#trouble { position: absolute; right: 2vh; top: 7vh; padding: 1vh 2vh; border-radius: 1vh; background: var(--sun); color: #2e2000; }
 
 /* Phone */
 #controller {
