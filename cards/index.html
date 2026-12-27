@@ -8,9 +8,16 @@
 <meta name="theme-color" content="#1d1730">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect x='6' width='28' height='40' rx='5' fill='%231d1730'/><circle cx='14' cy='13' r='5' fill='%23f4483c'/><circle cx='26' cy='13' r='5' fill='%23ffc01f'/><rect x='9' y='22' width='10' height='10' rx='1' fill='%232fb55d'/><path d='M26 20l7 7-7 7-7-7z' fill='%234189f7'/></svg>">
-<link rel="stylesheet" href="css/style.css">
-<script src="../vendor/peerjs.min.js" defer></script>
-<script type="module" src="js/main.js"></script>
+<link rel="stylesheet" href="css/style.css?v=3">
+<script>
+// A TV has no developer tools, so show what went wrong on the screen itself.
+window.onerror = function (message, file, line) {
+  var box = document.getElementById('crash');
+  if (box) { box.hidden = false; box.textContent = 'Something went wrong: ' + message + ' (' + String(file).split('/').pop() + ':' + line + ')'; }
+};
+</script>
+<script src="../vendor/peerjs.min.js?v=3" defer></script>
+<script type="module" src="js/main.js?v=3"></script>
 </head>
 <body data-view="home">
 
@@ -87,5 +94,6 @@
   <footer id="actions"></footer>
 </section>
 
+<p id="crash" hidden></p>
 </body>
 </html>
