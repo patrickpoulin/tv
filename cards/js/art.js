@@ -39,7 +39,7 @@ const four = (scale, gap) => Object.keys(PAINT).map((color, i) => (
 // `chosen` is the color picked for a wild that has been played.
 export function cardFace(card, chosen) {
   const wild = card.color === null;
-  const color = card.color ?? chosen;
+  const color = card.color || chosen;
   let middle, corner;
   if (!wild) {
     middle = `<g fill="${STOCK}">${SHAPES[color]}</g>${glyph(card.kind, card.kind === 'draw2' ? 44 : 56)}`;
@@ -62,4 +62,4 @@ export const cardBack = () => `<svg class="card" viewBox="0 0 100 150" aria-hidd
 <g transform="translate(50 75)">${four(0.4, 18)}</g></svg>`;
 
 const KIND_NAMES = { skip: 'skip', reverse: 'reverse', draw2: '+2', wild: 'wild', wild4: 'wild +4' };
-export const cardName = (card) => [card.color, KIND_NAMES[card.kind] ?? card.kind].filter((x) => x !== null).join(' ');
+export const cardName = (card) => [card.color, KIND_NAMES[card.kind] || card.kind].filter((x) => x !== null).join(' ');

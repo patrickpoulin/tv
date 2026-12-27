@@ -1,4 +1,6 @@
 // Front page: either become the table, or join one with its code.
+// Everything the TV loads (all but phone.js and layout.js) must run in the old Chrome built into
+// Samsung TVs, back to version 69: no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
 import { NAME_LENGTH, cleanName } from './net.js';
 import { GAME_NAME } from './name.js';
 import { cardFace } from './art.js';
@@ -54,7 +56,7 @@ $('join').addEventListener('submit', async (event) => {
     return;
   }
   const name = cleanName($('name').value);
-  document.activeElement?.blur();
+  if (document.activeElement) document.activeElement.blur();
   try { localStorage.me = JSON.stringify({ ...saved, name }); } catch { /* storage blocked */ }
   $('join-error').textContent = '';
   $('join-button').disabled = true;

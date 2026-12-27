@@ -19,7 +19,7 @@ const newPeer = (id) => (id ? new window.Peer(id, peerOptions()) : new window.Pe
 const randomCode = () => String(5000 + Math.floor(Math.random() * 5000));
 
 export function cleanName(raw) {
-  const text = String(raw ?? '').replace(/[\p{C}\s]+/gu, ' ').trim();
+  const text = String(raw == null ? '' : raw).replace(/[\p{C}\s]+/gu, ' ').trim();
   return Array.from(text).slice(0, NAME_LENGTH).join('').trim();
 }
 
@@ -53,9 +53,12 @@ export function hostRoom(maxPlayers, events) {
 
   function welcome(conn) {
     let player = null;
-    conn.on('data', (msg) => {
+    const receive = (msg) => {
       if (!msg || typeof msg !== 'object') return;
       if (msg.t === 'hello' && !player) {
+        // In older Chrome the first message can beat the 'open' event, and anything sent
+        // before then is lost. So answer once the connection can carry it.
+        if (!conn.open) { conn.on('open', () => receive(msg)); return; }
         player = seat(msg, conn);
         if (!player) {
           conn.send({ t: 'full' });
@@ -66,7 +69,8 @@ export function hostRoom(maxPlayers, events) {
       if (!player || player.conn !== conn) return;
       player.seen = performance.now();
       if (msg.t !== 'ping') events.message(player, msg);
-    });
+    };
+    conn.on('data', receive);
     conn.on('close', () => { if (player && player.conn === conn) player.conn = null; });
     conn.on('error', () => {});
   }
@@ -87,7 +91,7 @@ export function hostRoom(maxPlayers, events) {
     if (returning) {
       const old = player.conn;
       Object.assign(player, { conn, seen: performance.now() });
-      old?.close();
+      if (old) old.close();
     } else {
       if (players.size >= maxPlayers) return null;
       const id = nextId++;
@@ -106,11 +110,11 @@ export function hostRoom(maxPlayers, events) {
     players,
     isAway,
     leader: () => [...players.values()].find((p) => !isAway(p)) || null,
-    send(player, msg) { if (player.conn?.open) player.conn.send(msg); },
+    send(player, msg) { if (player.conn && player.conn.open) player.conn.send(msg); },
     remove(player) {
       players.delete(player.id);
       const { conn } = player;
-      setTimeout(() => conn?.close(), 500);
+      if (conn) setTimeout(() => conn.close(), 500);
     },
   };
 }
@@ -127,7 +131,7 @@ export function joinRoom(code, name, events) {
     const mine = ++attempt;
     const current = () => mine === attempt && !over;
     clearTimeout(timer);
-    peer?.destroy();
+    if (peer) peer.destroy();
     let introduced = false;
     peer = newPeer();
     peer.on('open', () => {
@@ -177,21 +181,21 @@ export function joinRoom(code, name, events) {
   const beat = setInterval(() => {
     if (!joined || !heard) return;
     if (performance.now() - heard > 5000) lost();
-    else if (conn?.open) conn.send({ t: 'ping' });
+    else if (conn && conn.open) conn.send({ t: 'ping' });
   }, 1000);
 
   function stop() {
     over = true;
     clearTimeout(timer);
     clearInterval(beat);
-    peer?.destroy();
+    if (peer) peer.destroy();
   }
 
-  addEventListener('pagehide', () => peer?.destroy());
+  addEventListener('pagehide', () => { if (peer) peer.destroy(); });
   addEventListener('pageshow', (e) => { if (e.persisted && joined && !over) lost(); });
 
   connect();
-  return { send(msg) { if (!over && conn?.open) conn.send(msg); }, stop };
+  return { send(msg) { if (!over && conn && conn.open) conn.send(msg); }, stop };
 }
 
 // Kept for good on this phone, so scanning the code again picks up the same hand.
