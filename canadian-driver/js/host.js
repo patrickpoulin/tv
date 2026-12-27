@@ -1,5 +1,5 @@
 // The big screen: runs the race, draws it, and tells each phone how it's doing.
-import qrcode from '../vendor/qrcode.mjs';
+import qrcode from '../../vendor/qrcode.mjs';
 import { hostRoom, MAX_PLAYERS } from './net.js';
 import { ordinal } from './players.js';
 import { createRenderer } from './render.js';
@@ -69,7 +69,8 @@ export function startHost() {
     const url = location.href.split(/[?#]/)[0];
     $('room-code').textContent = code;
     $('room-code-small').textContent = code;
-    $('room-url').textContent = url.replace(/^https?:\/\//, '').replace(/(index\.html|\/)$/, '');
+    // The games' front page also takes codes, and is quicker to type than this game's own address.
+    $('room-url').textContent = new URL('..', url).href.replace(/^https?:\/\//, '').replace(/\/$/, '');
     const join = new URL(url);
     for (const [k, v] of new URLSearchParams(location.search)) join.searchParams.set(k, v);
     join.searchParams.set('code', code);

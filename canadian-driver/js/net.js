@@ -18,7 +18,8 @@ function peerOptions() {
 }
 
 const newPeer = (id) => (id ? new window.Peer(id, peerOptions()) : new window.Peer(peerOptions()));
-const randomCode = () => String(1000 + Math.floor(Math.random() * 9000));
+// 1000 to 4999. The front page sends phones to a game by the code's first digit; see landing.js.
+const randomCode = () => String(1000 + Math.floor(Math.random() * 4000));
 
 // ---- Big screen ----
 

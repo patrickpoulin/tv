@@ -1,5 +1,5 @@
 // Draws a race with three.js. Reads the race, never changes it.
-import * as THREE from '../vendor/three.min.js';
+import * as THREE from '../../vendor/three.min.js';
 import { COLORS } from './players.js';
 import { MAX_PLAYERS } from './net.js';
 import { RAMP } from './sim/track.js';
