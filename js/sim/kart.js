@@ -14,8 +14,8 @@ export const TUNING = {
   turnRate: 1.25,       // radians per second at full lock
   driftMinSpeed: 14,
   driftMinSteer: 0.18,
-  driftTurnBase: 1.05,  // turn rate mid-drift with the wheel straight
-  driftTurnSteer: 0.75, // how much steering tightens or widens a drift
+  driftTurnBase: 0.9,   // turn rate mid-drift with the wheel straight
+  driftTurnSteer: 0.62, // how much steering tightens or widens a drift
   driftSlip: 0.5,       // how far the kart visibly swings out
   driftSpeed: 0.95,
   chargeTimes: [0.9, 2.0],
