@@ -13,7 +13,7 @@ export const COLORS = [
 export const NAME_LENGTH = 10;
 
 export function cleanName(raw) {
-  const text = String(raw ?? '').replace(/[\p{C}\s]+/gu, ' ').trim();
+  const text = String(raw == null ? '' : raw).replace(/[\p{C}\s]+/gu, ' ').trim();
   return Array.from(text).slice(0, NAME_LENGTH).join('').trim();
 }
 

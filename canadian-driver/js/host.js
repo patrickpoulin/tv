@@ -10,6 +10,7 @@ import { createRace, advanceRace, standings, formatTime } from './sim/race.js';
 
 const $ = (id) => document.getElementById(id);
 const RESULTS_DELAY = 2.5;
+const refill = (el, ...children) => { el.textContent = ''; el.append(...children); };
 
 export function startHost() {
   const track = createTrack();
@@ -27,7 +28,7 @@ export function startHost() {
     join(player, returning) {
       if (returning && race.looks[player.slot]) { race.looks[player.slot] = player.look; dressPanes(); }
       seatsChanged();
-      if (!returning) audio?.sound.joined(player.slot);
+      if (!returning && audio) audio.sound.joined(player.slot);
     },
     leave: seatsChanged,
     command(player, name) {
@@ -42,7 +43,8 @@ export function startHost() {
   // Looks are kept with the race, so results still make sense if someone leaves.
   function newRace(who) {
     const made = createRace(track, who);
-    made.looks = Object.fromEntries(who.map((slot) => [slot, room.players.get(slot).look]));
+    made.looks = {};
+    for (const slot of who) made.looks[slot] = room.players.get(slot).look;
     return made;
   }
   const slots = () => [...room.players.keys()].sort();
@@ -58,7 +60,7 @@ export function startHost() {
 
   function backToLobby() {
     mode = 'lobby';
-    audio?.sound.quiet();
+    if (audio) audio.sound.quiet();
     $('screen').dataset.mode = mode;
     seatsChanged();
   }
@@ -81,9 +83,9 @@ export function startHost() {
   }
 
   function showSeats() {
-    $('seats').replaceChildren(...Array.from({ length: MAX_PLAYERS }, (_, slot) => {
+    refill($('seats'), ...Array.from({ length: MAX_PLAYERS }, (_, slot) => {
       const li = document.createElement('li');
-      const look = room.players.get(slot)?.look;
+      const look = room.players.has(slot) && room.players.get(slot).look;
       if (look) {
         li.style.setProperty('--c', look.color);
         li.style.setProperty('--ink', look.ink);
@@ -115,8 +117,9 @@ export function startHost() {
       return { slot: k.slot, x, y, w, h, el, who, place, lap, charge, notice };
     });
     // Each kart is heard from its own side of the screen.
-    pans = Object.fromEntries(panes.map((p) => [p.slot, n === 1 ? 0 : p.x > 0 ? 0.6 : -0.6]));
-    $('panes').replaceChildren(...panes.map((p) => p.el));
+    pans = {};
+    for (const p of panes) pans[p.slot] = n === 1 ? 0 : p.x > 0 ? 0.6 : -0.6;
+    refill($('panes'), ...panes.map((p) => p.el));
     $('screen').dataset.players = n;
     dressPanes();
   }
@@ -136,7 +139,7 @@ export function startHost() {
     for (const pane of panes) {
       const k = race.karts.find((kart) => kart.slot === pane.slot);
       const place = order.indexOf(k) + 1;
-      setText(pane.place, race.karts.length > 1 ? ordinal(place) : formatTime(k.finishTime ?? race.time));
+      setText(pane.place, race.karts.length > 1 ? ordinal(place) : formatTime(k.finishTime == null ? race.time : k.finishTime));
       setText(pane.lap, `Lap ${Math.min(Math.max(1, k.lap), race.laps)} of ${race.laps}`);
       pane.charge.dataset.level = k.driftLevel;
       pane.charge.classList.toggle('on', !!k.driftDir);
@@ -146,7 +149,7 @@ export function startHost() {
       pane.notice.classList.toggle('oops', wet);
       if (wet) notice = 'OH SHIT!';
       else if (k.finishTime !== null) notice = 'Finished';
-      else if (!room.players.get(k.slot)?.conn) notice = 'Phone disconnected';
+      else if (!(room.players.has(k.slot) && room.players.get(k.slot).conn)) notice = 'Phone disconnected';
       else if (k.wrongWay > 0.8) notice = 'Wrong way';
       setText(pane.notice, notice);
     }
@@ -162,7 +165,7 @@ export function startHost() {
     $('screen').dataset.mode = mode;
     const order = standings(race);
     panes = [{ slot: order[0].slot, x: 0.42, y: 0, w: 0.58, h: 1 }]; // follow the winner's victory lap
-    $('result-list').replaceChildren(...order.map((k) => {
+    refill($('result-list'), ...order.map((k) => {
       const li = document.createElement('li');
       li.style.setProperty('--c', race.looks[k.slot].color);
       const name = document.createElement('b'), time = document.createElement('span');
@@ -175,9 +178,10 @@ export function startHost() {
 
   // Silence for the countdown and the finish tune; a faster beat once anyone is on the last lap.
   function playMusic() {
-    if (mode !== 'race') audio?.music.play('menu');
-    else if (race.phase !== 'racing') audio?.music.play(null);
-    else audio?.music.play('race', race.karts.some((k) => k.lap >= race.laps));
+    if (!audio) return;
+    if (mode !== 'race') audio.music.play('menu');
+    else if (race.phase !== 'racing') audio.music.play(null);
+    else audio.music.play('race', race.karts.some((k) => k.lap >= race.laps));
   }
 
   // ---- Phones ----
@@ -216,11 +220,11 @@ export function startHost() {
     const inputs = room.inputs();
 
     if (mode === 'lobby') {
-      for (const k of race.karts) k.steer = inputs[k.slot]?.steer ?? 0;
+      for (const k of race.karts) k.steer = inputs[k.slot] ? inputs[k.slot].steer : 0;
     } else {
       advanceRace(race, inputs, dt);
       for (const k of race.karts) if (k.hit > 6) bumps[k.slot] = Math.max(bumps[k.slot] || 0, k.hit);
-      audio?.sound.follow(race, pans);
+      if (audio) audio.sound.follow(race, pans);
       if (mode === 'race') {
         showRace();
         if (race.phase === 'finished' && (ended += dt) > RESULTS_DELAY) showResults();
@@ -248,10 +252,12 @@ export function startHost() {
   showSeats();
   requestAnimationFrame(frame);
 
-  const stayAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
+  const stayAwake = () => { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); };
   stayAwake();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) stayAwake(); });
-  document.documentElement.requestFullscreen?.().catch(() => {});
+  const page = document.documentElement;
+  const full = page.requestFullscreen && page.requestFullscreen(); // older browsers return no promise
+  if (full) full.catch(() => {});
 }
 
 // Sound, its on/off button, and the browser's rules about when it may play.
