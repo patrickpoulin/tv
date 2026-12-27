@@ -5,7 +5,7 @@ import { ordinal } from './players.js';
 import { createRenderer } from './render.js';
 import { createSound } from './sound.js';
 import { createMusic } from './music.js';
-import { createTrack } from './sim/track.js';
+import { createTrack, RAMP } from './sim/track.js';
 import { createRace, advanceRace, standings, formatTime } from './sim/race.js';
 
 const $ = (id) => document.getElementById(id);
@@ -141,7 +141,10 @@ export function startHost() {
       pane.charge.classList.toggle('on', !!k.driftDir);
       pane.charge.firstChild.style.transform = `scaleX(${Math.min(1, k.driftCharge / 2)})`;
       let notice = '';
-      if (k.finishTime !== null) notice = 'Finished';
+      const wet = k.sunk > 0;
+      pane.notice.classList.toggle('oops', wet);
+      if (wet) notice = 'OH SHIT!';
+      else if (k.finishTime !== null) notice = 'Finished';
       else if (!room.players.get(k.slot)?.conn) notice = 'Phone disconnected';
       else if (k.wrongWay > 0.8) notice = 'Wrong way';
       setText(pane.notice, notice);
@@ -195,6 +198,7 @@ export function startHost() {
           time: done ? formatTime(k.finishTime) : '',
           drift: k.driftDir ? k.driftLevel + 1 : 0,
           boost: k.boost > 0,
+          wet: k.sunk > 0,
           bump: Math.round(bumps[k.slot] || 0),
         });
         bumps[k.slot] = 0;
@@ -286,11 +290,18 @@ function createMap(canvas, track) {
   const path = new Path2D();
   track.points.forEach((p, i) => path[i ? 'lineTo' : 'moveTo'](...at(p)));
   path.closePath();
+  const gaps = track.jumps.map((j) => [
+    at(track.place(j.at + RAMP.length - 2)), at(track.place(j.at + RAMP.length + RAMP.gap + 2)),
+  ]);
   return (race) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.lineJoin = 'round';
     ctx.lineWidth = 22; ctx.strokeStyle = '#2a2433'; ctx.stroke(path);
     ctx.lineWidth = 12; ctx.strokeStyle = '#fff3dc'; ctx.stroke(path);
+    for (const [from, to] of gaps) {
+      ctx.beginPath(); ctx.moveTo(...from); ctx.lineTo(...to);
+      ctx.lineWidth = 12; ctx.strokeStyle = '#2d9fc4'; ctx.stroke();
+    }
     for (const k of race.karts) {
       ctx.beginPath();
       ctx.arc(...at(k), 13, 0, Math.PI * 2);

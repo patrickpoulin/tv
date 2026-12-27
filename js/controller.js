@@ -11,7 +11,7 @@ export function startController(code, wanted, motionAllowed, page) {
   const tilt = createTilt();
   const touched = new Set(), keyed = new Set();
   const held = (name) => touched.has(name) || keyed.has(name);
-  let everJoined = false, seq = 0, steerButtons = 0, swapped = '', state = { phase: 'lobby' };
+  let everJoined = false, seq = 0, steerButtons = 0, swapped = '', wasWet = false, state = { phase: 'lobby' };
 
   const room = joinRoom(code, wanted, {
     status(status) {
@@ -146,6 +146,8 @@ export function startController(code, wanted, motionAllowed, page) {
     if (phase === 'waiting') { big.textContent = ''; status.textContent = 'Race under way. You’re in the next one.'; }
     if (phase === 'countdown') { big.textContent = 'Ready'; status.textContent = 'Watch the big screen'; }
     if (phase === 'racing') { big.textContent = ordinal(place); status.textContent = `Lap ${lap} of ${laps}`; }
+    if (phase === 'racing' && state.wet) { big.textContent = 'OH SHIT!'; status.textContent = 'Back in a moment'; }
+    root.classList.toggle('wet', phase === 'racing' && !!state.wet);
     if (phase === 'done') { big.textContent = ordinal(place); status.textContent = time ? `Finished in ${time}` : 'Finished'; }
     if (phase === 'results') {
       big.textContent = place ? ordinal(place) : '';
@@ -156,6 +158,8 @@ export function startController(code, wanted, motionAllowed, page) {
     $('pad-start').textContent = phase === 'results' ? 'Race again' : 'Start race';
     root.dataset.drift = state.drift || 0;
     root.classList.toggle('boosting', !!state.boost);
+    if (state.wet && !wasWet) navigator.vibrate?.([120, 60, 220]);
+    wasWet = !!state.wet;
     if (state.bump) navigator.vibrate?.(Math.min(90, 20 + state.bump * 3));
   }
 

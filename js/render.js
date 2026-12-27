@@ -2,11 +2,12 @@
 import * as THREE from '../vendor/three.min.js';
 import { COLORS } from './players.js';
 import { MAX_PLAYERS } from './net.js';
+import { RAMP } from './sim/track.js';
 
 const C = {
   sky: '#ffd9a8', skyTop: '#4fa3c7', sea: '#2f8fa8', sand: '#f0d3a0', grass: '#7fae4a', verge: '#93c055',
   road: '#4a4358', dash: '#f7ecd8', cream: '#fff3dc', coral: '#ff5a43', trunk: '#8a5a3c',
-  leaf: ['#3f7d3a', '#4f9142', '#2f6b45'], dust: '#e9dcc2', spark: ['#e9dcc2', '#5fc8ff', '#ff9a2e'],
+  leaf: ['#3f7d3a', '#4f9142', '#2f6b45'], dust: '#e9dcc2', water: '#2d9fc4', foam: '#d8f3f7', earth: '#a5784c', spark: ['#e9dcc2', '#5fc8ff', '#ff9a2e'],
 };
 
 const DUST = 220;
@@ -31,7 +32,7 @@ export function createRenderer(canvas, track) {
     return model;
   });
   const cameras = seats.map(() => new THREE.PerspectiveCamera(60, 1, 0.3, 700));
-  const chase = seats.map(() => ({ yaw: null, zoom: 0 }));
+  const chase = seats.map(() => ({ yaw: null, y: 0, zoom: 0, restarts: 0 }));
 
   let quality = Math.min(window.devicePixelRatio || 1, 1.5), slow = 0, clock = 0;
 
@@ -60,10 +61,18 @@ export function createRenderer(canvas, track) {
       m.hop = Math.max(0, m.hop - dt);
       m.root.position.set(
         k.x + Math.sin(k.yaw) * lead,
-        Math.sin((m.hop / 0.22) * Math.PI) * 0.45 + (k.offRoad ? Math.abs(Math.sin(k.distance * 1.7)) * 0.1 : 0),
+        k.y + Math.sin((m.hop / 0.22) * Math.PI) * 0.45 + (k.offRoad ? Math.abs(Math.sin(k.distance * 1.7)) * 0.1 : 0),
         k.z + Math.cos(k.yaw) * lead,
       );
       m.root.rotation.y = k.yaw + k.slip;
+      const climbing = k.airborne || k.vy > 0;
+      const pitch = climbing ? Math.max(-0.5, Math.min(0.4, k.vy / Math.max(14, k.speed))) : k.sunk > 0 ? -0.5 : 0;
+      m.pitch += (pitch - m.pitch) * Math.min(1, dt * 9);
+      m.root.rotation.x = -m.pitch;
+      m.shadow.visible = !k.airborne && k.sunk <= 0;
+      if (k.sunk > 0 && !m.wasSunk) dust.splash(k.x, k.z);
+      m.wasSunk = k.sunk > 0;
+      if (k.ghost > 0 && Math.sin(clock * 30) > 0.3) m.root.visible = false; // blinks while nobody can hit it
       const load = k.steer * Math.min(1, Math.abs(k.speed) / 20);
       m.body.rotation.z = load * 0.09;
       m.driver.rotation.z = -load * 0.22;
@@ -73,7 +82,7 @@ export function createRenderer(canvas, track) {
       m.flame.visible = k.boost > 0;
       m.flame.scale.setScalar(0.8 + Math.random() * 0.5);
 
-      if (dt > 0 && k.speed > 8 && (k.driftDir || k.offRoad) && Math.random() < dt * 70) {
+      if (dt > 0 && k.speed > 8 && (k.driftDir || k.offRoad) && !k.airborne && Math.random() < dt * 70) {
         const colour = k.offRoad ? C.verge : C.spark[k.driftLevel];
         for (const side of [-0.8, 0.8]) {
           const yaw = k.yaw + k.slip;
@@ -84,11 +93,15 @@ export function createRenderer(canvas, track) {
         }
       }
     }
+    for (const m of karts) m.shown = m.root.visible;
     dust.step(dt);
   }
 
   function follow(camera, state, k, race, dt) {
-    if (state.yaw === null) state.yaw = k.yaw;
+    if (state.yaw === null || state.restarts !== k.restarts) {
+      Object.assign(state, { yaw: k.yaw, y: k.y, restarts: k.restarts });
+    }
+    state.y += (Math.max(0, k.y) - state.y) * Math.min(1, dt * 8);
     let d = (k.yaw + k.slip * 0.25 - state.yaw) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2;
     if (d < -Math.PI) d += Math.PI * 2;
@@ -97,8 +110,8 @@ export function createRenderer(canvas, track) {
     const p = karts[k.slot].root.position;
     const sx = Math.sin(state.yaw), sz = Math.cos(state.yaw);
     const back = 6.6 + state.zoom * 0.8;
-    camera.position.set(p.x - sx * back, 3.3, p.z - sz * back);
-    camera.lookAt(p.x + sx * 6, 0.9, p.z + sz * 6);
+    camera.position.set(p.x - sx * back, 3.3 + state.y * 0.8, p.z - sz * back);
+    camera.lookAt(p.x + sx * 6, 0.9 + state.y * 0.55, p.z + sz * 6);
     camera.fov = (camera.aspect < 1.2 ? 66 : 56) + state.zoom * 9;
   }
 
@@ -131,7 +144,7 @@ export function createRenderer(canvas, track) {
       for (const k of race.karts) {
         const m = karts[k.slot].root;
         const away = m.position.distanceTo(camera.position);
-        m.visible = k === kart || mode === 'lobby' || away > 4.6;
+        m.visible = karts[k.slot].shown && (k === kart || mode === 'lobby' || away > 4.6);
         // Names stay readable at a distance. Nobody needs one over their own kart.
         const { tag } = karts[k.slot];
         tag.visible = away < 130 && (k !== kart || mode !== 'race');
@@ -154,7 +167,8 @@ export function createRenderer(canvas, track) {
 const flat = (opts) => new THREE.MeshLambertMaterial({ flatShading: true, ...opts });
 
 // A band following the track between two sideways offsets (and heights).
-function ribbon(track, a, b, colourAt, every = 1) {
+// It stops at the water unless `bridges` is set.
+function ribbon(track, a, b, colourAt, every = 1, bridges = false) {
   const pos = [], col = [], colour = new THREE.Color();
   const n = track.count;
   const edge = (i, [side, y]) => {
@@ -162,6 +176,7 @@ function ribbon(track, a, b, colourAt, every = 1) {
     return [p.x - p.tz * side, y, p.z + p.tx * side];
   };
   for (let i = 0; i < n; i++) {
+    if (!bridges && track.ground((i + 0.5) * track.step, 0).water) continue;
     const c = colourAt(Math.floor(i / every));
     if (!c) continue;
     const A = edge(i, a), B = edge(i, b), A2 = edge(i + 1, a), B2 = edge(i + 1, b);
@@ -193,14 +208,21 @@ function buildWorld(scene, track) {
   const xs = track.points.map((p) => p.x), zs = track.points.map((p) => p.z);
   const mid = { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2 };
   const reach = { x: (Math.max(...xs) - Math.min(...xs)) / 2 + 75, z: (Math.max(...zs) - Math.min(...zs)) / 2 + 75 };
-  const disc = (colour, y, grow) => {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshLambertMaterial({ color: colour }));
+  const disc = (colour, y, grow, holes = true) => {
+    // Drawn flat as (x, -z), then laid down, with a hole wherever water cuts through.
+    const shape = new THREE.Shape();
+    shape.absellipse(mid.x, -mid.z, reach.x + grow, reach.z + grow, 0, Math.PI * 2);
+    if (holes) {
+      for (const jump of track.jumps) {
+        shape.holes.push(new THREE.Path(channel(track, jump).map(([x, z]) => new THREE.Vector2(x, -z))));
+      }
+    }
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(shape, 48), new THREE.MeshLambertMaterial({ color: colour }));
     m.rotation.x = -Math.PI / 2;
-    m.position.set(mid.x, y, mid.z);
-    m.scale.set(reach.x + grow, reach.z + grow, 1);
+    m.position.y = y;
     scene.add(m);
   };
-  disc(C.sea, -0.9, 600);
+  disc(C.sea, -1.1, 600, false);
   disc(C.sand, -0.5, 16);
   disc(C.grass, -0.2, 0);
 
@@ -211,14 +233,91 @@ function buildWorld(scene, track) {
   scene.add(ribbon(track, [-0.16, 0.03], [0.16, 0.03], (i) => (i % 3 === 0 ? C.dash : null), 2));
   for (const s of [-1, 1]) {
     scene.add(ribbon(track, [s * (R - 0.5), 0.04], [s * (R + 0.5), 0.04], (i) => (i % 2 ? C.cream : C.coral), 2));
-    scene.add(ribbon(track, [s * W, -0.2], [s * W, 0.95], (i) => (i % 2 ? C.cream : '#e8d9bd'), 3));
-    scene.add(ribbon(track, [s * W, 0.95], [s * (W + 0.45), 0.95], () => C.coral));
-    scene.add(ribbon(track, [s * (W + 0.45), 0.95], [s * (W + 0.45), -0.2], () => C.cream));
+    scene.add(ribbon(track, [s * W, -0.9], [s * W, 0.95], (i) => (i % 2 ? C.cream : '#e8d9bd'), 3, true));
+    scene.add(ribbon(track, [s * W, 0.95], [s * (W + 0.45), 0.95], () => C.coral, 1, true));
+    scene.add(ribbon(track, [s * (W + 0.45), 0.95], [s * (W + 0.45), -0.9], () => C.cream, 1, true));
   }
 
+  for (const jump of track.jumps) buildJump(scene, track, jump);
   startLine(scene, track);
   cornerBoards(scene, track);
   trees(scene, track, mid, reach);
+}
+
+// Corners of the water crossing, as [x, z], going round.
+function channel(track, jump, reach = track.wallHalf + 7) {
+  const near = jump.at + RAMP.length, far = near + RAMP.gap;
+  // Match the edges of the road pieces, which are one track step long.
+  const snap = (d) => Math.round(d / track.step) * track.step;
+  return [[snap(near), -reach], [snap(near), reach], [snap(far), reach], [snap(far), -reach]].map(([along, side]) => {
+    const p = track.place(along, side);
+    return [p.x, p.z];
+  });
+}
+
+function mesh(triangles, material) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(triangles.flat(2), 3));
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, material);
+}
+const quad = (a, b, c, d) => [[a, b, c], [a, c, d]].flat();
+const twoSided = (colour, opts = {}) => new THREE.MeshLambertMaterial({ color: colour, side: THREE.DoubleSide, ...opts });
+
+function buildJump(scene, track, jump) {
+  // Water, a foam line along each bank, and the banks themselves
+  const [a, b, c, d] = channel(track, jump);
+  const at = ([x, z], y) => [x, y, z];
+  const between = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const level = -0.75;
+  scene.add(mesh(quad(at(a, level), at(b, level), at(c, level), at(d, level)), twoSided(C.water)));
+  scene.add(mesh([
+    quad(at(a, level + 0.02), at(b, level + 0.02), at(between(b, c, 0.05), level + 0.02), at(between(a, d, 0.05), level + 0.02)),
+    quad(at(d, level + 0.02), at(c, level + 0.02), at(between(c, b, 0.05), level + 0.02), at(between(d, a, 0.05), level + 0.02)),
+    ...[[0.3, 0.12, 0.3], [0.55, 0.45, 0.62], [0.4, 0.7, 0.9], [0.75, 0.2, 0.34]].map(([t, from, to]) => {
+      const l = between(a, d, t), r = between(b, c, t), l2 = between(a, d, t + 0.03), r2 = between(b, c, t + 0.03);
+      return quad(at(between(l, r, from), level + 0.02), at(between(l, r, to), level + 0.02), at(between(l2, r2, to), level + 0.02), at(between(l2, r2, from), level + 0.02));
+    }),
+  ].flat(), twoSided(C.foam)));
+  for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]]) {
+    scene.add(mesh(quad(at(p, 0), at(q, 0), at(q, -1.1), at(p, -1.1)), twoSided(C.earth)));
+  }
+
+  // The ramp: a striped wedge over half the road
+  const s = jump.side, R = track.roadHalf, H = RAMP.height, L = RAMP.length;
+  const spot = (along, side, y) => { const p = track.place(along, side, true); return [p.x, y, p.z]; };
+  const strips = 6;
+  for (let i = 0; i < strips; i++) {
+    const t = i / strips, u = (i + 1) / strips;
+    const top = quad(
+      spot(jump.at + t * L, 0, t * H + 0.07), spot(jump.at + t * L, s * R, t * H + 0.07),
+      spot(jump.at + u * L, s * R, u * H + 0.07), spot(jump.at + u * L, 0, u * H + 0.07),
+    );
+    scene.add(mesh(top, twoSided(i % 2 ? C.cream : '#ffc52e')));
+  }
+  for (const side of [0, s * R]) {
+    scene.add(mesh([[spot(jump.at, side, 0), spot(jump.at + L, side, 0), spot(jump.at + L, side, H)]], twoSided(C.coral)));
+  }
+  scene.add(mesh(quad(spot(jump.at + L, 0, -0.6), spot(jump.at + L, s * R, -0.6), spot(jump.at + L, s * R, H), spot(jump.at + L, 0, H)), twoSided(C.coral)));
+
+  // Painted arrows on the ramp's half of the road, early enough to act on
+  for (const back of [6, 13, 20, 27, 34, 41]) {
+    const tip = jump.at - back + 3, mid = s * R / 2;
+    for (const w of [-1, 1]) {
+      scene.add(mesh(quad(
+        spot(tip, mid, 0.05), spot(tip - 1.8, mid, 0.05), spot(tip - 4, mid + w * 2.4, 0.05), spot(tip - 2.2, mid + w * 2.4, 0.05),
+      ), twoSided('#ffc52e')));
+    }
+  }
+
+  // Warning stripes across the half with no ramp
+  const bars = 8;
+  for (let i = 0; i < bars; i++) {
+    const from = -s * (i / bars) * R, to = -s * ((i + 1) / bars) * R;
+    scene.add(mesh(quad(
+      spot(jump.at + L - 2, from, 0.05), spot(jump.at + L - 2, to, 0.05), spot(jump.at + L - 0.1, to, 0.05), spot(jump.at + L - 0.1, from, 0.05),
+    ), twoSided(i % 2 ? '#2a2433' : C.coral)));
+  }
 }
 
 function startLine(scene, track) {
@@ -412,7 +511,9 @@ function buildKart() {
   const tag = createTag();
   root.add(tag);
 
-  return { root, body, driver, paint, tag, look: null, front, wheels, steeringWheel, flame, hop: 0, wasDrifting: false };
+  root.rotation.order = 'YXZ';
+
+  return { root, body, driver, shadow, pitch: 0, wasSunk: false, shown: false, paint, tag, look: null, front, wheels, steeringWheel, flame, hop: 0, wasDrifting: false };
 }
 
 function createDust(scene) {
@@ -431,13 +532,25 @@ function createDust(scene) {
       mesh.setColorAt(i, colour.set(c));
       mesh.instanceColor.needsUpdate = true;
     },
+    splash(x, z) {
+      for (let n = 0; n < 46; n++) {
+        const i = next, a = Math.random() * Math.PI * 2, out = 1 + Math.random() * 4.5;
+        next = (next + 1) % DUST;
+        Object.assign(bits[i], {
+          life: 0.7 + Math.random() * 0.5, x: x + Math.cos(a), y: -0.4, z: z + Math.sin(a),
+          vx: Math.cos(a) * out, vy: 5 + Math.random() * 7, vz: Math.sin(a) * out, spark: true,
+        });
+        mesh.setColorAt(i, colour.set(n % 3 ? C.foam : C.water));
+      }
+      mesh.instanceColor.needsUpdate = true;
+    },
     step(dt) {
       bits.forEach((b, i) => {
         b.life = Math.max(0, b.life - dt);
         b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
         if (b.spark) b.vy -= 12 * dt;
         o.position.set(b.x, b.y, b.z);
-        o.scale.setScalar(b.life === 0 ? 0 : b.spark ? 0.45 : 0.25 + (0.4 - b.life) * 1.3);
+        o.scale.setScalar(b.life === 0 ? 0 : b.spark ? 0.45 + Math.max(0, b.life - 0.35) * 1.1 : 0.25 + (0.4 - b.life) * 1.3);
         o.updateMatrix();
         mesh.setMatrixAt(i, o.matrix);
       });
