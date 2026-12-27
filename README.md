@@ -1,0 +1,31 @@
+# Tilt Kart
+
+A kart race on one big screen, with phones as the steering wheels. It runs entirely in the browser and is hosted on GitHub Pages.
+
+## Play
+
+1. Open the site on a TV or a computer everyone can see and choose **Show the race here**. It shows a 4-digit code.
+2. On each phone, open the same site, type the code and tap **Join**. iPhones ask for motion access; allow it. Up to four can play.
+3. The first player taps **Start race**. Three laps.
+
+Hold the phone sideways and turn it like a wheel. Hold **Gas** to go; **Brake** slows you, then reverses. Hold **Drift** while turning to slide round tight corners. Hold it long enough for the sparks to turn blue, then orange, and letting go gives a short burst of speed.
+
+Phones without a motion sensor get steering buttons. On a computer, the arrow keys drive and Space drifts.
+
+Phones and the big screen should be on the same Wi-Fi. They talk directly to each other over WebRTC; [PeerJS](https://peerjs.com)'s free public server is only used to introduce them.
+
+## Hosting
+
+There is no build step. In the repository, go to Settings → Pages, choose **Deploy from a branch**, and pick the branch and the `/ (root)` folder.
+
+## Code
+
+| Path | What it does |
+| --- | --- |
+| `js/sim/` | Track, kart handling and race rules. No display code. Handling numbers are in `TUNING` in `kart.js`; the track is the `CORNERS` list in `track.js`. |
+| `js/host.js`, `js/render.js` | The big screen |
+| `js/controller.js`, `js/tilt.js` | The phone |
+| `js/net.js` | Rooms and codes |
+| `vendor/` | three.js 0.188, PeerJS 1.5.5, qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
+
+Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site.

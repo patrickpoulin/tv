@@ -1,0 +1,209 @@
+// One kart: gas, brake, steering and drift. No display code in here.
+//
+// Yaw 0 faces +z and x = sin(yaw), z = cos(yaw). With x to the right on a map
+// and z down it, turning right makes yaw smaller, hence the minus signs below.
+
+export const TUNING = {
+  topSpeed: 32,
+  reverseSpeed: 9,
+  accel: 22,
+  brake: 48,
+  coast: 7,
+  grassTopSpeed: 15,
+  grassDrag: 30,
+  turnRate: 1.25,       // radians per second at full lock
+  driftMinSpeed: 14,
+  driftMinSteer: 0.18,
+  driftTurnBase: 1.05,  // turn rate mid-drift with the wheel straight
+  driftTurnSteer: 0.75, // how much steering tightens or widens a drift
+  driftSlip: 0.5,       // how far the kart visibly swings out
+  driftSpeed: 0.95,
+  chargeTimes: [0.9, 2.0],
+  boostTimes: [0.6, 1.3],
+  boostSpeed: 1.28,
+  radius: 1.5,
+};
+
+export const NO_INPUT = Object.freeze({ steer: 0, gas: false, brake: false, drift: false });
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+export function createKart(slot, spot) {
+  return {
+    slot,
+    x: spot.x,
+    z: spot.z,
+    yaw: spot.yaw,    // direction of travel
+    slip: 0,          // extra rotation of the body while drifting
+    speed: 0,
+    steer: 0,
+    index: spot.index,
+    distance: 0,      // metres raced; negative until the start line
+    lap: 0,
+    driftDir: 0,      // -1 left, 1 right, 0 not drifting
+    driftCharge: 0,
+    driftLevel: 0,
+    boost: 0,         // seconds of boost left
+    offRoad: false,
+    wrongWay: 0,      // seconds spent going backwards
+    bump: 0,          // strength of the last hit this step
+    finishTime: null,
+  };
+}
+
+export function stepKart(kart, input, track, dt, tuning = TUNING) {
+  const T = tuning;
+  const target = clamp(input.steer, -1, 1);
+  kart.steer += (target - kart.steer) * Math.min(1, dt * 14);
+  kart.bump = 0;
+
+  updateDrift(kart, input, dt, T);
+
+  // Speed
+  const boosting = kart.boost > 0;
+  kart.boost = Math.max(0, kart.boost - dt);
+  let top = T.topSpeed;
+  if (kart.driftDir) top *= T.driftSpeed;
+  if (kart.offRoad) top = T.grassTopSpeed;
+  if (boosting) top = T.topSpeed * T.boostSpeed; // a boost carries you over grass
+
+  if (input.brake) {
+    if (kart.speed > 0) kart.speed = Math.max(0, kart.speed - T.brake * dt);
+    else kart.speed = Math.max(-T.reverseSpeed, kart.speed - T.accel * 0.5 * dt);
+  } else if (boosting) {
+    kart.speed = Math.min(top, kart.speed + T.accel * 2.2 * dt);
+  } else if (input.gas && kart.speed < top) {
+    // Pull fades with speed, but never so much that top speed is out of reach.
+    const pull = kart.speed < 0 ? 2 : Math.max(0.12, 1 - kart.speed / T.topSpeed);
+    kart.speed = Math.min(top, kart.speed + T.accel * pull * dt);
+  } else if (!input.gas) {
+    const slow = T.coast * dt;
+    kart.speed = Math.abs(kart.speed) <= slow ? 0 : kart.speed - Math.sign(kart.speed) * slow;
+  }
+  if (kart.speed > top) {
+    kart.speed = Math.max(top, kart.speed - (kart.offRoad ? T.grassDrag : T.accel) * dt);
+  }
+
+  // Turning
+  let rate;
+  if (kart.driftDir) {
+    rate = kart.driftDir * T.driftTurnBase + kart.steer * T.driftTurnSteer;
+  } else {
+    const grip = clamp(kart.speed / 9, -1, 1); // no turning on the spot, reversed in reverse
+    rate = kart.steer * T.turnRate * grip;
+  }
+  kart.yaw -= rate * dt;
+  const slipTarget = -kart.driftDir * T.driftSlip * (0.75 + 0.25 * kart.steer * kart.driftDir);
+  kart.slip += (slipTarget - kart.slip) * Math.min(1, dt * 7);
+
+  kart.x += Math.sin(kart.yaw) * kart.speed * dt;
+  kart.z += Math.cos(kart.yaw) * kart.speed * dt;
+
+  followTrack(kart, track, dt, T);
+}
+
+function updateDrift(kart, input, dt, T) {
+  if (kart.driftDir) {
+    if (!input.drift || kart.speed < T.driftMinSpeed * 0.7) {
+      // Letting go pays out whatever the drift has charged. Losing speed does not.
+      if (!input.drift && kart.driftLevel > 0) kart.boost = T.boostTimes[kart.driftLevel - 1];
+      kart.driftDir = 0;
+      kart.driftCharge = 0;
+      kart.driftLevel = 0;
+      return;
+    }
+    // Leaning into the corner charges faster than running wide.
+    kart.driftCharge += dt * (0.8 + 0.4 * kart.steer * kart.driftDir);
+    kart.driftLevel = T.chargeTimes.filter((t) => kart.driftCharge >= t).length;
+  } else if (input.drift && !input.brake && !kart.offRoad
+    && kart.speed > T.driftMinSpeed && Math.abs(kart.steer) > T.driftMinSteer) {
+    kart.driftDir = Math.sign(kart.steer);
+  }
+}
+
+function followTrack(kart, track, dt, T) {
+  let here = track.locate(kart.x, kart.z, kart.index);
+
+  // Barrier: stay inside it, lose speed for a head-on hit, and slide along it otherwise.
+  const limit = track.wallHalf - T.radius;
+  if (Math.abs(here.side) > limit) {
+    const s = Math.sign(here.side);
+    const over = Math.abs(here.side) - limit;
+    const nx = -here.tz * s, nz = here.tx * s; // points out through the wall
+    kart.x -= nx * over;
+    kart.z -= nz * over;
+    const vx = Math.sin(kart.yaw) * kart.speed, vz = Math.cos(kart.yaw) * kart.speed;
+    const into = vx * nx + vz * nz;
+    if (into > 0) {
+      kart.bump = into;
+      kart.speed -= Math.sign(kart.speed) * Math.min(Math.abs(kart.speed), into * 0.35);
+      const forward = (vx * here.tx + vz * here.tz) * Math.sign(kart.speed || 1) >= 0 ? 1 : -1;
+      const wallYaw = Math.atan2(here.tx * forward, here.tz * forward);
+      kart.yaw += angleDelta(kart.yaw, wallYaw) * Math.min(1, dt * 9);
+      if (into > 8) { kart.driftDir = 0; kart.driftCharge = 0; kart.driftLevel = 0; }
+    }
+    here = track.locate(kart.x, kart.z, kart.index);
+  }
+
+  kart.offRoad = Math.abs(here.side) > track.roadHalf + 0.4;
+
+  const total = track.length;
+  const before = ((kart.distance % total) + total) % total;
+  let moved = here.along - before;
+  moved -= Math.round(moved / total) * total;
+  kart.distance += moved;
+  kart.index = here.index;
+
+  const heading = Math.sin(kart.yaw) * here.tx + Math.cos(kart.yaw) * here.tz;
+  kart.wrongWay = heading < -0.3 && kart.speed > 4 ? kart.wrongWay + dt : 0;
+}
+
+export function collideKarts(a, b, tuning = TUNING) {
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const gap = Math.hypot(dx, dz);
+  const min = tuning.radius * 2;
+  if (gap >= min || gap === 0) return;
+  const nx = dx / gap, nz = dz / gap, push = (min - gap) / 2;
+  a.x -= nx * push; a.z -= nz * push;
+  b.x += nx * push; b.z += nz * push;
+  const closing = (Math.sin(a.yaw) * nx + Math.cos(a.yaw) * nz) * a.speed
+    - (Math.sin(b.yaw) * nx + Math.cos(b.yaw) * nz) * b.speed;
+  if (closing <= 0) return;
+  // Trade a little speed along the line of the hit.
+  const swap = closing * 0.35;
+  a.speed -= swap * (Math.sin(a.yaw) * nx + Math.cos(a.yaw) * nz);
+  b.speed += swap * (Math.sin(b.yaw) * nx + Math.cos(b.yaw) * nz);
+  a.bump = Math.max(a.bump, closing);
+  b.bump = Math.max(b.bump, closing);
+}
+
+export function angleDelta(from, to) {
+  let d = (to - from) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
+// Drives round by itself. Used for the victory lap and by the tests.
+export function autopilot(kart, track, { pace = 1, lane = 0 } = {}) {
+  const point = (metres) => track.points[track.wrap(kart.index + Math.round(metres / track.step))];
+  const ahead = point(6 + kart.speed * 0.4);
+  const off = -angleDelta(kart.yaw, Math.atan2(
+    ahead.x - ahead.tz * lane - kart.x,
+    ahead.z + ahead.tx * lane - kart.z,
+  ));
+
+  // Slow down for the sharpest bend within braking distance.
+  let bend = 0;
+  for (let m = 0; m < 6 + kart.speed * 0.6; m += 4) {
+    const a = point(m), b = point(m + 8);
+    bend = Math.max(bend, Math.abs(angleDelta(Math.atan2(a.tx, a.tz), Math.atan2(b.tx, b.tz))) / 8);
+  }
+  const speed = Math.min(TUNING.topSpeed, (TUNING.turnRate * 0.92) / Math.max(bend, 0.01)) * pace;
+  return {
+    steer: clamp(off * 2.4, -1, 1),
+    gas: kart.speed < speed,
+    brake: kart.speed > speed + 3,
+    drift: false,
+  };
+}

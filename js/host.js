@@ -1,0 +1,238 @@
+// The big screen: runs the race, draws it, and tells each phone how it's doing.
+import qrcode from '../vendor/qrcode.mjs';
+import { hostRoom, MAX_PLAYERS } from './net.js';
+import { PLAYERS, ordinal } from './players.js';
+import { createRenderer } from './render.js';
+import { createTrack } from './sim/track.js';
+import { createRace, advanceRace, standings, formatTime } from './sim/race.js';
+
+const $ = (id) => document.getElementById(id);
+const RESULTS_DELAY = 2.5;
+
+export function startHost() {
+  const track = createTrack();
+  const renderer = createRenderer($('view'), track);
+  let mode = 'lobby'; // lobby -> race -> results -> race ...
+  let race = createRace(track, []);
+  let ended = 0, sinceTell = 0, sinceTidy = 0, panes = [], last = performance.now();
+  const bumps = {};
+  const drawMap = createMap($('map'), track);
+
+  const room = hostRoom({
+    code: showCode,
+    trouble(on) { $('trouble').hidden = !on; },
+    join: seatsChanged,
+    leave: seatsChanged,
+    command(player, name) {
+      if (name === 'start' && mode !== 'race' && player === room.leader()) startRace();
+    },
+  });
+
+  function seatsChanged() {
+    if (mode === 'lobby') race = createRace(track, slots());
+    showSeats();
+  }
+  const slots = () => [...room.players.keys()].sort();
+
+  function startRace() {
+    race = createRace(track, slots());
+    renderer.resetCameras();
+    mode = 'race';
+    ended = 0;
+    $('screen').dataset.mode = mode;
+    layoutPanes();
+  }
+
+  function backToLobby() {
+    mode = 'lobby';
+    $('screen').dataset.mode = mode;
+    seatsChanged();
+  }
+
+  // ---- Lobby ----
+
+  function showCode(code) {
+    const url = location.href.split(/[?#]/)[0];
+    $('room-code').textContent = code;
+    $('room-code-small').textContent = code;
+    $('room-url').textContent = url.replace(/^https?:\/\//, '').replace(/(index\.html|\/)$/, '');
+    const join = new URL(url);
+    for (const [k, v] of new URLSearchParams(location.search)) join.searchParams.set(k, v);
+    join.searchParams.set('code', code);
+    const qr = qrcode(0, 'M');
+    qr.addData(join.href);
+    qr.make();
+    $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+
+  function showSeats() {
+    $('seats').replaceChildren(...PLAYERS.map((p, slot) => {
+      const li = document.createElement('li');
+      const here = room.players.has(slot);
+      li.style.setProperty('--c', p.color);
+      li.style.setProperty('--ink', p.ink);
+      li.className = here ? 'in' : '';
+      li.textContent = here ? p.name : 'Open';
+      return li;
+    }));
+    const leader = room.leader();
+    $('lobby-hint').textContent = leader
+      ? `${PLAYERS[leader.slot].name}, press Start race on your phone. Tilt to see your wheels turn.`
+      : `Up to ${MAX_PLAYERS} can play.`;
+  }
+
+  // ---- Race screen ----
+
+  function layoutPanes() {
+    const n = race.karts.length;
+    const grid = n === 1 ? [[0, 0, 1, 1]]
+      : n === 2 ? [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]]
+        : [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
+    panes = race.karts.map((k, i) => {
+      const [x, y, w, h] = grid[i];
+      const el = document.createElement('div');
+      el.className = x > 0 ? 'pane on-right' : 'pane';
+      el.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%;--c:${PLAYERS[k.slot].color}`;
+      el.innerHTML = '<div class="place"></div><div class="lap"></div><div class="charge"><i></i></div><div class="notice"></div>';
+      const [place, lap, charge, notice] = el.children;
+      return { slot: k.slot, x, y, w, h, el, place, lap, charge, notice };
+    });
+    $('panes').replaceChildren(...panes.map((p) => p.el));
+    $('screen').dataset.players = n;
+  }
+
+  const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+
+  function showRace() {
+    const order = standings(race);
+    for (const pane of panes) {
+      const k = race.karts.find((kart) => kart.slot === pane.slot);
+      const place = order.indexOf(k) + 1;
+      setText(pane.place, race.karts.length > 1 ? ordinal(place) : formatTime(k.finishTime ?? race.time));
+      setText(pane.lap, `Lap ${Math.min(Math.max(1, k.lap), race.laps)} of ${race.laps}`);
+      pane.charge.dataset.level = k.driftLevel;
+      pane.charge.classList.toggle('on', !!k.driftDir);
+      pane.charge.firstChild.style.transform = `scaleX(${Math.min(1, k.driftCharge / 2)})`;
+      let notice = '';
+      if (k.finishTime !== null) notice = 'Finished';
+      else if (!room.players.get(k.slot)?.conn) notice = 'Phone disconnected';
+      else if (k.wrongWay > 0.8) notice = 'Wrong way';
+      setText(pane.notice, notice);
+    }
+    const count = race.phase === 'countdown'
+      ? (race.countdown > 3 ? '' : String(Math.ceil(race.countdown)))
+      : race.time < 0.9 ? 'Go' : '';
+    setText($('count'), count);
+    drawMap(race);
+  }
+
+  function showResults() {
+    mode = 'results';
+    $('screen').dataset.mode = mode;
+    const order = standings(race);
+    panes = [{ slot: order[0].slot, x: 0.42, y: 0, w: 0.58, h: 1 }]; // follow the winner's victory lap
+    $('result-list').replaceChildren(...order.map((k) => {
+      const li = document.createElement('li');
+      li.style.setProperty('--c', PLAYERS[k.slot].color);
+      const name = document.createElement('b'), time = document.createElement('span');
+      name.textContent = PLAYERS[k.slot].name;
+      time.textContent = k.finishTime !== null ? formatTime(k.finishTime) : 'Didn’t finish';
+      li.append(name, time);
+      return li;
+    }));
+  }
+
+  // ---- Phones ----
+
+  function tellPhones() {
+    const order = standings(race), leader = room.leader();
+    for (const p of room.players.values()) {
+      const k = race.karts.find((kart) => kart.slot === p.slot);
+      const msg = { t: 's', leader: p === leader, leaderName: leader ? PLAYERS[leader.slot].name : '' };
+      if (mode === 'lobby') msg.phase = 'lobby';
+      else if (!k) msg.phase = mode === 'results' ? 'results' : 'waiting';
+      else {
+        const done = k.finishTime !== null;
+        msg.phase = mode === 'results' ? 'results' : race.phase === 'countdown' ? 'countdown' : done ? 'done' : 'racing';
+        Object.assign(msg, {
+          place: order.indexOf(k) + 1,
+          lap: Math.min(Math.max(1, k.lap), race.laps),
+          laps: race.laps,
+          time: done ? formatTime(k.finishTime) : '',
+          drift: k.driftDir ? k.driftLevel + 1 : 0,
+          boost: k.boost > 0,
+          bump: Math.round(bumps[k.slot] || 0),
+        });
+        bumps[k.slot] = 0;
+      }
+      room.send(p.slot, msg);
+    }
+  }
+
+  // ---- Loop ----
+
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    const inputs = room.inputs();
+
+    if (mode === 'lobby') {
+      for (const k of race.karts) k.steer = inputs[k.slot]?.steer ?? 0;
+    } else {
+      advanceRace(race, inputs, dt);
+      for (const k of race.karts) if (k.bump > 6) bumps[k.slot] = Math.max(bumps[k.slot] || 0, k.bump);
+      if (mode === 'race') {
+        showRace();
+        if (race.phase === 'finished' && (ended += dt) > RESULTS_DELAY) showResults();
+      }
+    }
+    renderer.draw(race, mode, panes, dt);
+
+    if ((sinceTell += dt) > 0.12) { sinceTell = 0; tellPhones(); }
+    if ((sinceTidy += dt) > 1) {
+      sinceTidy = 0;
+      if (mode === 'race') {
+        const anyone = [...room.players.values()].some((p) => p.conn && now - p.seen < 12000);
+        if (!anyone) backToLobby();
+      } else {
+        room.dropAbsent();
+        if (!room.players.size && mode === 'results') backToLobby();
+      }
+      showSeats();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  $('screen').dataset.mode = mode;
+  showSeats();
+  requestAnimationFrame(frame);
+
+  const stayAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
+  stayAwake();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) stayAwake(); });
+  document.documentElement.requestFullscreen?.().catch(() => {});
+}
+
+function createMap(canvas, track) {
+  const ctx = canvas.getContext('2d');
+  const xs = track.points.map((p) => p.x), zs = track.points.map((p) => p.z);
+  const minX = Math.min(...xs), minZ = Math.min(...zs);
+  const pad = 26, scale = (canvas.width - pad * 2) / (Math.max(...xs) - minX);
+  canvas.height = Math.ceil((Math.max(...zs) - minZ) * scale + pad * 2);
+  const at = (p) => [pad + (p.x - minX) * scale, pad + (p.z - minZ) * scale];
+  const path = new Path2D();
+  track.points.forEach((p, i) => path[i ? 'lineTo' : 'moveTo'](...at(p)));
+  path.closePath();
+  return (race) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 22; ctx.strokeStyle = '#2a2433'; ctx.stroke(path);
+    ctx.lineWidth = 12; ctx.strokeStyle = '#fff3dc'; ctx.stroke(path);
+    for (const k of race.karts) {
+      ctx.beginPath();
+      ctx.arc(...at(k), 13, 0, Math.PI * 2);
+      ctx.fillStyle = PLAYERS[k.slot].color; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = '#2a2433'; ctx.stroke();
+    }
+  };
+}
