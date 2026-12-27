@@ -2,7 +2,6 @@
 @font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url('../../vendor/barlow-condensed-latin-600-normal.woff2') format('woff2'); font-display: swap; }
 
 /* The tablecloth takes the color in play, so the whole room can see it. */
-@property --cloth { syntax: '<color>'; inherits: true; initial-value: #1f7f4a; }
 :root {
   --ink: #1d1730; --paper: #fffdf8; --lilac: #c9c2de;
   --red: #f4483c; --yellow: #ffc01f; --green: #2fb55d; --blue: #4189f7;
@@ -18,7 +17,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
 .card { display: block; width: 100%; font-family: var(--fat); }
 
 .cloth {
-  --cloth: #8d84a8; --check: 34px; transition: --cloth .5s; background-color: var(--cloth);
+  --cloth: #8d84a8; --check: 34px; transition: background-color .5s; background-color: var(--cloth);
   background-image: linear-gradient(90deg, rgba(255, 255, 255, .34) 50%, transparent 50%), linear-gradient(rgba(255, 255, 255, .34) 50%, transparent 50%);
   background-size: calc(var(--check) * 2) calc(var(--check) * 2);
 }
@@ -26,17 +25,22 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
    Delete this block and christmas.svg for a plain cloth. */
 .cloth {
   --cloth: #1f7f4a;
-  background-image: url('christmas.svg'), linear-gradient(90deg, rgba(255, 255, 255, .34) 50%, transparent 50%), linear-gradient(rgba(255, 255, 255, .34) 50%, transparent 50%);
+  background-image: url('christmas.svg?v=3'), linear-gradient(90deg, rgba(255, 255, 255, .34) 50%, transparent 50%), linear-gradient(rgba(255, 255, 255, .34) 50%, transparent 50%);
   background-size: calc(var(--check) * 4) calc(var(--check) * 4), calc(var(--check) * 2) calc(var(--check) * 2), calc(var(--check) * 2) calc(var(--check) * 2);
 }
 #home { --hem: 10px; }
 #table { --hem: 1.7vh; }
 #home { position: relative; }
-#home::after, #table::after {
+/* Drawn first, so whatever a browser makes of it, it can only ever be behind the table's contents. */
+#home::before, #table::before {
+  --stripes: repeating-linear-gradient(-45deg, #d3202c 0, #d3202c var(--hem), #fff var(--hem), #fff calc(var(--hem) * 2));
   content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
-  background: repeating-linear-gradient(-45deg, #d3202c 0, #d3202c var(--hem), #fff var(--hem), #fff calc(var(--hem) * 2));
-  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--hem) var(--hem), calc(100% - var(--hem)) var(--hem), calc(100% - var(--hem)) calc(100% - var(--hem)), var(--hem) calc(100% - var(--hem)), var(--hem) var(--hem));
+  background-image: var(--stripes), var(--stripes), var(--stripes), var(--stripes);
+  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  background-size: 100% var(--hem), 100% var(--hem), var(--hem) 100%, var(--hem) 100%;
+  background-repeat: no-repeat;
 }
+#home > * { position: relative; }
 .cloth[data-color='red'] { --cloth: var(--red); }
 .cloth[data-color='yellow'] { --cloth: var(--yellow); }
 .cloth[data-color='green'] { --cloth: var(--green); }
@@ -169,3 +173,4 @@ h1 { font: 400 68px/.86 var(--fat); letter-spacing: -.02em; width: min-content; 
   #actions { grid-area: 2 / 2; align-content: center; overflow-y: auto; padding-right: calc(12px + env(safe-area-inset-right, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) { #ring { animation: none; } #cards button, .seat { transition: none; } #cards button.fresh { animation: none; } }
+#crash { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 20px; background: #fff; color: #b3170c; z-index: 9; }
