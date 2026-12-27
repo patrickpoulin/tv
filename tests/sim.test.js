@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTrack } from '../js/sim/track.js';
+import { createTrack, RAMP } from '../js/sim/track.js';
 import { createKart, stepKart, autopilot, TUNING, NO_INPUT } from '../js/sim/kart.js';
 import { createRace, advanceRace, standings, formatTime } from '../js/sim/race.js';
 
@@ -112,3 +112,71 @@ test('reversing over the line does not add a lap', () => {
 function advanceRaceFor(race, inputs, seconds) {
   for (let t = 0; t < seconds; t += 1 / 60) advanceRace(race, inputs, 1 / 60);
 }
+
+const { gap, length: rampLength } = RAMP;
+
+function approach(jump, { side, speed }) {
+  const spot = track.place(jump.at - 20, side);
+  const k = createKart(0, spot);
+  Object.assign(k, { speed, distance: jump.at - 20 });
+  return k;
+}
+
+test('there are a couple of jumps, on the straights, clear of the start', () => {
+  assert.equal(track.jumps.length, 2);
+  for (const j of track.jumps) assert.ok(j.at > 50 && j.at + rampLength + gap + 30 < track.length);
+});
+
+test('taking the ramp at racing speed clears the water, at any normal pace', () => {
+  for (const jump of track.jumps) {
+    for (const speed of [20, 26, 32, 41]) {
+      const k = approach(jump, { side: jump.side * 4, speed });
+      let flew = false;
+      for (let i = 0; i < 2.5 / DT; i++) {
+        stepKart(k, { ...autopilot(k, track), brake: false, gas: true }, track, DT);
+        flew ||= k.y > 1.5;
+        assert.equal(k.sunk, 0, `sank at speed ${speed}`);
+      }
+      assert.ok(flew && !k.airborne && k.y === 0);
+      assert.ok(k.distance > jump.at + rampLength + gap);
+    }
+  }
+});
+
+test('missing the ramp means a dunking, then a restart lined up with the ramp', () => {
+  for (const jump of track.jumps) {
+    for (const speed of [8, 20, 32, 41]) {
+      const k = approach(jump, { side: -jump.side * 4, speed });
+      for (let i = 0; i < 10 / DT && !k.sunk; i++) stepKart(k, input({ gas: true }), track, DT);
+      assert.ok(k.sunk > 2, `stayed dry at speed ${speed}`);
+      run(k, input({ gas: true, steer: 1 }), TUNING.splashTime - 0.1);
+      assert.ok(k.sunk > 0 && k.speed === 0, 'no driving in the water');
+      run(k, NO_INPUT, 0.2);
+      assert.equal(k.sunk, 0);
+      assert.equal(k.restarts, 1);
+      const here = track.locate(k.x, k.z, k.index);
+      assert.ok(here.side * jump.side > 2);
+      assert.ok(Math.abs(k.distance - (jump.at - TUNING.runUp)) < 2, `distance ${k.distance}`);
+      // From a standing start, the run-up is long enough to make it.
+      for (let i = 0; i < 6 / DT; i++) {
+        const a = autopilot(k, track);
+        stepKart(k, a, track, DT);
+      }
+      assert.equal(k.restarts, 1);
+      assert.equal(k.sunk, 0);
+      assert.ok(k.distance > jump.at + rampLength + gap);
+    }
+  }
+});
+
+test('the side of a ramp cannot be driven up', () => {
+  const jump = track.jumps[0];
+  const spot = track.place(jump.at + 6, -jump.side * 2);
+  const k = createKart(0, spot);
+  k.yaw = spot.yaw - (jump.side * Math.PI) / 2;
+  k.speed = 12;
+  for (let i = 0; i < 0.4 / DT; i++) {
+    stepKart(k, NO_INPUT, track, DT);
+    assert.equal(k.y, 0);
+  }
+});

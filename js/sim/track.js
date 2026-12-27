@@ -11,12 +11,17 @@ const CORNERS = [
   [-90, 58], [-118, 86], [-152, 62], [-154, 8], [-146, -48], [-112, -84],
 ];
 
+// Jumps. Water crosses the whole track; a ramp covers one half of the road.
+// `at` is metres past the start line, `side` is -1 for the left half, 1 for the right.
+const JUMPS = [{ at: 72, side: 1 }, { at: 936, side: -1 }];
+export const RAMP = { length: 9, height: 2.1, gap: 12 };
+
 function catmullRom(p0, p1, p2, p3, t) {
   const t2 = t * t, t3 = t2 * t;
   return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (3 * p1 - p0 - 3 * p2 + p3) * t3);
 }
 
-export function createTrack({ corners = CORNERS, roadHalf = 8, verge = 5 } = {}) {
+export function createTrack({ corners = CORNERS, jumps = corners === CORNERS ? JUMPS : [], roadHalf = 8, verge = 5 } = {}) {
   const n = corners.length;
   const at = (i) => corners[((i % n) + n) % n];
 
@@ -89,10 +94,33 @@ export function createTrack({ corners = CORNERS, roadHalf = 8, verge = 5 } = {})
   }
 
   // A spot on the track: `along` metres past the line, `side` metres right of centre.
-  function place(along, side = 0) {
-    const p = points[wrap(Math.round(along / step))];
+  // Normally it snaps to the nearest sample; `exact` slides to the precise distance.
+  function place(along, side = 0, exact = false) {
+    const nearest = Math.round(along / step), p = points[wrap(nearest)];
+    if (exact) {
+      const rest = along - nearest * step;
+      return { x: p.x + p.tx * rest - p.tz * side, z: p.z + p.tz * rest + p.tx * side };
+    }
     return { x: p.x - p.tz * side, z: p.z + p.tx * side, yaw: Math.atan2(p.tx, p.tz), index: points.indexOf(p) };
   }
 
-  return { points, count, step, length, roadHalf, verge, wallHalf: roadHalf + verge, locate, place, wrap };
+  const mod = (d) => ((d % length) + length) % length;
+
+  // What is under a spot: { height, water, jump }. Height is above the road.
+  function ground(along, side) {
+    for (const jump of jumps) {
+      const d = mod(along - jump.at);
+      if (d < RAMP.length) {
+        const onRamp = side * jump.side >= 0 && Math.abs(side) <= roadHalf;
+        return { height: onRamp ? (d / RAMP.length) * RAMP.height : 0, water: false, jump: onRamp ? jump : null };
+      }
+      if (d < RAMP.length + RAMP.gap) return { height: 0, water: true, jump };
+    }
+    return { height: 0, water: false, jump: null };
+  }
+
+  // The next jump within `reach` metres, if any.
+  const jumpAhead = (along, reach) => jumps.find((j) => mod(j.at + RAMP.length - along) < reach) || null;
+
+  return { jumps, ground, jumpAhead, points, count, step, length, roadHalf, verge, wallHalf: roadHalf + verge, locate, place, wrap };
 }

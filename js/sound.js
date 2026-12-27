@@ -90,7 +90,7 @@ export function createSound(ctx) {
     tyres.start(0, slot * 0.4);
 
     return {
-      slot, pan, level: 0, boost: 0, lap: 1, done: false, hitAt: -1,
+      slot, pan, level: 0, boost: 0, lap: 1, done: false, hitAt: -1, airborne: false, sunk: false,
       run(k, share, over) {
         const t = ctx.currentTime;
         const set = (param, value, lag = 0.06) => param.setTargetAtTime(value, t, lag);
@@ -105,7 +105,7 @@ export function createSound(ctx) {
         // Hush once the race is over, so people can talk over the results.
         set(engine.gain, over ? 0 : (k.finishTime === null ? 0.1 + pace * 0.1 : 0.05) * share, over ? 0.6 : 0.06);
 
-        const sliding = k.driftDir && k.speed > 8, rough = k.offRoad && Math.abs(k.speed) > 3;
+        const sliding = k.driftDir && k.speed > 8 && !k.airborne, rough = k.offRoad && Math.abs(k.speed) > 3;
         set(squeal.frequency, sliding ? 1500 + k.driftLevel * 350 : 320, 0.04);
         set(squeal.Q, sliding ? 5 : 0.8, 0.04);
         set(skid.gain, (over ? 0 : sliding ? 0.32 : rough ? 0.16 : 0) * share, 0.04);
@@ -156,6 +156,19 @@ export function createSound(ctx) {
         tone(180, { length: 0.45, volume: 0.2, to: 520, type: 'sawtooth', pan });
       }
       v.boost = k.boost;
+
+      // Off the ramp, back on the road, or in the water
+      if (k.airborne && !v.airborne && k.vy > 1) burst(380, { length: 0.6, volume: 0.3, to: 1500, q: 0.9, pan });
+      v.airborne = k.airborne;
+      if (k.touchdown > 3) {
+        burst(300, { length: 0.14, volume: 0.45, to: 100, type: 'lowpass', pan });
+        tone(95, { length: 0.16, volume: 0.35, to: 48, type: 'sine', pan });
+      }
+      if (k.sunk > 0 && !v.sunk) {
+        burst(2400, { length: 0.9, volume: 0.75, to: 260, type: 'lowpass', pan });
+        [0.35, 0.6, 0.8, 1.05].forEach((at, n) => tone(210 + n * 45, { at, length: 0.11, volume: 0.22, to: 460 + n * 60, type: 'sine', pan }));
+      }
+      v.sunk = k.sunk > 0;
 
       if (k.hit > 6 && ctx.currentTime - v.hitAt > 0.25) {
         const force = Math.min(1, k.hit / 25);

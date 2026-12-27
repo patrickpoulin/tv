@@ -84,6 +84,8 @@ fieldset { border: 0; padding: 0; margin: 0 0 22px; max-width: 320px; }
 .charge[data-level='1'] i { background: #5fc8ff; }
 .charge[data-level='2'] i { background: #ff9a2e; }
 .notice { position: absolute; inset: 26% 0 auto; text-align: center; font-size: 7vh; }
+#panes .notice.oops { font-size: 15vh; top: 22%; color: #fff; }
+#screen[data-players='3'] .notice.oops, #screen[data-players='4'] .notice.oops { font-size: 11vh; }
 #count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34vh; pointer-events: none; }
 #map { position: absolute; width: 30vh; right: 2.4vh; bottom: 2.4vh; }
 #screen[data-players='2'] #map { right: auto; left: 50%; bottom: 2vh; width: 24vh; transform: translateX(-50%); }
@@ -125,6 +127,8 @@ fieldset { border: 0; padding: 0; margin: 0 0 22px; max-width: 320px; }
 #pad-wheel .top { stroke: var(--me); }
 #pad-big { font-weight: 800; font-style: italic; font-size: 48px; line-height: .9; }
 #pad-big:empty { display: none; }
+#pad-big { white-space: nowrap; }
+#controller.wet .press { background: #1f6f8c; color: var(--cream); }
 #pad-status { line-height: 1.15; text-wrap: balance; }
 #pad-start { margin-top: 8px; padding: 14px 18px 16px; font-size: 26px; background: var(--sun); color: #2e2000; white-space: nowrap; }
 #controller.lost .press { opacity: .35; }
