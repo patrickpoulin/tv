@@ -2,6 +2,8 @@
 // big screen over WebRTC. PeerJS's free public server introduces them to each
 // other using the 4-digit code; no game data passes through it.
 
+import { pickColor, makeLook } from './players.js';
+
 const PREFIX = 'patrickpoulin-tilt-kart-v1-';
 export const MAX_PLAYERS = 4;
 const PLAYER_GONE = 12000; // ms of silence before a lobby seat is freed
@@ -20,7 +22,7 @@ const randomCode = () => String(1000 + Math.floor(Math.random() * 9000));
 
 // ---- Big screen ----
 
-// Events: code(code), trouble(isTrouble), join(player), leave(player), command(player, name)
+// Events: code(code), trouble(isTrouble), join(player, isReturning), leave(player), command(player, name)
 export function hostRoom(events) {
   const players = new Map(); // slot -> player
   let peer = null, retry = 1000;
@@ -51,13 +53,13 @@ export function hostRoom(events) {
     conn.on('data', (msg) => {
       if (!msg || typeof msg !== 'object') return;
       if (msg.t === 'hello' && !player) {
-        player = seat(String(msg.token), conn);
+        player = seat(msg, conn);
         if (!player) {
           conn.send({ t: 'full' });
           setTimeout(() => conn.close(), 500);
           return;
         }
-        conn.send({ t: 'welcome', slot: player.slot });
+        conn.send({ t: 'welcome', slot: player.slot, color: player.color, name: player.look.name });
         return;
       }
       if (!player || player.conn !== conn) return;
@@ -77,19 +79,29 @@ export function hostRoom(events) {
     conn.on('error', () => {});
   }
 
-  function seat(token, conn) {
+  function dress(player, msg) {
+    const taken = [...players.values()].filter((p) => p !== player).map((p) => p.color);
+    player.color = pickColor(msg.color, taken);
+    player.look = makeLook(msg.name, player.color);
+  }
+
+  function seat(msg, conn) {
+    const token = String(msg.token);
     // A phone that dropped out gets its own kart back.
     const known = [...players.values()].find((p) => p.token === token);
     if (known) {
       if (known.conn) known.conn.close();
       Object.assign(known, { conn, n: 0, seen: performance.now() });
+      dress(known, msg);
+      events.join(known, true);
       return known;
     }
     for (let slot = 0; slot < MAX_PLAYERS; slot++) {
       if (players.has(slot)) continue;
       const player = { slot, token, conn, n: 0, seen: performance.now(), input: null };
+      dress(player, msg);
       players.set(slot, player);
-      events.join(player);
+      events.join(player, false);
       return player;
     }
     return null;
@@ -125,7 +137,8 @@ export function hostRoom(events) {
 // ---- Phone ----
 
 // Events: status('connecting' | 'joined' | 'lost' | 'full' | 'no-room' | 'blocked' | 'offline'), message(msg)
-export function joinRoom(code, events) {
+// `me` is { name, color }, as chosen on the join screen.
+export function joinRoom(code, me, events) {
   const token = myToken();
   let peer = null, conn = null, joined = false, over = false, heard = 0, timer = null, attempt = 0, drops = 0;
 
@@ -141,12 +154,18 @@ export function joinRoom(code, events) {
       if (!current()) return;
       introduced = true;
       conn = peer.connect(PREFIX + code, { serialization: 'json', reliable: false });
-      conn.on('open', () => { if (current()) conn.send({ t: 'hello', token }); });
+      conn.on('open', () => { if (current()) conn.send({ t: 'hello', token, ...me }); });
       conn.on('data', (msg) => {
         if (!current()) return;
         heard = performance.now();
         if (msg.t === 'full') { stop(); events.status('full'); return; }
-        if (msg.t === 'welcome') { joined = true; drops = 0; clearTimeout(timer); events.status('joined'); }
+        if (msg.t === 'welcome') {
+          joined = true;
+          drops = 0;
+          if (Number.isInteger(msg.color)) me = { ...me, color: msg.color }; // keep it if we reconnect
+          clearTimeout(timer);
+          events.status('joined');
+        }
         events.message(msg);
       });
       conn.on('close', () => { if (current()) lost(); });

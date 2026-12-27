@@ -1,6 +1,7 @@
 // Draws a race with three.js. Reads the race, never changes it.
 import * as THREE from '../vendor/three.min.js';
-import { PLAYERS } from './players.js';
+import { COLORS } from './players.js';
+import { MAX_PLAYERS } from './net.js';
 
 const C = {
   sky: '#ffd9a8', skyTop: '#4fa3c7', sea: '#2f8fa8', sand: '#f0d3a0', grass: '#7fae4a', verge: '#93c055',
@@ -22,14 +23,15 @@ export function createRenderer(canvas, track) {
 
   buildWorld(scene, track);
   const dust = createDust(scene);
-  const karts = PLAYERS.map((p) => {
-    const model = buildKart(p.color);
+  const seats = Array.from({ length: MAX_PLAYERS }, (_, i) => i);
+  const karts = seats.map(() => {
+    const model = buildKart();
     model.root.visible = false;
     scene.add(model.root);
     return model;
   });
-  const cameras = PLAYERS.map(() => new THREE.PerspectiveCamera(60, 1, 0.3, 700));
-  const chase = PLAYERS.map(() => ({ yaw: null, zoom: 0 }));
+  const cameras = seats.map(() => new THREE.PerspectiveCamera(60, 1, 0.3, 700));
+  const chase = seats.map(() => ({ yaw: null, zoom: 0 }));
 
   let quality = Math.min(window.devicePixelRatio || 1, 1.5), slow = 0, clock = 0;
 
@@ -52,6 +54,7 @@ export function createRenderer(canvas, track) {
       const m = karts[k.slot];
       const lead = k.speed * race.leftover; // smooths over the gap between physics steps
       m.root.visible = true;
+      dress(m, race.looks[k.slot]);
       if (k.driftDir && !m.wasDrifting) m.hop = 0.22;
       m.wasDrifting = !!k.driftDir;
       m.hop = Math.max(0, m.hop - dt);
@@ -127,7 +130,14 @@ export function createRenderer(canvas, track) {
       // Don't let a kart tailgating this one fill the view.
       for (const k of race.karts) {
         const m = karts[k.slot].root;
-        m.visible = k === kart || mode === 'lobby' || m.position.distanceTo(camera.position) > 4.6;
+        const away = m.position.distanceTo(camera.position);
+        m.visible = k === kart || mode === 'lobby' || away > 4.6;
+        // Names stay readable at a distance. Nobody needs one over their own kart.
+        const { tag } = karts[k.slot];
+        tag.visible = away < 130 && (k !== kart || mode !== 'race');
+        const size = Math.max(0.75, away * (pane.h < 1 ? 0.075 : 0.05));
+        tag.scale.set(size * TAG_SHAPE, size, 1);
+        tag.position.y = 2.35 + size / 2;
       }
       const box = [pane.x * w, (1 - pane.y - pane.h) * h, pane.w * w, pane.h * h];
       gl.setViewport(...box);
@@ -250,7 +260,7 @@ function startLine(scene, track) {
     for (let i = 0; i < 26; i++) {
       m.makeTranslation(x, 1.4 + row * 1.1, -28 + i * 1.12);
       crowd.setMatrixAt(n, m);
-      crowd.setColorAt(n++, new THREE.Color([...PLAYERS.map((p) => p.color), C.cream, '#4a4358'][Math.floor(Math.random() * 6)]));
+      crowd.setColorAt(n++, new THREE.Color([...COLORS.map((p) => p.color), C.cream, '#4a4358'][Math.floor(Math.random() * (COLORS.length + 2))]));
     }
   }
   group.add(crowd);
@@ -312,10 +322,40 @@ function trees(scene, track, mid, reach) {
 
 // ---- Karts ----
 
-function buildKart(colour) {
+const TAG_SHAPE = 4; // width over height
+
+function createTag() {
+  const canvas = document.createElement('canvas');
+  canvas.height = 96;
+  canvas.width = 96 * TAG_SHAPE;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, fog: false, depthWrite: false }));
+}
+
+// Paint a kart and its name tag, but only when something has changed.
+function dress(model, look) {
+  if (model.look === look) return;
+  model.look = look;
+  model.paint.color.set(look.color);
+  const texture = model.tag.material.map, canvas = texture.image, ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.font = "italic 800 74px 'Barlow Condensed', 'Arial Narrow', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#2a2433';
+  ctx.fillStyle = look.color;
+  ctx.strokeText(look.name, canvas.width / 2, 50, canvas.width - 20);
+  ctx.fillText(look.name, canvas.width / 2, 50, canvas.width - 20);
+  texture.needsUpdate = true;
+}
+
+function buildKart() {
   const root = new THREE.Group(), body = new THREE.Group(), driver = new THREE.Group();
   root.add(body);
-  const paint = flat({ color: colour }), dark = flat({ color: '#2a2433' }), cream = flat({ color: C.cream });
+  const paint = flat({}), dark = flat({ color: '#2a2433' }), cream = flat({ color: C.cream });
   const add = (parent, geo, mat, x, y, z) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
@@ -369,7 +409,10 @@ function buildKart(colour) {
   shadow.position.y = 0.08;
   root.add(shadow);
 
-  return { root, body, driver, front, wheels, steeringWheel, flame, hop: 0, wasDrifting: false };
+  const tag = createTag();
+  root.add(tag);
+
+  return { root, body, driver, paint, tag, look: null, front, wheels, steeringWheel, flame, hop: 0, wasDrifting: false };
 }
 
 function createDust(scene) {

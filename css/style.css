@@ -36,6 +36,16 @@ h1 { font-weight: 800; font-style: italic; font-size: clamp(72px, 15vw, 210px); 
   font-weight: 800; font-style: italic; font-size: 30px; line-height: 1; padding: 16px 28px 18px; border-radius: 10px;
   background: var(--coral); color: #2b0703;
 }
+#name {
+  display: block; width: 100%; max-width: 320px; margin: 6px 0 16px; padding: 10px 14px 12px; border: 0; border-radius: 10px;
+  font: inherit; font-size: 28px; line-height: 1.1; color: var(--night); background: var(--cream);
+}
+fieldset { border: 0; padding: 0; margin: 0 0 22px; max-width: 320px; }
+#colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
+#home #colors label { display: block; height: 48px; border-radius: 10px; background: var(--c); cursor: pointer; }
+#colors input { position: absolute; opacity: 0; pointer-events: none; }
+#colors label:has(input:checked) { box-shadow: 0 0 0 4px var(--night), 0 0 0 8px var(--cream); }
+#colors label:has(input:focus-visible) { outline: 4px solid var(--sun); outline-offset: 9px; }
 #join-button { width: 100%; max-width: 320px; }
 #join-button:disabled { opacity: .6; }
 #host { margin-top: 18px; background: var(--sun); color: #2e2000; }
@@ -56,17 +66,18 @@ h1 { font-weight: 800; font-style: italic; font-size: clamp(72px, 15vw, 210px); 
 #qr { width: 17vh; height: 17vh; padding: 1.4vh; background: #fff; border-radius: 1vh; flex: none; }
 #qr svg { width: 100%; height: 100%; display: block; }
 #seats { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1vh; margin-bottom: 2vh; }
-#seats li { padding: 1.1vh 0; text-align: center; border-radius: .8vh; box-shadow: inset 0 0 0 .3vh var(--road); color: #b8aec6; }
+#seats li { padding: 1.1vh .6vh; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; border-radius: .8vh; box-shadow: inset 0 0 0 .3vh var(--road); color: #b8aec6; }
 #seats li.in { background: var(--c); color: var(--ink); box-shadow: none; }
 
 .pane { position: absolute; overflow: hidden; }
 #screen:not([data-players='1']) .pane { box-shadow: inset 0 0 0 .35vh var(--night); }
-.place, .lap, .notice, #count { font-weight: 800; font-style: italic; line-height: 1; color: #fff; text-shadow: 0 .35vh 0 var(--night), 0 0 1.2vh rgba(42, 36, 51, .55); }
+.who, .place, .lap, .notice, #count { font-weight: 800; font-style: italic; line-height: 1; color: #fff; text-shadow: 0 .35vh 0 var(--night), 0 0 1.2vh rgba(42, 36, 51, .55); }
 .place { position: absolute; left: 2.4vh; bottom: 1.8vh; font-size: 11vh; color: var(--c); font-variant-numeric: tabular-nums; }
-.lap { position: absolute; left: 2.6vh; top: 2.2vh; font-size: 4.4vh; }
+.who { position: absolute; left: 2.6vh; top: 2vh; font-size: 5vh; color: var(--c); }
+.lap { position: absolute; left: 2.6vh; top: 7.4vh; font-size: 3.4vh; }
 /* Keep clear of the map in the middle */
 .on-right .place { left: auto; right: 2.4vh; }
-.on-right .lap { left: auto; right: 2.6vh; }
+.on-right .who, .on-right .lap { left: auto; right: 2.6vh; }
 .charge { position: absolute; left: 50%; bottom: 3vh; width: 22vh; height: 1.6vh; margin-left: -11vh; border-radius: 1vh; background: var(--night); overflow: hidden; opacity: 0; }
 .charge.on { opacity: 1; }
 .charge i { display: block; height: 100%; background: var(--cream); transform-origin: left; }
@@ -107,7 +118,7 @@ h1 { font-weight: 800; font-style: italic; font-size: clamp(72px, 15vw, 210px); 
 #controller[data-drift='2'] .drift { background: #5fc8ff; color: #04283d; }
 #controller[data-drift='3'] .drift { background: #ff9a2e; color: #331a00; }
 #controller .dash { grid-area: dash; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-width: 0; gap: 4px; }
-#pad-name { color: var(--me); font-weight: 800; font-style: italic; font-size: 30px; line-height: 1; }
+#pad-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; color: var(--me); font-weight: 800; font-style: italic; font-size: 30px; line-height: 1; }
 #pad-wheel { width: min(100%, 130px); }
 #pad-wheel svg { display: block; width: 100%; fill: none; stroke: var(--cream); stroke-width: 9; }
 #pad-wheel .hub { fill: var(--cream); stroke: none; }

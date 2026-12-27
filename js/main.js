@@ -1,5 +1,6 @@
 // Front page: either become the big screen, or join one with its code.
 import { askForMotion } from './tilt.js';
+import { COLORS, NAME_LENGTH, cleanName } from './players.js';
 
 const $ = (id) => document.getElementById(id);
 const errors = {
@@ -8,6 +9,20 @@ const errors = {
   blocked: 'Found the race, but couldn’t connect to it. Put this phone on the same Wi-Fi as the big screen.',
   offline: 'Couldn’t reach the join service. Check your internet connection and try again.',
 };
+
+// Name and colour, remembered from last time on this phone.
+const saved = (() => { try { return JSON.parse(localStorage.me) || {}; } catch { return {}; } })();
+$('name').maxLength = NAME_LENGTH;
+$('name').value = cleanName(saved.name);
+const firstPick = COLORS[saved.color] ? saved.color : Math.floor(Math.random() * COLORS.length);
+$('colors').append(...COLORS.map((c, i) => {
+  const label = document.createElement('label'), input = document.createElement('input');
+  Object.assign(input, { type: 'radio', name: 'color', value: i, checked: i === firstPick });
+  input.setAttribute('aria-label', c.name);
+  label.style.setProperty('--c', c.color);
+  label.append(input);
+  return label;
+}));
 
 const preset = new URLSearchParams(location.search).get('code');
 if (/^\d{4}$/.test(preset || '')) $('code').value = preset;
@@ -40,8 +55,10 @@ $('join').addEventListener('submit', async (event) => {
     $('code').focus();
     return;
   }
+  const me = { name: cleanName($('name').value), color: Number(new FormData($('join')).get('color')) };
   const motion = askForMotion(); // before anything else, while the tap still counts
-  $('code').blur();
+  document.activeElement?.blur();
+  try { localStorage.me = JSON.stringify(me); } catch { /* storage blocked */ }
   $('join-button').disabled = true;
   $('join-button').textContent = 'Joining';
   const reset = (message) => {
@@ -51,7 +68,7 @@ $('join').addEventListener('submit', async (event) => {
   };
   const allowed = await motion;
   const { startController } = await import('./controller.js');
-  startController(code, allowed, {
+  startController(code, me, allowed, {
     joined: () => show('controller'),
     failed: (why) => { show('home'); reset(errors[why]); },
   });

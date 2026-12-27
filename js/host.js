@@ -1,7 +1,7 @@
 // The big screen: runs the race, draws it, and tells each phone how it's doing.
 import qrcode from '../vendor/qrcode.mjs';
 import { hostRoom, MAX_PLAYERS } from './net.js';
-import { PLAYERS, ordinal } from './players.js';
+import { ordinal } from './players.js';
 import { createRenderer } from './render.js';
 import { createSound } from './sound.js';
 import { createMusic } from './music.js';
@@ -15,7 +15,7 @@ export function startHost() {
   const track = createTrack();
   const renderer = createRenderer($('view'), track);
   let mode = 'lobby'; // lobby -> race -> results -> race ...
-  let race = createRace(track, []);
+  let race = newRace([]);
   let ended = 0, sinceTell = 0, sinceTidy = 0, panes = [], pans = {}, last = performance.now();
   const bumps = {};
   const audio = createAudio();
@@ -24,7 +24,11 @@ export function startHost() {
   const room = hostRoom({
     code: showCode,
     trouble(on) { $('trouble').hidden = !on; },
-    join(player) { seatsChanged(); audio?.sound.joined(player.slot); },
+    join(player, returning) {
+      if (returning && race.looks[player.slot]) { race.looks[player.slot] = player.look; dressPanes(); }
+      seatsChanged();
+      if (!returning) audio?.sound.joined(player.slot);
+    },
     leave: seatsChanged,
     command(player, name) {
       if (name === 'start' && mode !== 'race' && player === room.leader()) startRace();
@@ -32,13 +36,19 @@ export function startHost() {
   });
 
   function seatsChanged() {
-    if (mode === 'lobby') race = createRace(track, slots());
+    if (mode === 'lobby') race = newRace(slots());
     showSeats();
+  }
+  // Looks are kept with the race, so results still make sense if someone leaves.
+  function newRace(who) {
+    const made = createRace(track, who);
+    made.looks = Object.fromEntries(who.map((slot) => [slot, room.players.get(slot).look]));
+    return made;
   }
   const slots = () => [...room.players.keys()].sort();
 
   function startRace() {
-    race = createRace(track, slots());
+    race = newRace(slots());
     renderer.resetCameras();
     mode = 'race';
     ended = 0;
@@ -70,18 +80,20 @@ export function startHost() {
   }
 
   function showSeats() {
-    $('seats').replaceChildren(...PLAYERS.map((p, slot) => {
+    $('seats').replaceChildren(...Array.from({ length: MAX_PLAYERS }, (_, slot) => {
       const li = document.createElement('li');
-      const here = room.players.has(slot);
-      li.style.setProperty('--c', p.color);
-      li.style.setProperty('--ink', p.ink);
-      li.className = here ? 'in' : '';
-      li.textContent = here ? p.name : 'Open';
+      const look = room.players.get(slot)?.look;
+      if (look) {
+        li.style.setProperty('--c', look.color);
+        li.style.setProperty('--ink', look.ink);
+        li.className = 'in';
+      }
+      li.textContent = look ? look.name : 'Open';
       return li;
     }));
     const leader = room.leader();
     $('lobby-hint').textContent = leader
-      ? `${PLAYERS[leader.slot].name}, press Start race on your phone. Tilt to see your wheels turn.`
+      ? `${leader.look.name}, press Start race on your phone. Tilt to see your wheels turn.`
       : `Up to ${MAX_PLAYERS} can play.`;
   }
 
@@ -96,15 +108,24 @@ export function startHost() {
       const [x, y, w, h] = grid[i];
       const el = document.createElement('div');
       el.className = x > 0 ? 'pane on-right' : 'pane';
-      el.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%;--c:${PLAYERS[k.slot].color}`;
-      el.innerHTML = '<div class="place"></div><div class="lap"></div><div class="charge"><i></i></div><div class="notice"></div>';
-      const [place, lap, charge, notice] = el.children;
-      return { slot: k.slot, x, y, w, h, el, place, lap, charge, notice };
+      el.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`;
+      el.innerHTML = '<div class="who"></div><div class="place"></div><div class="lap"></div><div class="charge"><i></i></div><div class="notice"></div>';
+      const [who, place, lap, charge, notice] = el.children;
+      return { slot: k.slot, x, y, w, h, el, who, place, lap, charge, notice };
     });
     // Each kart is heard from its own side of the screen.
     pans = Object.fromEntries(panes.map((p) => [p.slot, n === 1 ? 0 : p.x > 0 ? 0.6 : -0.6]));
     $('panes').replaceChildren(...panes.map((p) => p.el));
     $('screen').dataset.players = n;
+    dressPanes();
+  }
+
+  function dressPanes() {
+    for (const pane of panes) {
+      if (!pane.el) continue; // the results view has no panel of its own
+      pane.el.style.setProperty('--c', race.looks[pane.slot].color);
+      pane.who.textContent = race.looks[pane.slot].name;
+    }
   }
 
   const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
@@ -139,9 +160,9 @@ export function startHost() {
     panes = [{ slot: order[0].slot, x: 0.42, y: 0, w: 0.58, h: 1 }]; // follow the winner's victory lap
     $('result-list').replaceChildren(...order.map((k) => {
       const li = document.createElement('li');
-      li.style.setProperty('--c', PLAYERS[k.slot].color);
+      li.style.setProperty('--c', race.looks[k.slot].color);
       const name = document.createElement('b'), time = document.createElement('span');
-      name.textContent = PLAYERS[k.slot].name;
+      name.textContent = race.looks[k.slot].name;
       time.textContent = k.finishTime !== null ? formatTime(k.finishTime) : 'Didn’t finish';
       li.append(name, time);
       return li;
@@ -161,7 +182,7 @@ export function startHost() {
     const order = standings(race), leader = room.leader();
     for (const p of room.players.values()) {
       const k = race.karts.find((kart) => kart.slot === p.slot);
-      const msg = { t: 's', leader: p === leader, leaderName: leader ? PLAYERS[leader.slot].name : '' };
+      const msg = { t: 's', leader: p === leader, leaderName: leader ? leader.look.name : '' };
       if (mode === 'lobby') msg.phase = 'lobby';
       else if (!k) msg.phase = mode === 'results' ? 'results' : 'waiting';
       else {
@@ -273,7 +294,7 @@ function createMap(canvas, track) {
     for (const k of race.karts) {
       ctx.beginPath();
       ctx.arc(...at(k), 13, 0, Math.PI * 2);
-      ctx.fillStyle = PLAYERS[k.slot].color; ctx.fill();
+      ctx.fillStyle = race.looks[k.slot].color; ctx.fill();
       ctx.lineWidth = 4; ctx.strokeStyle = '#2a2433'; ctx.stroke();
     }
   };

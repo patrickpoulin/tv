@@ -1,19 +1,19 @@
 // The phone: tilt to steer, thumbs for gas, brake and drift.
 import { joinRoom } from './net.js';
 import { createTilt } from './tilt.js';
-import { PLAYERS, ordinal } from './players.js';
+import { COLORS, makeLook, ordinal } from './players.js';
 
 const $ = (id) => document.getElementById(id);
 const KEYS = { ArrowUp: 'gas', ArrowDown: 'brake', ' ': 'drift', Shift: 'drift', ArrowLeft: 'left', ArrowRight: 'right' };
 
-export function startController(code, motionAllowed, page) {
+export function startController(code, wanted, motionAllowed, page) {
   const root = $('controller');
   const tilt = createTilt();
   const touched = new Set(), keyed = new Set();
   const held = (name) => touched.has(name) || keyed.has(name);
-  let everJoined = false, seq = 0, steerButtons = 0, state = { phase: 'lobby' };
+  let everJoined = false, seq = 0, steerButtons = 0, swapped = '', state = { phase: 'lobby' };
 
-  const room = joinRoom(code, {
+  const room = joinRoom(code, wanted, {
     status(status) {
       if (status === 'connecting') return;
       if (status === 'joined') {
@@ -30,7 +30,9 @@ export function startController(code, motionAllowed, page) {
     },
     message(msg) {
       if (msg.t === 'welcome') {
-        const me = PLAYERS[msg.slot];
+        const color = COLORS[msg.color] ? msg.color : wanted.color;
+        const me = makeLook(wanted.name, color);
+        swapped = color !== wanted.color ? `${COLORS[wanted.color].name} was taken, so you’re ${me.colorName}` : '';
         root.style.setProperty('--me', me.color);
         root.style.setProperty('--me-ink', me.ink);
         $('pad-name').textContent = me.name;
@@ -109,7 +111,7 @@ export function startController(code, motionAllowed, page) {
   function onMouseUp() { touched.clear(); pressed(); }
   function onKey(event) {
     const name = KEYS[event.key];
-    if (!name || event.target.closest?.('button')) return;
+    if (!name || (event.key === ' ' && event.target.closest?.('button'))) return; // Space still presses Start
     event.preventDefault();
     if (event.type === 'keydown') keyed.add(name); else keyed.delete(name);
     pressed();
@@ -140,7 +142,7 @@ export function startController(code, motionAllowed, page) {
     const { phase, place, lap, laps, leader, leaderName, time } = state;
     root.dataset.phase = phase;
     const big = $('pad-big'), status = $('pad-status');
-    if (phase === 'lobby') { big.textContent = ''; status.textContent = leader ? 'Start when everyone’s in' : `${leaderName} starts the race`; }
+    if (phase === 'lobby') { big.textContent = ''; status.textContent = swapped || (leader ? 'Start when everyone’s in' : `${leaderName} starts the race`); }
     if (phase === 'waiting') { big.textContent = ''; status.textContent = 'Race under way. You’re in the next one.'; }
     if (phase === 'countdown') { big.textContent = 'Ready'; status.textContent = 'Watch the big screen'; }
     if (phase === 'racing') { big.textContent = ordinal(place); status.textContent = `Lap ${lap} of ${laps}`; }

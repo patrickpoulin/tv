@@ -21,6 +21,9 @@
       <h2>Playing on this phone?</h2>
       <label for="code">Type the code from the big screen</label>
       <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      <fieldset><legend>Your kart</legend><div id="colors"></div></fieldset>
       <button id="join-button" type="submit">Join</button>
       <p id="join-error" class="error" role="alert"></p>
     </form>

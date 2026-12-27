@@ -5,7 +5,7 @@ A kart race on one big screen, with phones as the steering wheels. It runs entir
 ## Play
 
 1. Open the site on a TV or a computer everyone can see and choose **Show the race here**. It shows a 4-digit code.
-2. On each phone, open the same site, type the code and tap **Join**. iPhones ask for motion access; allow it. Up to four can play.
+2. On each phone, open the same site, type the code, add a name, pick a kart color and tap **Join**. If someone already has that color, you get the next free one. iPhones ask for motion access; allow it. Up to four can play.
 3. The first player taps **Start race**. Three laps.
 
 Hold the phone sideways and turn it like a wheel. Hold **Gas** to go; **Brake** slows you, then reverses. Hold **Drift** while turning to slide round tight corners. Hold it long enough for the sparks to turn blue, then orange, and letting go gives a short burst of speed.
