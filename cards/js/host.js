@@ -99,7 +99,7 @@ export function startHost() {
       const drawn = `${ev.n === 1 ? 'a card' : `${ev.n} cards`}`;
       if (ev.e === 'play') news.push(`${name} played ${cardName(ev.card)}${ev.card.color ? '' : ` and chose ${ev.color}`}`);
       if (ev.e === 'draw') news.push(ev.n ? `${name} draws ${drawn}` : `No cards left for ${name} to draw`);
-      if (ev.e === 'skip') news.push(news.at(-1)?.startsWith(`${name} draws`) ? `${news.pop()} and misses a turn` : `${name} misses a turn`);
+      if (ev.e === 'skip') news.push(news.length && news[news.length - 1].startsWith(`${name} draws`) ? `${news.pop()} and misses a turn` : `${name} misses a turn`);
       if (ev.e === 'reverse') news.push(game.players.length > 2 ? 'Play goes the other way' : '');
       if (ev.e === 'keep') news.push(`${name} kept the card`);
       if (ev.e === 'color') news.push(`${name} chose ${ev.color}`);
@@ -119,7 +119,8 @@ export function startHost() {
 
   function tell() {
     const leader = room.leader();
-    const people = Object.fromEntries(list().map((p) => [p.id, p.name]));
+    const people = {};
+    for (const p of list()) people[p.id] = p.name;
     for (const p of list()) {
       const view = game && viewFor(game, p.id);
       if (view && !catchOpen() && view.catchable !== p.id) view.catchable = null;
@@ -161,7 +162,7 @@ export function startHost() {
     if (mode === 'lobby') { drawLobby(); return; }
     drawSeats();
     drawPile();
-    $('table').dataset.color = game.color ?? '';
+    $('table').dataset.color = game.color || '';
     setText($('say'), say);
     $('ring').classList.toggle('reversed', game.dir < 0);
     const late = waiting().map((p) => p.name);
@@ -175,7 +176,8 @@ export function startHost() {
   function drawLobby() {
     delete $('table').dataset.color;
     const people = list();
-    $('guest-list').replaceChildren(...people.map((p) => {
+    $('guest-list').textContent = '';
+    $('guest-list').append(...people.map((p) => {
       const li = document.createElement('li');
       li.textContent = p.name;
       li.classList.toggle('away', room.isAway(p));
@@ -240,13 +242,13 @@ export function startHost() {
       setText(name, nameOf(p.id));
       setText(score, String(p.score));
     });
-    const leader = room.leader()?.name;
+    const leader = room.leader() && room.leader().name;
     setText($('over-hint'), !leader ? '' : over ? `${leader} can start a new game.` : `First to ${game.target} wins. ${leader}, deal the next round.`);
   }
 
   // ---- Cards in flight ----
 
-  function fly(html, from, to, { delay = 0, spin = 0 } = {}) {
+  function fly(html, from, to, { delay = 0, spin = 0 } = {}, landed = () => {}) {
     const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
     const el = document.createElement('div');
     el.className = 'flying';
@@ -259,9 +261,7 @@ export function startHost() {
       [{ transform: at(a, seat(from), 0) }, { transform: at(b, seat(to), spin) }],
       { duration: 340, delay, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'both' },
     );
-    const done = () => el.remove();
-    flight.onfinish = done;
-    return flight;
+    flight.onfinish = flight.oncancel = () => { el.remove(); landed(); };
   }
 
   function animate(events) {
@@ -272,7 +272,7 @@ export function startHost() {
       if (ev.e === 'play' && seat) {
         hiddenCard = ev.card.id;
         const spin = ((ev.card.id * 47) % 25) - 12;
-        fly(cardFace(ev.card), seat, $('pile'), { spin }).finished.finally(() => {
+        fly(cardFace(ev.card), seat, $('pile'), { spin }, () => {
           if (hiddenCard === ev.card.id) hiddenCard = null;
           if (game) drawPile();
         });
@@ -300,7 +300,7 @@ export function startHost() {
     $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   }
 
-  $('ring').innerHTML = `<circle r="46"/>${[0, 90, 180, 270].map((a) => `<path d="M-3-50 3-46-3-42" transform="rotate(${a})"/>`).join('')}`;
+  $('ring').innerHTML = `<circle r="46"/>${[0, 90, 180, 270].map((a) => `<g transform="rotate(${a} 0 0) translate(0 -46)"><path d="M-3-4 3 0-3 4"/></g>`).join('')}`;
 
   const toggleSound = () => { $('sound').textContent = sound.toggle() ? 'Sound on' : 'Sound off'; };
   $('sound').addEventListener('click', toggleSound);
@@ -308,9 +308,11 @@ export function startHost() {
   // Closing the table ends the game for everyone, so check first.
   addEventListener('beforeunload', (e) => { if (game && game.phase !== 'gameOver') e.preventDefault(); });
 
-  const stayAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
+  const stayAwake = () => { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); };
   stayAwake();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) stayAwake(); });
-  document.documentElement.requestFullscreen?.().catch(() => {});
+  const page = document.documentElement;
+  const full = page.requestFullscreen && page.requestFullscreen(); // older browsers return no promise
+  if (full) full.catch(() => {});
   refresh();
 }

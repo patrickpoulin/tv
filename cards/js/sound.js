@@ -58,7 +58,7 @@ export function createSound() {
   };
   let on = true;
   return {
-    play(name, arg) { if (on && ctx.state === 'running') sounds[name]?.(arg); },
+    play(name, arg) { if (on && ctx.state === 'running') sounds[name] && sounds[name](arg); },
     toggle() { on = !on; return on; },
   };
 }

@@ -6,6 +6,7 @@ export const COLORS = ['red', 'yellow', 'green', 'blue'];
 export const MIN_PLAYERS = 2, MAX_PLAYERS = 10, HAND = 7;
 export const TARGETS = [500, 200, 0]; // points to win; 0 means a single round
 
+const last = (list) => list[list.length - 1];
 const isWild = (card) => card.kind === 'wild' || card.kind === 'wild4';
 export const points = (card) => (isWild(card) ? 50 : typeof card.kind === 'number' ? card.kind : 20);
 
@@ -49,7 +50,7 @@ export function deal(game) {
   for (const p of game.players) Object.assign(p, { hand: game.deck.splice(-HAND), fresh: [], called: false });
 
   // A wild draw four can't start a round: put it back and turn over another.
-  while (game.deck.at(-1).kind === 'wild4') shuffle(game.deck, game.random);
+  while (last(game.deck).kind === 'wild4') shuffle(game.deck, game.random);
   const first = game.deck.pop();
   game.pile.push(first);
   game.color = first.color;
@@ -66,14 +67,14 @@ export function deal(game) {
 
 export const current = (game) => game.players[game.turn];
 export const find = (game, id) => game.players.find((p) => p.id === id);
-const top = (game) => game.pile.at(-1);
+const top = (game) => last(game.pile);
 
 export function matches(game, card) {
   return isWild(card) || card.color === game.color || card.kind === top(game).kind;
 }
 
 export function playable(game, id) {
-  if (current(game)?.id !== id) return [];
+  if (!current(game) || current(game).id !== id) return [];
   const { hand } = current(game);
   if (game.phase === 'play') return hand.filter((c) => matches(game, c));
   if (game.phase === 'drawn') return hand.filter((c) => c.id === game.drawn);
@@ -205,7 +206,7 @@ function play(game, player, card, color, events) {
   player.hand = player.hand.filter((c) => c !== card);
   player.fresh = [];
   game.pile.push(card);
-  game.color = card.color ?? color;
+  game.color = card.color || color;
   game.catchable = player.hand.length === 1 && !player.called ? player.id : null;
   if (player.hand.length > 1) player.called = false;
   events.push({ e: 'play', id: player.id, card, color: game.color });

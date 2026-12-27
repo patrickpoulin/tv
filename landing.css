@@ -3,20 +3,24 @@
 
 :root {
   --night: #2a2433; --road: #4a4358; --cream: #fff3dc; --coral: #ff5a43; --sun: #ffc52e;
-  --side: max(clamp(20px, 4vw, 72px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --side: 4vw;
+}
+/* Older TV browsers have no clamp(), max(), :has() or container units, so each gets a plain fallback first. */
+@supports (inset: 0) { /* that is, a browser from 2021 or later */
+  :root { --side: max(20px, min(4vw, 72px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 }
 * { box-sizing: border-box; margin: 0; min-width: 0; }
 body {
   min-height: 100vh; display: flex; flex-direction: column;
   background: var(--night); color: var(--cream);
-  font: 600 clamp(20px, 1.5vw, 30px)/1.35 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font: 600 22px/1.35 'Barlow Condensed', 'Arial Narrow', sans-serif; font: 600 clamp(20px, 1.5vw, 30px)/1.35 'Barlow Condensed', 'Arial Narrow', sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 h1, h2, button, .play, #code { font-weight: 800; font-style: italic; line-height: 1; }
 
-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 48px; padding: clamp(18px, 2.4vh, 32px) var(--side); }
-h1 { font-size: clamp(44px, 4vw, 80px); }
-.entry { display: flex; gap: 10px; margin-top: 6px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 48px; padding: 2.4vh var(--side); }
+h1 { font-size: 52px; font-size: clamp(44px, 4vw, 80px); }
+.entry { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 6px; }
 #code {
   width: 5em; padding: 6px 0 8px .14em; border: 0; border-radius: 10px;
   font-family: inherit; font-size: 40px; letter-spacing: .14em; text-align: center; font-variant-numeric: tabular-nums;
@@ -30,34 +34,32 @@ button { padding: 0 24px 2px; border: 0; border-radius: 10px; font-family: inher
 main { flex: 1; display: flex; flex-direction: column; }
 .game { flex: 1; container-type: inline-size; display: flex; flex-direction: column; color: inherit; text-decoration: none; }
 .game:focus { outline: none; }
-.poster { position: relative; flex: 1; min-height: clamp(300px, 56vh, 1100px); overflow: hidden; }
-.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%; }
+.poster { position: relative; flex: 1; min-height: 56vh; min-height: clamp(300px, 56vh, 1100px); overflow: hidden; }
+.poster img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%; }
 .poster h2 {
-  position: absolute; left: var(--side); top: clamp(18px, 4vh, 56px); max-width: 5em;
-  font-size: clamp(72px, min(13cqw, 23vh), 260px); line-height: .82; letter-spacing: -.02em;
+  position: absolute; left: var(--side); top: 4vh; top: clamp(18px, 4vh, 56px); max-width: 5em;
+  font-size: 6.5vw; font-size: clamp(72px, min(13cqw, 23vh), 260px); line-height: .82; letter-spacing: -.02em;
   color: #fff; text-shadow: 0 .035em 0 var(--night);
 }
-.about { display: flex; align-items: center; justify-content: space-between; gap: 20px 48px; padding: clamp(16px, 2.6vh, 32px) var(--side); position: relative; }
+.about { display: flex; align-items: center; justify-content: space-between; gap: 20px 48px; padding: 2.6vh var(--side); position: relative; }
 .about::before { /* a kerb between the picture and the words */
-  content: ''; position: absolute; inset: -14px 0 auto; height: 14px;
+  content: ''; position: absolute; top: -14px; right: 0; left: 0; height: 14px;
   background: repeating-linear-gradient(90deg, var(--coral) 0 56px, var(--cream) 56px 112px);
 }
 .about p { max-width: 52ch; }
-.play { flex: none; padding: 16px 44px 19px; border-radius: 10px; font-size: clamp(32px, 2.6vw, 52px); color: #2e2000; background: var(--sun); }
+.play { flex: none; padding: 16px 44px 19px; border-radius: 10px; font-size: 36px; font-size: clamp(32px, 2.6vw, 52px); color: #2e2000; background: var(--sun); }
 .game:hover .play { background: #ffd563; }
 .game:focus-visible .play { outline: 4px solid var(--cream); outline-offset: 5px; }
 
-.next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: clamp(14px, 2vh, 24px) var(--side) max(clamp(16px, 2.2vh, 28px), env(safe-area-inset-bottom, 0px)); background: var(--road); }
-.next h2 { font-size: clamp(28px, 2vw, 40px); }
 
-@media (min-width: 1000px) { /* two or more games share the screen */
-  main:has(.game + .game) { display: grid; grid-template-columns: 1fr 1fr; }
+@media (min-width: 1000px) { /* the games share the screen */
+  main { display: grid; grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 640px) {
   header { padding-top: 22px; }
-  header form, .entry { width: 100%; }
-  #code { flex: 1; }
+  header form { width: 100%; }
+  #code { width: 100%; }
   .poster h2 { font-size: min(17vw, 110px); }
   .about { flex-direction: column; align-items: stretch; }
   .play { text-align: center; }

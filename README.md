@@ -60,6 +60,6 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `cards/js/phone.js`, `cards/js/layout.js` | The hand on the phone |
 | `cards/js/art.js` | The card faces, drawn as SVG. The card game's title font is Bagel Fat One (OFL), in `cards/fonts/`. |
 | `cards/js/net.js` | The card game's rooms and codes |
-| `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5, qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
+| `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.
