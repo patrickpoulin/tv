@@ -24,3 +24,15 @@ document.getElementById('join').addEventListener('submit', (event) => {
 if (matchMedia('(min-width: 800px) and (hover: hover)').matches) {
   document.querySelector('.game').focus({ preventScroll: true });
 }
+
+// Keep the words under every poster the same height, however they wrap, so the
+// posters and their borders line up. In script because older TVs have no subgrid.
+const about = Array.from(document.querySelectorAll('.about'));
+function lineUp() {
+  about.forEach((el) => { el.style.minHeight = ''; });
+  const tallest = Math.max(...about.map((el) => el.getBoundingClientRect().height));
+  about.forEach((el) => { el.style.minHeight = `${tallest}px`; });
+}
+lineUp();
+addEventListener('resize', lineUp);
+if (document.fonts) document.fonts.ready.then(lineUp);
