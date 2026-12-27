@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last Card</title>
+<meta name="description" content="The classic color-matching card game. The TV is the table, and your hand is on your phone.">
+<meta name="theme-color" content="#1d1730">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect x='6' width='28' height='40' rx='5' fill='%231d1730'/><circle cx='14' cy='13' r='5' fill='%23f4483c'/><circle cx='26' cy='13' r='5' fill='%23ffc01f'/><rect x='9' y='22' width='10' height='10' rx='1' fill='%232fb55d'/><path d='M26 20l7 7-7 7-7-7z' fill='%234189f7'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+<script src="../vendor/peerjs.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body data-view="home">
+
+<main id="home" class="cloth">
+  <a class="back" href="../">All games</a>
+  <div class="title">
+    <h1 class="game-name">Last Card</h1>
+    <div id="fan" aria-hidden="true"></div>
+  </div>
+  <div class="ways">
+    <form id="join" novalidate>
+      <h2>Playing on this phone?</h2>
+      <label for="code">Type the code from the TV</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      <button id="join-button" type="submit">Join</button>
+      <p id="join-error" class="error" role="alert"></p>
+    </form>
+    <div class="host-way">
+      <h2>Is this the TV?</h2>
+      <p>Open this page on a TV or computer everyone can see. It becomes the table and gives you a code.</p>
+      <button id="host" type="button">Set the table here</button>
+      <p id="host-error" class="error" role="alert"></p>
+    </div>
+  </div>
+</main>
+
+<section id="table" class="cloth" data-mode="lobby" hidden>
+  <div id="lobby">
+    <div class="panel">
+      <h2 class="game-name">Last Card</h2>
+      <p>On your phone, go to</p>
+      <p id="room-url"></p>
+      <p>and type this code</p>
+      <p id="room-code">····</p>
+      <div class="scan"><div id="qr"></div><p>Or scan this with your phone’s camera.</p></div>
+    </div>
+    <div class="guests">
+      <ul id="guest-list"></ul>
+      <p id="lobby-hint"></p>
+    </div>
+  </div>
+
+  <div id="play">
+    <svg id="ring" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+    <div id="deck"></div>
+    <div id="pile"></div>
+    <div id="seats"></div>
+    <p id="say" role="status"></p>
+    <p id="corner">Join with code <b id="room-code-small"></b><span id="waiting"></span></p>
+  </div>
+
+  <div id="over">
+    <div class="panel">
+      <h2 id="over-title"></h2>
+      <p id="over-points"></p>
+      <ol id="scores"></ol>
+      <p id="over-hint"></p>
+    </div>
+  </div>
+
+  <button id="sound" type="button">Sound on</button>
+  <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
+</section>
+
+<section id="hand" class="cloth" hidden>
+  <header>
+    <div id="top-card"></div>
+    <div class="status"><p id="turn" role="status"></p><p id="news"></p></div>
+    <button id="leave" type="button">Leave</button>
+  </header>
+  <div id="cards"></div>
+  <footer id="actions"></footer>
+</section>
+
+</body>
+</html>
