@@ -20,11 +20,11 @@ Phones without a motion sensor get steering buttons. On a computer, the arrow ke
 
 Phones and the big screen should be on the same Wi-Fi. They talk directly to each other over WebRTC; [PeerJS](https://peerjs.com)'s free public server is only used to introduce them.
 
-## Last Card
+## Not Uno
 
 A color-matching card game for two to ten, in `cards/`. The TV is the table, and each hand is on its owner's phone.
 
-1. On the TV, pick **Last Card**, then **Set the table here**. It shows a 4-digit code.
+1. On the TV, pick **Not Uno**, then **Set the table here**. It shows a 4-digit code.
 2. On each phone, open the same site, type the code, add a name and tap **Join**. Anyone who joins mid-round is dealt in on the next one.
 3. The first player picks what to play to (500, 200 or a single round) and taps **Deal**.
 
@@ -40,7 +40,7 @@ A phone that locks or drops out gets its hand back when it returns. If its turn 
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
 2. Copy the `<a class="game">` block in the front page's `index.html`, with a 2000×1125 poster in the game's folder.
-3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Canadian Driver uses 1 to 4 and Last Card 5 to 9, so the next game needs some of theirs.
+3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Canadian Driver uses 1 to 4 and Not Uno 5 to 9, so the next game needs some of theirs.
 
 ## Hosting
 
