@@ -2,7 +2,7 @@
 @font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url('../../vendor/barlow-condensed-latin-600-normal.woff2') format('woff2'); font-display: swap; }
 
 /* The tablecloth takes the color in play, so the whole room can see it. */
-@property --cloth { syntax: '<color>'; inherits: true; initial-value: #8d84a8; }
+@property --cloth { syntax: '<color>'; inherits: true; initial-value: #1f7f4a; }
 :root {
   --ink: #1d1730; --paper: #fffdf8; --lilac: #c9c2de;
   --red: #f4483c; --yellow: #ffc01f; --green: #2fb55d; --blue: #4189f7;
@@ -22,13 +22,27 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
   background-image: linear-gradient(90deg, rgba(255, 255, 255, .34) 50%, transparent 50%), linear-gradient(rgba(255, 255, 255, .34) 50%, transparent 50%);
   background-size: calc(var(--check) * 2) calc(var(--check) * 2);
 }
+/* Christmas: shapes stitched into the solid checks, a candy cane hem, and pine green until a card is down.
+   Delete this block and christmas.svg for a plain cloth. */
+.cloth {
+  --cloth: #1f7f4a;
+  background-image: url('christmas.svg'), linear-gradient(90deg, rgba(255, 255, 255, .34) 50%, transparent 50%), linear-gradient(rgba(255, 255, 255, .34) 50%, transparent 50%);
+  background-size: calc(var(--check) * 4) calc(var(--check) * 4), calc(var(--check) * 2) calc(var(--check) * 2), calc(var(--check) * 2) calc(var(--check) * 2);
+}
+#home, #table { --hem: clamp(9px, 1.7vh, 40px); }
+#home { position: relative; }
+#home::after, #table::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(-45deg, #d3202c 0 var(--hem), #fff 0 calc(var(--hem) * 2));
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--hem) var(--hem), calc(100% - var(--hem)) var(--hem), calc(100% - var(--hem)) calc(100% - var(--hem)), var(--hem) calc(100% - var(--hem)), var(--hem) var(--hem));
+}
 .cloth[data-color='red'] { --cloth: var(--red); }
 .cloth[data-color='yellow'] { --cloth: var(--yellow); }
 .cloth[data-color='green'] { --cloth: var(--green); }
 .cloth[data-color='blue'] { --cloth: var(--blue); }
 
 /* Front page */
-#home { --cloth: var(--red); --check: clamp(22px, 4vw, 44px); min-height: 100%; padding: clamp(16px, 4vw, 48px); display: flex; flex-direction: column; gap: clamp(20px, 4vh, 44px); overflow-x: hidden; }
+#home { --cloth: var(--red); --check: clamp(22px, 4vw, 44px); min-height: 100%; padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; gap: clamp(20px, 4vh, 44px); overflow-x: hidden; }
 .back { align-self: flex-start; padding: 6px 14px 8px; border-radius: 8px; background: var(--paper); color: var(--ink); text-decoration: none; }
 .title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px clamp(24px, 5vw, 80px); }
 .title h1 { flex: 0 1 auto; }
@@ -101,10 +115,10 @@ h1 { font: 400 clamp(68px, 12vw, 168px)/.86 var(--fat); letter-spacing: -.02em; 
 .seat.turn .plate { background: var(--ink); color: var(--paper); }
 .seat.turn .count { background: var(--paper); color: var(--ink); }
 .seat.away .fan, .seat.away .plate { opacity: .6; }
-#corner { position: absolute; left: 2vh; bottom: 2vh; max-width: 34vw; padding: .5vh 1.6vh .8vh; border-radius: 1.2vh; background: var(--paper); }
+#corner { position: absolute; left: 3.2vh; bottom: 3.2vh; max-width: 34vw; padding: .5vh 1.6vh .8vh; border-radius: 1.2vh; background: var(--paper); }
 #corner b { font: 400 3.2vh/1 var(--fat); }
-#sound { position: absolute; right: 2vh; top: 2vh; padding: .5vh 1.6vh .8vh; border-radius: 1.2vh; background: var(--paper); font-size: 2.3vh; }
-#trouble { position: absolute; right: 2vh; bottom: 2vh; padding: 1vh 2vh; border-radius: 1.2vh; background: var(--ink); color: var(--paper); z-index: 6; }
+#sound { position: absolute; right: 3.2vh; top: 3.2vh; padding: .5vh 1.6vh .8vh; border-radius: 1.2vh; background: var(--paper); font-size: 2.3vh; }
+#trouble { position: absolute; right: 3.2vh; bottom: 3.2vh; padding: 1vh 2vh; border-radius: 1.2vh; background: var(--ink); color: var(--paper); z-index: 6; }
 #over { place-items: center; background: rgba(29, 23, 48, .55); z-index: 4; }
 #over .panel { padding: 5vh 6vh; min-width: 70vh; max-width: 92vw; }
 #over-title { font: 400 8.5vh/1 var(--fat); margin-bottom: 1vh; }
