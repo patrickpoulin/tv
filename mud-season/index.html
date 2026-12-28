@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<title>Mud Season</title>
+<meta name="description" content="Dirt bike racing on your big screen. Balance your bike with your phone.">
+<meta name="theme-color" content="#ff9db2">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='9' fill='%23ff9db2'/><path d='M4 34L36 34 36 14z' fill='%237b4a2d'/><circle cx='15' cy='16' r='9' fill='%233a1d12'/><circle cx='15' cy='16' r='4.5' fill='%23fff6e6'/></svg>">
+<link rel="stylesheet" href="css/style.css?v=1">
+<script>
+// A TV has no developer tools, so show what went wrong on the screen itself.
+function crashed(what) {
+  var box = document.getElementById('crash');
+  if (box) { box.hidden = false; box.textContent = 'Something went wrong: ' + what; }
+}
+window.onerror = function (message, file, line) { crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
+</script>
+<script src="../vendor/peerjs.min.js?v=3" defer></script>
+<script type="module" src="js/main.js?v=1"></script>
+</head>
+<body data-view="home">
+
+<main id="home">
+  <a class="back" href="../">All games</a>
+  <h1>Mud Season</h1>
+  <div class="ways">
+    <form id="join" novalidate>
+      <h2>Playing on this phone?</h2>
+      <label for="code">Type the code from the TV</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      <fieldset><legend>Your bike</legend><div id="colors"></div></fieldset>
+      <fieldset><legend>Balance the bike with</legend>
+        <div class="pick">
+          <label><input type="radio" name="balance" value="tilt" checked><span>Tilt</span></label>
+          <label><input type="radio" name="balance" value="buttons" id="by-buttons"><span>Buttons</span></label>
+        </div>
+      </fieldset>
+      <button id="join-button" type="submit">Join</button>
+      <p id="join-error" class="error" role="alert"></p>
+    </form>
+    <div class="host-way">
+      <h2>Is this the TV?</h2>
+      <p>Open this page on a TV or computer everyone can see. The race runs here, and it gives you a code to join with.</p>
+      <button id="host" type="button">Show the race here</button>
+      <p id="host-error" class="error" role="alert"></p>
+    </div>
+  </div>
+</main>
+
+<section id="screen" hidden>
+  <canvas id="view"></canvas>
+
+  <div id="lobby">
+    <p>On your phone, go to</p>
+    <p id="room-url"></p>
+    <p>and type this code</p>
+    <p id="room-code">····</p>
+    <div class="scan"><div id="qr"></div><p>Or scan this with your phone’s camera.</p></div>
+    <ul id="seats"></ul>
+    <p id="lobby-hint"></p>
+  </div>
+  <p id="track-sign"><span id="track-name"></span></p>
+
+  <div id="race-ui">
+    <div id="panes"></div>
+    <canvas id="profile" width="900" height="64"></canvas>
+    <div id="count"></div>
+  </div>
+
+  <div id="results">
+    <h2>Results</h2>
+    <ol id="result-list"></ol>
+    <p id="next-hint"></p>
+    <p>Join with code <b id="room-code-small"></b></p>
+  </div>
+
+  <button id="sound" type="button">Sound on</button>
+  <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
+</section>
+
+<section id="pad" hidden>
+  <div class="press lane-up" data-press="up"><span>Up a lane</span></div>
+  <div class="press lean-back" data-press="back"><span>Back</span></div>
+  <div class="press lean-forward" data-press="forward"><span>Forward</span></div>
+  <div class="press lane-down" data-press="down"><span>Down a lane</span></div>
+  <div class="dash">
+    <p id="pad-name"></p>
+    <div id="level"><svg viewBox="0 0 120 70" aria-hidden="true"><path class="frame" d="M27 47L52 38 80 24 93 47M52 38L62 20 80 24M36 22L62 20"/><circle cx="27" cy="47" r="15"/><circle cx="93" cy="47" r="15"/></svg></div>
+    <p id="pad-big"></p>
+    <p id="pad-status"></p>
+    <p id="heat-label">Engine heat</p>
+    <div id="heat"><i></i></div>
+  </div>
+  <div class="press turbo" data-press="turbo"><span>Turbo</span></div>
+  <div class="press gas" data-press="gas"><span>Gas</span></div>
+  <div id="setup">
+    <p id="waiting"></p>
+    <div id="tracks"></div>
+    <button id="bots" type="button"></button>
+    <button id="balance" type="button"></button>
+    <button id="start" type="button">Start race</button>
+  </div>
+</section>
+
+<p id="crash" hidden></p>
+</body>
+</html>

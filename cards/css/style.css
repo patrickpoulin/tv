@@ -25,7 +25,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid 
    Delete this block and christmas.svg for a plain cloth. */
 .cloth {
   --cloth: #1f7f4a;
-  background-image: url('christmas.svg?v=4'), linear-gradient(90deg, rgba(255, 255, 255, .34) 50%, transparent 50%), linear-gradient(rgba(255, 255, 255, .34) 50%, transparent 50%);
+  background-image: url('christmas.svg?v=5'), linear-gradient(90deg, rgba(255, 255, 255, .34) 50%, transparent 50%), linear-gradient(rgba(255, 255, 255, .34) 50%, transparent 50%);
   background-size: calc(var(--check) * 4) calc(var(--check) * 4), calc(var(--check) * 2) calc(var(--check) * 2), calc(var(--check) * 2) calc(var(--check) * 2);
 }
 #home { --hem: 10px; }

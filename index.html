@@ -11,7 +11,7 @@
 // Join links from before each game had its own page: send them on, code and all.
 if (/[?&]code=\d{4}(&|$)/.test(location.search)) location.replace('canadian-driver/' + location.search);
 </script>
-<link rel="stylesheet" href="landing.css?v=4">
+<link rel="stylesheet" href="landing.css?v=5">
 </head>
 <body>
 
@@ -41,7 +41,7 @@ if (/[?&]code=\d{4}(&|$)/.test(location.search)) location.replace('canadian-driv
       <span class="play">Play</span>
     </div>
   </a>
-  <a class="game" id="cards" href="cards/?v=4">
+  <a class="game" id="cards" href="cards/?v=5">
     <div class="poster">
       <img src="cards/poster.webp" srcset="cards/poster-small.webp 1200w, cards/poster.webp 2000w" sizes="(max-aspect-ratio: 1/1) 180vw, 100vw" width="2000" height="1125" alt="A hand of colorful playing cards fanned out over a red Christmas tablecloth.">
       <h2>Not Uno</h2>
@@ -71,8 +71,18 @@ if (/[?&]code=\d{4}(&|$)/.test(location.search)) location.replace('canadian-driv
       <span class="play">Play</span>
     </div>
   </a>
+  <a class="game" id="mud-season" href="mud-season/?v=1">
+    <div class="poster">
+      <img src="mud-season/poster.webp" srcset="mud-season/poster-small.webp 1200w, mud-season/poster.webp 2000w" sizes="(max-aspect-ratio: 1/1) 180vw, 100vw" width="2000" height="1125" alt="A dirt bike rider in a woolly hat flying off a muddy ramp, with birch trees and snowy hills under a pink sky.">
+      <h2>Mud Season</h2>
+    </div>
+    <div class="about">
+      <p>Dirt bike racing for one to four players. Tilt your phone to balance over the jumps, and mind the mud.</p>
+      <span class="play">Play</span>
+    </div>
+  </a>
 </main>
 
-<script src="landing.js?v=4"></script>
+<script src="landing.js?v=5"></script>
 </body>
 </html>
