@@ -86,12 +86,12 @@ export function startPhone(code, name, page) {
     } else if (phase === 'check') {
       headline = state.claimed ? 'Bingo!' : `${state.winners.join(' and ')} called bingo`;
       detail = state.claimed ? 'Giving the others a moment.' : 'Got it too? Call it now to share the win.';
-    } else if (state.paused) { headline = 'Paused'; detail = `To win: ${PATTERNS[state.pattern].name.toLowerCase()}.`; }
-    else if (!n) { headline = 'Get ready'; detail = `To win: ${PATTERNS[state.pattern].name.toLowerCase()}. Tap numbers as they’re called.`; }
+    } else if (state.paused) { headline = 'Paused'; detail = `To win: ${PATTERNS[state.pattern].name}.`; }
+    else if (!n) { headline = 'Get ready'; detail = `To win: ${PATTERNS[state.pattern].name}. Tap numbers as they’re called.`; }
     else {
       headline = `${letterOf(n)} ${n}`;
       const before = called.slice(-5, -1).reverse().map((b) => `${letterOf(b)} ${b}`);
-      detail = state.out ? 'That was the last ball. Check your card.' : before.length ? `Before that: ${before.join(', ')}` : `To win: ${PATTERNS[state.pattern].name.toLowerCase()}.`;
+      detail = state.out ? 'That was the last ball. Check your card.' : before.length ? `Before that: ${before.join(', ')}` : `To win: ${PATTERNS[state.pattern].name}.`;
     }
     $('headline').textContent = headline;
     $('detail').textContent = detail;

@@ -140,7 +140,7 @@ export function startHost() {
     $('hall').dataset.mode = running() ? 'play' : game.phase;
     if (game.phase === 'lobby') { drawLobby(); return; }
     if (game.phase === 'over') { drawOver(); return; }
-    setHtml($('goal'), `${patternIcon(game.pattern)}<span>To win: ${PATTERNS[game.pattern].name.toLowerCase()}</span>`);
+    setHtml($('goal'), `${patternIcon(game.pattern)}<span>To win: ${PATTERNS[game.pattern].name}</span>`);
     drawBalls();
     drawBoard();
     drawMinis();
