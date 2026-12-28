@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bingo</title>
+<meta name="description" content="Bingo night. The TV calls the numbers, and your card is on your phone.">
+<meta name="theme-color" content="#1c3fb4">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e0218a'/><circle cx='20' cy='20' r='12' fill='%23fffaf0'/><path fill='%23141a3a' d='M15 12h7a4 4 0 0 1 2 7.500a4.5 4.5 0 0 1-2 8.500h-7zm3 3v3h3a1.5 1.5 0 0 0 0-3zm0 6v4h3.500a2 2 0 0 0 0-4z'/></svg>">
+<link rel="stylesheet" href="css/style.css?v=1">
+<script>
+// A TV has no developer tools, so show what went wrong on the screen itself.
+function crashed(what) {
+  var box = document.getElementById('crash');
+  if (box) { box.hidden = false; box.textContent = 'Something went wrong: ' + what; }
+}
+window.onerror = function (message, file, line) { crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
+</script>
+<script src="../vendor/peerjs.min.js?v=3" defer></script>
+<script type="module" src="js/main.js?v=1"></script>
+</head>
+<body data-view="home">
+
+<main id="home">
+  <a class="back" href="../">All games</a>
+  <h1 id="logo" aria-label="Bingo"></h1>
+  <div class="ways">
+    <form id="join" class="paper" novalidate>
+      <h2>Playing on this phone?</h2>
+      <label for="code">Type the code from the TV</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      <button id="join-button" type="submit">Join</button>
+      <p id="join-error" class="error" role="alert"></p>
+    </form>
+    <div class="host-way paper">
+      <h2>Is this the TV?</h2>
+      <p>Open this page on a TV or computer everyone can see. It calls the numbers and gives you a code to join with.</p>
+      <button id="host" type="button">Call the numbers here</button>
+      <p id="host-error" class="error" role="alert"></p>
+    </div>
+  </div>
+</main>
+
+<section id="hall" data-mode="lobby" hidden>
+  <div id="lobby">
+    <div class="paper joining">
+      <p>On your phone, go to</p>
+      <p id="room-url"></p>
+      <p>and type this code</p>
+      <div id="room-code"></div>
+      <div class="scan"><div id="qr"></div><p>Or scan this with your phone’s camera.</p></div>
+    </div>
+    <div class="guests">
+      <h2 id="hall-logo" aria-label="Bingo"></h2>
+      <ul id="guest-list"></ul>
+      <p id="lobby-hint"></p>
+    </div>
+  </div>
+
+  <div id="play">
+    <header>
+      <p id="goal"></p>
+      <p id="join-small">Join with code <b id="room-code-small"></b></p>
+    </header>
+    <div class="caller">
+      <div id="now" role="status"></div>
+      <div id="recent"></div>
+    </div>
+    <div id="board"></div>
+    <div id="minis"></div>
+    <div id="shout"><div><h2 id="shout-title"></h2><p id="shout-text"></p></div></div>
+  </div>
+
+  <div id="over">
+    <div id="winning-cards"></div>
+    <div class="results">
+      <h2 id="over-title"></h2>
+      <p id="over-text"></p>
+      <ol id="scores"></ol>
+      <p id="over-hint"></p>
+    </div>
+  </div>
+
+  <button id="sound" type="button">Sound on</button>
+  <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
+</section>
+
+<section id="phone" hidden>
+  <header>
+    <div id="last-ball"></div>
+    <div class="status"><p id="headline" role="status"></p><p id="detail"></p></div>
+    <button id="leave" type="button">Leave</button>
+  </header>
+  <div id="card-box"><div id="card" class="card"></div></div>
+  <footer id="actions"></footer>
+</section>
+
+<p id="crash" hidden></p>
+</body>
+</html>

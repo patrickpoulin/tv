@@ -11,7 +11,7 @@
 // Join links from before each game had its own page: send them on, code and all.
 if (/[?&]code=\d{4}(&|$)/.test(location.search)) location.replace('canadian-driver/' + location.search);
 </script>
-<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="landing.css?v=3">
 </head>
 <body>
 
@@ -51,8 +51,18 @@ if (/[?&]code=\d{4}(&|$)/.test(location.search)) location.replace('canadian-driv
       <span class="play">Play</span>
     </div>
   </a>
+  <a class="game" id="bingo" href="bingo/?v=1">
+    <div class="poster">
+      <img src="bingo/poster.webp" srcset="bingo/poster-small.webp 1200w, bingo/poster.webp 2000w" sizes="(max-aspect-ratio: 1/1) 180vw, 100vw" width="2000" height="1125" alt="A bingo card marked with pink ink, with numbered bingo balls around it on a blue table.">
+      <h2>Bingo</h2>
+    </div>
+    <div class="about">
+      <p>Classic bingo for up to twelve players. The TV calls the numbers, and you mark your own card on your phone.</p>
+      <span class="play">Play</span>
+    </div>
+  </a>
 </main>
 
-<script src="landing.js?v=2"></script>
+<script src="landing.js?v=3"></script>
 </body>
 </html>

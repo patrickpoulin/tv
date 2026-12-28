@@ -53,7 +53,12 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 
 @media (min-width: 1000px) { /* the games share the screen */
-  main { display: grid; grid-template-columns: 1fr 1fr; }
+  main { flex-direction: row; }
+  .game { --side: 2.4vw; }
+  .poster { min-height: 44vh; }
+  .poster h2 { font-size: 5vw; font-size: clamp(56px, min(15cqw, 20vh), 200px); }
+  .about { flex-direction: column; align-items: stretch; justify-content: space-between; }
+  .play { margin-top: 1.6vh; padding: 12px 24px 15px; text-align: center; }
 }
 
 @media (max-width: 640px) {
