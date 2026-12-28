@@ -1,15 +1,16 @@
 // The phone: your card, and a button to shout with.
-import { joinRoom } from './net.js?v=1';
-import { FREE, PATTERNS, letterOf } from './rules.js?v=1';
-import { INKS, ball, heading, patternIcon, square } from './art.js?v=1';
+import { joinRoom } from './net.js?v=2';
+import { FREE, PATTERNS, letterOf } from './rules.js?v=2';
+import { INKS, ball, heading, patternIcon, square } from './art.js?v=2';
 
 const $ = (id) => document.getElementById(id);
+const LEVELS = [['beginner', 'Beginner'], ['advanced', 'Advanced']];
 const PACES = [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']];
 
 export function startPhone(code, name, page) {
   const root = $('phone');
   let state = null, lost = false, leaving = false, wake = null, drawnCard = '', drawnActions = '';
-  let pattern = 'line', pace = 'normal', restored = false;
+  let pattern = 'line', pace = 'normal', level = 'beginner', restored = false;
   let tapped = new Set(); // squares marked here that the TV hasn't confirmed yet
 
   const room = joinRoom(code, name, {
@@ -80,6 +81,9 @@ export function startPhone(code, name, page) {
     else if (phase === 'lobby') {
       headline = `You’re in, ${state.name}`;
       detail = state.leads ? 'This is your card. Start when everyone’s in.' : `This is your card. Waiting for ${leaderName()} to start.`;
+    } else if (phase === 'over' && state.isNew) {
+      headline = `You’re in, ${state.name}`;
+      detail = state.leads ? 'Start the next game when you’re ready.' : `You’re in the next game. Waiting for ${leaderName()} to start.`;
     } else if (phase === 'over') {
       headline = state.won.length ? (state.winners.length > 1 ? 'You share the win!' : 'You win!') : state.winners.length ? `${state.winners.join(' and ')} won` : 'No winner this time';
       detail = `You have ${state.wins} ${state.wins === 1 ? 'win' : 'wins'}.${state.leads ? '' : ` Waiting for ${leaderName()} to start the next game.`}`;
@@ -90,7 +94,7 @@ export function startPhone(code, name, page) {
     else if (!n) { headline = 'Get ready'; detail = `To win: ${PATTERNS[state.pattern].name}. Tap numbers as they’re called.`; }
     else {
       headline = `${letterOf(n)} ${n}`;
-      const before = called.slice(-5, -1).reverse().map((b) => `${letterOf(b)} ${b}`);
+      const before = called.slice(state.advanced ? -2 : -5, -1).reverse().map((b) => `${letterOf(b)} ${b}`);
       detail = state.out ? 'That was the last ball. Check your card.' : before.length ? `Before that: ${before.join(', ')}` : `To win: ${PATTERNS[state.pattern].name}.`;
     }
     $('headline').textContent = headline;
@@ -151,8 +155,9 @@ export function startPhone(code, name, page) {
       INKS.forEach((ink, i) => add('', () => { save('bingoInk', i); room.send({ t: 'ink', ink: i }); }, `ink${i === state.ink ? ' on' : ''}`, { color: ink.color, title: `${ink.name} ink` }));
       if (state.leads) {
         Object.entries(PATTERNS).forEach(([key, p]) => add(p.name, () => { pattern = key; render(); }, `goal${key === pattern ? ' on' : ''}`, { icon: patternIcon(key) }));
+        LEVELS.forEach(([key, label]) => add(label, () => { level = key; render(); }, `level${key === level ? ' on' : ''}`));
         PACES.forEach(([key, label]) => add(label, () => { pace = key; render(); }, `pace${key === pace ? ' on' : ''}`));
-        add(state.phase === 'over' ? 'Next game' : 'Start', () => room.send({ t: 'start', pattern, pace }), 'main');
+        add(state.phase === 'over' ? 'Next game' : 'Start', () => room.send({ t: 'start', pattern, pace, level }), 'main');
       }
     }
     const key = JSON.stringify([state.phase, state.paused, items]);
@@ -167,7 +172,7 @@ export function startPhone(code, name, page) {
       if (title) el.setAttribute('aria-label', title);
       if (run) {
         el.type = 'button';
-        if (/^(ink|goal|pace)/.test(kind)) el.setAttribute('aria-pressed', String(/ on$/.test(kind)));
+        if (/^(ink|goal|level|pace)/.test(kind)) el.setAttribute('aria-pressed', String(/ on$/.test(kind)));
         el.addEventListener('click', run);
       }
       return el;

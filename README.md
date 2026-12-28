@@ -42,11 +42,13 @@ A phone that locks or drops out gets its hand back when it returns. If its turn 
 
 1. On the TV, pick **Bingo**, then **Call the numbers here**. It shows a 4-digit code.
 2. On each phone, open the same site, type the code, add a name and tap **Join**. Pick an ink color if you like. Anyone who joins mid-game gets a card with the numbers so far already marked.
-3. The first player picks what wins (any line, four corners, a big X or the full card) and how fast to call (every 10, 7 or 4 seconds), then taps **Start**. They can also pause.
+3. The first player picks what wins (any line, four corners, a big X or the full card) Beginner or Advanced, and how fast to call (every 10, 7 or 4 seconds), then taps **Start**. They can also pause.
 
 Tap each number on your card as it's called. Only called numbers can be marked, and nobody points out one you missed. When your card is complete a **Bingo!** button appears; tap it before someone else does. The calling stops, and anyone else who has bingo gets six seconds to share the win.
 
-The TV shows every number called and how close each player is. It speaks the numbers if its browser has a voice, and plays a chime either way. Click **Sound on** or press M to mute it. A phone that drops out gets its card back when it returns. Refreshing the TV ends the game.
+In Beginner the TV shows every number called so far. In Advanced it shows only the current number, the one before it, and everyone's cards. Either way, a card with one to go starts moving and takes over the middle of the screen for a moment.
+
+The TV calls the numbers out loud, and a bingo gets a party with its own tune. The results screen keeps the code up, so new players can join between games. Click **Sound on** or press M to mute it. A phone that drops out gets its card back when it returns. Refreshing the TV ends the game.
 
 ## Clatter
 
@@ -98,6 +100,8 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `cards/js/net.js` | The card game's rooms and codes |
 | `bingo/js/rules.js` | Bingo's rules: cards, patterns, calling and claiming. No display or network code. |
 | `bingo/js/host.js`, `bingo/js/sound.js` | The TV: calls the numbers, checks claims, and draws the board |
+| `bingo/js/party.js` | The winner's song, written out as notes |
+| `bingo/voice/caller.mp3`, `bingo/js/clips.js` | The caller's voice, all in one file, and where each phrase is in it. It's synthetic, made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). |
 | `bingo/js/phone.js` | The card on the phone |
 | `bingo/js/art.js` | Balls, cards and ink colors. The title font is Alfa Slab One (OFL), in `bingo/fonts/`. |
 | `bingo/js/net.js` | Bingo's rooms and codes |
@@ -108,6 +112,6 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `clatter/js/net.js` | Clatter's rooms and codes |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=4/?v=5/' index.html cards/index.html cards/js/*.js cards/css/style.css`. For Bingo: `sed -i 's/?v=1/?v=2/' index.html bingo/index.html bingo/js/*.js`, and the same with `clatter` for Clatter.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=4/?v=5/' index.html cards/index.html cards/js/*.js cards/css/style.css`. For Bingo: `sed -i 's/?v=2/?v=3/' bingo/index.html bingo/js/*.js` and `sed -i 's|bingo/?v=2|bingo/?v=3|' index.html`, and the same with `clatter` for Clatter, which is on 1.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.

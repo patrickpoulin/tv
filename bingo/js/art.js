@@ -1,5 +1,5 @@
 // Balls and cards, as HTML. Sizes are in em, so font-size sets how big they are.
-import { FREE, LETTERS, PATTERNS, letterOf } from './rules.js?v=1';
+import { FREE, LETTERS, PATTERNS, letterOf } from './rules.js?v=2';
 
 export const INKS = [
   { name: 'Pink', color: '#e0218a' }, { name: 'Blue', color: '#2f7bf0' }, { name: 'Green', color: '#17a35b' },
