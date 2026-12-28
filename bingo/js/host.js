@@ -7,7 +7,7 @@ import { createSound } from './sound.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const GONE = 20000; // away this long between games and your place is freed
-const FIRST_BALL = 4000; // ms from Start to the first call
+const FIRST_BALL = 6000; // ms from Start to the first call
 const SHARE = 6000; // ms after a bingo for anyone else to claim one on the same ball
 const SPOTLIGHT = 2800; // ms a card spends in the middle of the screen when it gets to one to go
 const PACES = { slow: 10000, normal: 7000, fast: 4000 };
@@ -69,8 +69,7 @@ export function startHost() {
       if (first) {
         left = SHARE;
         paused = false;
-        sound.say('bingo', 0.3);
-        sound.party(true, 2.4);
+        sound.party(true, sound.say('bingo', 0.3));
       }
       sound.play('bingo');
     } else if (msg.t === 'start' && leads && !running()) startGame(msg);
@@ -183,6 +182,8 @@ export function startHost() {
     setText($('spotlight').children[0], `${and(now.map(nameOf))} ${now.length > 1 ? 'each need' : 'needs'} one more!`);
     $('spotlight').children[1].innerHTML = now.map((p) => find(game, p)).map((p) => `<div class="card" style="--ink-color:${inkOf(p.id)}">${cardHtml(p.card, p.marks, [])}</div>`).join('');
     sound.play('close');
+    const quiet = Math.max(0.3, sound.busy()); // lets the number finish, and stays clear of the next one
+    if (left > (quiet + 2.8) * 1000) sound.say('near', quiet);
     spotlightTimer = setTimeout(nextSpotlight, SPOTLIGHT);
   }
 

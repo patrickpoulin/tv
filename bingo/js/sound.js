@@ -8,7 +8,7 @@ const LOUD = 0.8;
 
 export function createSound() {
   const Context = window.AudioContext || window.webkitAudioContext;
-  if (!Context) return { play() {}, say() {}, party() {}, toggle: () => false };
+  if (!Context) return { play() {}, say: () => 0, busy: () => 0, party() {}, toggle: () => false };
   const ctx = new Context();
   const master = ctx.createGain();
   master.gain.value = LOUD;
@@ -28,16 +28,25 @@ export function createSound() {
       .catch((err) => { console.warn(err); if (tries) setTimeout(load, 3000, tries - 1); });
   }(3));
 
-  // Takes a number from 1 to 75, or the name of a phrase. Cuts off whatever was being said.
+  // Takes a number from 1 to 75, or the name of a phrase, some of which have a few versions.
+  // Cuts off whatever was being said. Returns how many seconds from now it finishes.
+  const turn = {};
+  let until = 0;
   function say(what, delay = 0) {
-    const clip = typeof what === 'number' ? NUMBERS[what - 1] : PHRASES[what];
-    if (!recording || !clip || ctx.state !== 'running') return;
+    let clip = NUMBERS[what - 1];
+    if (!clip) {
+      turn[what] = ((turn[what] || 0) + 1) % PHRASES[what].length;
+      clip = PHRASES[what][turn[what]];
+    }
+    if (!recording || ctx.state !== 'running') return 0;
     if (speaking) speaking.stop();
     speaking = ctx.createBufferSource();
     speaking.buffer = recording;
     speaking.connect(master);
     // The gaps between phrases leave room for players that start an mp3 a touch late.
     speaking.start(ctx.currentTime + delay, clip[0] - 0.03, clip[1] + 0.1);
+    until = ctx.currentTime + delay + clip[1];
+    return delay + clip[1];
   }
 
   // ---- Chimes ----
@@ -74,6 +83,7 @@ export function createSound() {
   let on = true;
   return {
     say,
+    busy: () => Math.max(0, until - ctx.currentTime), // seconds of talking still to go
     play(name, arg) { if (ctx.state === 'running') sounds[name](arg); },
     party(playing, delay) { if (playing) music.start(delay); else music.stop(); },
     toggle() {

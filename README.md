@@ -101,7 +101,7 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `bingo/js/rules.js` | Bingo's rules: cards, patterns, calling and claiming. No display or network code. |
 | `bingo/js/host.js`, `bingo/js/sound.js` | The TV: calls the numbers, checks claims, and draws the board |
 | `bingo/js/party.js` | The winner's song, written out as notes |
-| `bingo/voice/caller.mp3`, `bingo/js/clips.js` | The caller's voice, all in one file, and where each phrase is in it. It's synthetic, made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). |
+| `bingo/voice/caller.mp3`, `bingo/js/clips.js` | The caller's voice, all in one file, and where each phrase is in it. It's synthetic, made with [Chatterbox](https://github.com/resemble-ai/chatterbox) (MIT) and its built-in voice. |
 | `bingo/js/phone.js` | The card on the phone |
 | `bingo/js/art.js` | Balls, cards and ink colors. The title font is Alfa Slab One (OFL), in `bingo/fonts/`. |
 | `bingo/js/net.js` | Bingo's rooms and codes |
