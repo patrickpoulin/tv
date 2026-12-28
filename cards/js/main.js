@@ -1,9 +1,9 @@
 // Front page: either become the table, or join one with its code.
 // Everything the TV loads (all but phone.js and layout.js) must run in the old Chrome built into
 // Samsung TVs, back to version 69: no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
-import { NAME_LENGTH, cleanName } from './net.js?v=3';
-import { GAME_NAME } from './name.js?v=3';
-import { cardFace } from './art.js?v=3';
+import { NAME_LENGTH, cleanName } from './net.js?v=4';
+import { GAME_NAME } from './name.js?v=4';
+import { cardFace } from './art.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const errors = {
@@ -31,7 +31,7 @@ else if (matchMedia('(min-width: 800px) and (hover: hover)').matches) $('host').
 $('host').addEventListener('click', async () => {
   $('host').disabled = true;
   try {
-    const { startHost } = await import('./host.js?v=3');
+    const { startHost } = await import('./host.js?v=4');
     show('table');
     startHost();
   } catch (err) {
@@ -61,7 +61,7 @@ $('join').addEventListener('submit', async (event) => {
   $('join-error').textContent = '';
   $('join-button').disabled = true;
   $('join-button').textContent = 'Joining';
-  const { startPhone } = await import('./phone.js?v=3');
+  const { startPhone } = await import('./phone.js?v=4');
   startPhone(code, name, {
     joined: () => show('hand'),
     ended(why) {

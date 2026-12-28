@@ -48,11 +48,35 @@ Tap each number on your card as it's called. Only called numbers can be marked, 
 
 The TV shows every number called and how close each player is. It speaks the numbers if its browser has a voice, and plays a chime either way. Click **Sound on** or press M to mute it. A phone that drops out gets its card back when it returns. Refreshing the TV ends the game.
 
+## Clatter
+
+A dice game for one to eight, in `clatter/`. The dice land on the TV, and everyone rolls and scores from their phone.
+
+1. On the TV, pick **Clatter**, then **Roll the dice here**. It shows a 4-digit code.
+2. On each phone, open the same site, type the code, add a name and tap **Join**. Pick a color if you like. Anyone who joins in the first round plays at the end of it; after that they wait for the next game.
+3. The first player picks a full game (12 turns each) or a quick one (6 turns, so half the boxes stay empty), then taps **Start**.
+
+On your turn, tap **Roll**. Tap any dice you want to keep and roll the rest, up to three rolls in all. Then pick a box on your scorecard. Each box can be used once, and if nothing fits you have to put a zero somewhere.
+
+| Box | Needs | Points |
+| --- | --- | --- |
+| Ones to Sixes | Any of that number | Their total |
+| Trio + Duo | Three alike and a pair (five alike counts) | 25 |
+| Quartet | Four alike | 30 |
+| Short Riff | Four in a row | 20 |
+| Long Riff | Five in a row | 40 |
+| Clatter | All five alike | 60 |
+| Noise | Anything | Total of all five dice |
+
+Reach 60 in the number boxes and you get an encore, 30 extra points.
+
+If a phone drops out on its turn, the table waits about 20 seconds, then plays that turn for it. If someone takes longer than 45 seconds, the first player can finish the turn for them. The first player can also end the game early. Refreshing the TV ends the game.
+
 ## Adding a game
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
 2. Copy the `<a class="game">` block in the front page's `index.html`, with a 2000×1125 poster in the game's folder.
-3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Bingo uses 0, Canadian Driver 1 to 4 and Not Uno 5 to 9, so the next game needs some of theirs.
+3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Bingo uses 0, Canadian Driver 1 to 4, Not Uno 5 to 8 and Clatter 9, so the next game needs some of theirs.
 
 ## Hosting
 
@@ -77,8 +101,13 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `bingo/js/phone.js` | The card on the phone |
 | `bingo/js/art.js` | Balls, cards and ink colors. The title font is Alfa Slab One (OFL), in `bingo/fonts/`. |
 | `bingo/js/net.js` | Bingo's rooms and codes |
+| `clatter/js/rules.js` | Clatter's rules: rolling, scoring and turns. The boxes and their points are the `BOXES` list. No display or network code. |
+| `clatter/js/host.js`, `clatter/js/sound.js` | The TV: rolls the dice, keeps score, and draws the table |
+| `clatter/js/phone.js` | The dice and scorecard on the phone |
+| `clatter/js/art.js` | Dice and player colors. The title font is Bowlby One (OFL), in `clatter/fonts/`. |
+| `clatter/js/net.js` | Clatter's rooms and codes |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=3/?v=4/' index.html cards/index.html cards/js/*.js cards/css/style.css`. For Bingo: `sed -i 's/?v=1/?v=2/' index.html bingo/index.html bingo/js/*.js`.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=4/?v=5/' index.html cards/index.html cards/js/*.js cards/css/style.css`. For Bingo: `sed -i 's/?v=1/?v=2/' index.html bingo/index.html bingo/js/*.js`, and the same with `clatter` for Clatter.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.
