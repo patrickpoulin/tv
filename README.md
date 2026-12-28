@@ -74,11 +74,30 @@ Reach 60 in the number boxes and you get an encore, 30 extra points.
 
 If a phone drops out on its turn, the table waits about 20 seconds, then plays that turn for it. If someone takes longer than 45 seconds, the first player can finish the turn for them. The first player can also end the game early. Refreshing the TV ends the game.
 
+## Mud Season
+
+Side-on dirt bike racing for one to four, in `mud-season/`. Each rider gets a strip of the TV, and the phone balances the bike.
+
+1. On the TV, pick **Mud Season**, then **Show the race here**. It shows a 4-digit code.
+2. On each phone, open the same site, type the code, add a name, pick a bike color and choose how to balance: **Tilt** or **Buttons**. Then tap **Join**. iPhones ask for motion access for tilt; allow it. You can switch between races.
+3. The first player picks one of three tracks, says whether computer riders fill the empty places, and taps **Start race**. Two laps.
+
+Hold the phone sideways. **Gas** goes, and **Turbo** goes faster but heats the engine; fill the heat bar and it cuts out for a few seconds. **Up a lane** and **Down a lane** steer round trouble.
+
+Leaning is the balance. With tilt, the phone is the bike: lift its right end to lean back, drop it to lean forward. With buttons, use **Back** and **Forward**.
+
+- On the ground, leaning back lifts the front wheel. You need it up to cross a log. Hold it too long and you go over backwards.
+- In the air, leaning turns the bike. Land matching the slope and you get a push of speed; land badly and you crash. A full flip gives a bigger push and cools the engine.
+- Mud slows you down, and blue meltwater cools the engine at once.
+- After a crash, tap **Gas** quickly to get up sooner.
+
+The race ends when every player has finished, 45 seconds after the first one does, or after four minutes. On a computer, the arrow keys balance and change lanes, Space is gas and Shift is turbo.
+
 ## Adding a game
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
 2. Copy the `<a class="game">` block in the front page's `index.html`, with a 2000×1125 poster in the game's folder.
-3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Bingo uses 0, Canadian Driver 1 to 4, Not Uno 5 to 8 and Clatter 9, so the next game needs some of theirs.
+3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Bingo uses 0, Canadian Driver 1 to 4, Not Uno 5 to 7, Mud Season 8 and Clatter 9, so the next game needs some of theirs.
 
 ## Hosting
 
@@ -110,8 +129,14 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `clatter/js/phone.js` | The dice and scorecard on the phone |
 | `clatter/js/art.js` | Dice and player colors. The title font is Bowlby One (OFL), in `clatter/fonts/`. |
 | `clatter/js/net.js` | Clatter's rooms and codes |
+| `mud-season/js/sim/` | Tracks, bike handling, race rules and computer riders. No display code. Handling numbers are in `TUNING` in `bike.js`; the tracks are the `TRACKS` lists in `track.js`. |
+| `mud-season/js/host.js`, `mud-season/js/render.js`, `mud-season/js/sound.js` | The TV: running the race, drawing it, and its sounds (all generated, no audio files) |
+| `mud-season/js/art.js` | Bikes, riders and scenery, drawn in code. The title font is Shrikhand (OFL), in `mud-season/fonts/`. |
+| `mud-season/js/music.js` | The race and menu tunes, written out as notes |
+| `mud-season/js/phone.js`, `mud-season/js/tilt.js` | The phone |
+| `mud-season/js/net.js` | Mud Season's rooms and codes |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=4/?v=5/' index.html cards/index.html cards/js/*.js cards/css/style.css`. For Bingo: `sed -i 's/?v=2/?v=3/' bingo/index.html bingo/js/*.js` and `sed -i 's|bingo/?v=2|bingo/?v=3|' index.html`, and the same with `clatter` for Clatter, which is on 1.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=5/?v=6/' index.html cards/index.html cards/js/*.js cards/css/style.css`. For Bingo: `sed -i 's/?v=2/?v=3/' bingo/index.html bingo/js/*.js` and `sed -i 's|bingo/?v=2|bingo/?v=3|' index.html`, and the same with `clatter` for Clatter, which is on 1. Mud Season is also on 1, with files one folder deeper: `sed -i 's/?v=1/?v=2/' mud-season/index.html mud-season/js/*.js mud-season/js/sim/*.js` and `sed -i 's|mud-season/?v=1|mud-season/?v=2|' index.html`.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.
