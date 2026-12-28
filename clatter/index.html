@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clatter</title>
+<meta name="description" content="A dice game for the big screen. Roll five dice from your phone and fill your scorecard.">
+<meta name="theme-color" content="#34123f">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='9' fill='%23f28a1c'/><g fill='%2334123f'><circle cx='11' cy='11' r='4.5'/><circle cx='29' cy='11' r='4.5'/><circle cx='20' cy='20' r='4.5'/><circle cx='11' cy='29' r='4.5'/><circle cx='29' cy='29' r='4.5'/></g></svg>">
+<link rel="stylesheet" href="css/style.css?v=1">
+<script>
+// A TV has no developer tools, so show what went wrong on the screen itself.
+function crashed(what) {
+  var box = document.getElementById('crash');
+  if (box) { box.hidden = false; box.textContent = 'Something went wrong: ' + what; }
+}
+window.onerror = function (message, file, line) { crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
+</script>
+<script src="../vendor/peerjs.min.js?v=3" defer></script>
+<script type="module" src="js/main.js?v=1"></script>
+</head>
+<body data-view="home">
+
+<main id="home">
+  <a class="back" href="../">All games</a>
+  <h1 id="logo" class="logo" aria-label="Clatter"></h1>
+  <div class="ways">
+    <form id="join" class="paper" novalidate>
+      <h2>Playing on this phone?</h2>
+      <label for="code">Type the code from the TV</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      <button id="join-button" type="submit">Join</button>
+      <p id="join-error" class="error" role="alert"></p>
+    </form>
+    <div class="host-way paper">
+      <h2>Is this the TV?</h2>
+      <p>Open this page on a TV or computer everyone can see. The dice land here, and it gives you a code to join with.</p>
+      <button id="host" type="button">Roll the dice here</button>
+      <p id="host-error" class="error" role="alert"></p>
+    </div>
+  </div>
+</main>
+
+<section id="hall" data-mode="lobby" hidden>
+  <div id="lobby">
+    <div class="paper joining">
+      <p>On your phone, go to</p>
+      <p id="room-url"></p>
+      <p>and type this code</p>
+      <div id="room-code"></div>
+      <div class="scan"><div id="qr"></div><p>Or scan this with your phone’s camera.</p></div>
+    </div>
+    <div class="guests">
+      <h2 id="hall-logo" class="logo" aria-label="Clatter"></h2>
+      <ul id="guest-list"></ul>
+      <p id="lobby-hint"></p>
+    </div>
+  </div>
+
+  <div id="play">
+    <header>
+      <p id="round"></p>
+      <p id="join-small">Join with code <b id="room-code-small"></b></p>
+    </header>
+    <div id="stage">
+      <div class="turn">
+        <p id="who"></p>
+        <p id="say" role="status"></p>
+        <p id="left"></p>
+      </div>
+      <div id="dice"></div>
+    </div>
+    <div id="over">
+      <h2 id="over-title"></h2>
+      <p id="over-hint"></p>
+    </div>
+    <table id="board"><thead><tr id="board-head"></tr></thead><tbody id="board-rows"></tbody></table>
+  </div>
+
+  <button id="sound" type="button">Sound on</button>
+  <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
+</section>
+
+<section id="phone" hidden>
+  <header>
+    <div class="status"><p id="headline" role="status"></p><p id="detail"></p></div>
+    <div class="exits"><button id="leave" type="button">Leave</button><button id="end" type="button" hidden>End game</button></div>
+  </header>
+  <div id="my-dice"></div>
+  <div id="scorecard" class="paper">
+    <div id="boxes"></div>
+    <div class="sums"><p id="encore"></p><p>Total <b id="total"></b></p></div>
+  </div>
+  <footer id="actions"></footer>
+</section>
+
+<p id="crash" hidden></p>
+</body>
+</html>
