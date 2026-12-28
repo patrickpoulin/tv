@@ -36,11 +36,23 @@ Match the last card by color, or by number or symbol, or play a wild. The tablec
 
 A phone that locks or drops out gets its hand back when it returns. If its turn comes up while it's away, the table waits 15 seconds, then draws for it. Refreshing the TV ends the game.
 
+## Bingo
+
+75-ball bingo for one to twelve, in `bingo/`. The TV is the caller, and each player's card is on their phone.
+
+1. On the TV, pick **Bingo**, then **Call the numbers here**. It shows a 4-digit code.
+2. On each phone, open the same site, type the code, add a name and tap **Join**. Pick an ink color if you like. Anyone who joins mid-game gets a card with the numbers so far already marked.
+3. The first player picks what wins (any line, four corners, a big X or the full card) and how fast to call (every 10, 7 or 4 seconds), then taps **Start**. They can also pause.
+
+Tap each number on your card as it's called. Only called numbers can be marked, and nobody points out one you missed. When your card is complete a **Bingo!** button appears; tap it before someone else does. The calling stops, and anyone else who has bingo gets six seconds to share the win.
+
+The TV shows every number called and how close each player is. It speaks the numbers if its browser has a voice, and plays a chime either way. Click **Sound on** or press M to mute it. A phone that drops out gets its card back when it returns. Refreshing the TV ends the game.
+
 ## Adding a game
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
 2. Copy the `<a class="game">` block in the front page's `index.html`, with a 2000×1125 poster in the game's folder.
-3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Canadian Driver uses 1 to 4 and Not Uno 5 to 9, so the next game needs some of theirs.
+3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Bingo uses 0, Canadian Driver 1 to 4 and Not Uno 5 to 9, so the next game needs some of theirs.
 
 ## Hosting
 
@@ -60,8 +72,13 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `cards/js/phone.js`, `cards/js/layout.js` | The hand on the phone |
 | `cards/js/art.js` | The card faces, drawn as SVG. The card game's title font is Bagel Fat One (OFL), in `cards/fonts/`. |
 | `cards/js/net.js` | The card game's rooms and codes |
+| `bingo/js/rules.js` | Bingo's rules: cards, patterns, calling and claiming. No display or network code. |
+| `bingo/js/host.js`, `bingo/js/sound.js` | The TV: calls the numbers, checks claims, and draws the board |
+| `bingo/js/phone.js` | The card on the phone |
+| `bingo/js/art.js` | Balls, cards and ink colors. The title font is Alfa Slab One (OFL), in `bingo/fonts/`. |
+| `bingo/js/net.js` | Bingo's rooms and codes |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=3/?v=4/' index.html cards/index.html cards/js/*.js cards/css/style.css`.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=3/?v=4/' index.html cards/index.html cards/js/*.js cards/css/style.css`. For Bingo: `sed -i 's/?v=1/?v=2/' index.html bingo/index.html bingo/js/*.js`.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.
