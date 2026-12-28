@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1c3fb4">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='20' r='20' fill='%23e0218a'/><circle cx='20' cy='20' r='12' fill='%23fffaf0'/><path fill='%23141a3a' d='M15 12h7a4 4 0 0 1 2 7.500a4.5 4.5 0 0 1-2 8.500h-7zm3 3v3h3a1.5 1.5 0 0 0 0-3zm0 6v4h3.500a2 2 0 0 0 0-4z'/></svg>">
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 <script>
 // A TV has no developer tools, so show what went wrong on the screen itself.
 function crashed(what) {
@@ -18,7 +18,7 @@ function crashed(what) {
 window.onerror = function (message, file, line) { crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
 </script>
 <script src="../vendor/peerjs.min.js?v=3" defer></script>
-<script type="module" src="js/main.js?v=1"></script>
+<script type="module" src="js/main.js?v=2"></script>
 </head>
 <body data-view="home">
 
@@ -45,6 +45,7 @@ window.onerror = function (message, file, line) { crashed(message + ' (' + Strin
 </main>
 
 <section id="hall" data-mode="lobby" hidden>
+  <div id="rays" aria-hidden="true"></div>
   <div id="lobby">
     <div class="paper joining">
       <p>On your phone, go to</p>
@@ -71,6 +72,8 @@ window.onerror = function (message, file, line) { crashed(message + ' (' + Strin
     </div>
     <div id="board"></div>
     <div id="minis"></div>
+    <div id="tiles"></div>
+    <div id="spotlight"><h2></h2><div></div></div>
     <div id="shout"><div><h2 id="shout-title"></h2><p id="shout-text"></p></div></div>
   </div>
 
@@ -81,8 +84,13 @@ window.onerror = function (message, file, line) { crashed(message + ' (' + Strin
       <p id="over-text"></p>
       <ol id="scores"></ol>
       <p id="over-hint"></p>
+      <div class="more">
+        <div id="qr-small"></div>
+        <p>New players can join now. Scan this, or go to <span id="room-url-over"></span> and type <b id="room-code-over"></b></p>
+      </div>
     </div>
   </div>
+  <div id="confetti" aria-hidden="true"></div>
 
   <button id="sound" type="button">Sound on</button>
   <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
