@@ -18,7 +18,7 @@ i { font-style: normal; }
 .paper { background: var(--paper); border-radius: 10px; }
 
 /* Dice: 1em across. `color` is the color a kept one turns. */
-.die { display: block; width: 1em; height: 1.06em; flex: none; }
+.die { display: block; overflow: visible; width: 1em; height: 1.06em; flex: none; }
 .die .face { fill: var(--paper); }
 .die .edge { fill: #d9b98a; }
 .die circle { fill: var(--ink); }
