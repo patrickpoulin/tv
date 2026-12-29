@@ -1,0 +1,16 @@
+/* The "About this game" part under each game's own front page. Loaded before the game's
+   stylesheet, whose heading font it borrows. Colors are set on the element in index.html. */
+.guide { padding: 30px 24px 40px; color: var(--guide-ink); background: var(--guide); }
+.guide.apart { margin-top: 16px; border-radius: 10px; } /* where the page is made of cards */
+.guide > * { max-width: 38em; }
+#home .guide p { max-width: 38em; }
+.guide h2:not(:first-child) { margin-top: 34px; }
+.guide li { margin-bottom: 8px; }
+.guide ol, .guide ul { padding-left: 1.3em; }
+.guide ol { list-style: decimal; }
+.guide ul { list-style: disc; }
+.guide ol + p, .guide ul + p { margin-top: 24px; }
+.guide a { color: var(--guide-link); text-underline-offset: 3px; }
+.guide dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); grid-gap: 14px 24px; margin: 22px 0 0; }
+.guide dt { font-size: 17px; opacity: .8; }
+.guide dd { margin: 0; font-weight: 800; font-style: italic; }

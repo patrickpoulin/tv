@@ -1,0 +1,250 @@
+# Annie Games
+
+> Nine free party games for your TV or computer, with phones as the controllers. Racing, bingo, cards, dice, words and dancing. No app and no account.
+
+## How it works
+
+1. Open annie.games on a TV or a computer everyone can see. It shows a 4-digit code.
+2. On each phone, scan the QR code or go to annie.games and type the code. Up to twelve can join.
+3. Pick a game. Everyone stays in the party, so nobody has to join again for the next one.
+
+## Questions
+
+### What are Annie Games?
+
+Annie Games are free party games for one big screen, with everyone’s phone as a controller. There are nine: kart and dirt bike racing, cards, bingo, dice, a maze battle, a word game, dancing and street hockey.
+
+### Do I need an app, an account or a console?
+
+No. Everything runs in the web browser on the TV and on the phones, and there’s nothing to sign up for.
+
+### Which TVs work?
+
+A smart TV with a reasonably recent web browser, or any computer connected to a TV. If a TV’s own browser can’t run a game, use a computer.
+
+### Do phones need to be on the same Wi-Fi?
+
+They should be. The phones and the big screen talk directly to each other, and that works best on one network.
+
+### Can one person play?
+
+Yes. Every game except Not Uno works with one player, and Mud Season and Goat Rodeo can add computer opponents.
+
+### Which games are best for a big group?
+
+Bingo takes up to twelve, Not Uno up to ten, and Clatter and Hopscotch up to eight. If a party is too big for a game, whoever has played least goes first.
+
+### What happens to the camera video?
+
+It never leaves the phone. Only Kitchen Party and Road Hockey use the camera, and they send just the position of points on your body to the TV.
+
+## Canadian Driver
+
+https://annie.games/canadian-driver/
+
+Canadian Driver is a free kart racing game for one to four players. The race is on the TV, and each player tilts their phone like a steering wheel. It runs in the browser, so there’s nothing to install.
+
+- Players: 1 to 4
+- Length: Three laps
+
+### How to play
+
+1. Open this page on the TV and press Show the race here. It shows a 4-digit code.
+2. On each phone, scan the QR code or type the code, then pick a name and a kart.
+3. The first player taps Start race.
+
+### Driving
+
+- Hold the phone sideways and turn it like a wheel. Hold Gas to go. Brake slows you down, then reverses.
+- Hold Drift while turning to slide round tight corners. Keep it going until the sparks turn blue, then orange, and letting go gives you a burst of speed.
+- Two water crossings cut the track, each with a ramp on half the road. Miss the ramp, or take it too slowly, and you get a soaking.
+- Phones without a motion sensor get steering buttons instead.
+
+## Not Uno
+
+https://annie.games/cards/
+
+Not Uno is a free color-matching card game for two to ten players. The TV is the table, and your hand stays private on your phone. It runs in the browser, so you don’t need a deck of cards or an app.
+
+- Players: 2 to 10
+- Length: One round, or play to 200 or 500 points
+
+### How to play
+
+1. Open this page on the TV and press Set the table here. It shows a 4-digit code.
+2. On each phone, scan the QR code or type the code.
+3. The first player picks what to play to and taps Deal.
+4. Match the last card by color, number or symbol, or play a wild. If you can’t or don’t want to, draw a card.
+5. The first to run out of cards scores everyone else’s.
+
+### Rules worth knowing
+
+- Down to one card? Tap Last card! before someone taps Catch, or you draw two.
+- Wild +4 is only allowed when you have no card of the color in play, but you can bluff. If the next player challenges a bluff, you draw 4. If you weren’t bluffing, they draw 6.
+- Number cards score their face value, skip, reverse and +2 score 20, and wilds score 50.
+- Each color also has its own shape, so you can tell the cards apart without relying on color.
+
+## Bingo
+
+https://annie.games/bingo/
+
+This is free 75-ball bingo for one to twelve players. The TV calls the numbers out loud, and everyone marks their own card on their phone. There’s nothing to print and no app to install.
+
+- Players: 1 to 12
+- Length: A number every 10, 7 or 4 seconds
+
+### How to play
+
+1. Open this page on the TV and press Call the numbers here. It shows a 4-digit code.
+2. On each phone, scan the QR code or type the code to get a card.
+3. The first player picks what wins and how fast to call, then taps Start.
+4. Tap each number on your card as it’s called. Nobody points out one you missed.
+5. When your card is complete, tap Bingo! before someone else does.
+
+### Ways to play
+
+- Win with any line, four corners, a big X or the full card.
+- In Beginner, the TV shows every number called so far. In Advanced, it shows only the current number and the one before it.
+- When someone calls bingo, anyone else who has it gets six seconds to share the win.
+- People who join mid-game get a card with the numbers so far already marked.
+
+## Clatter
+
+https://annie.games/clatter/
+
+Clatter is a free dice game for one to eight players. You roll five dice from your phone, they land on the TV, and you fill a scorecard box by box. It runs in the browser, so you don’t need dice or an app.
+
+- Players: 1 to 8
+- Length: 12 turns each, or 6 for a quick game
+
+### How to play
+
+1. Open this page on the TV and press Roll the dice here. It shows a 4-digit code.
+2. On each phone, scan the QR code or type the code.
+3. The first player picks a full or quick game and taps Start.
+4. On your turn, tap Roll. Keep the dice you like and roll the rest, up to three rolls in all.
+5. Pick a box to score. Each box can be used once, and if nothing fits, one has to take a zero.
+
+### Scoring
+
+- Ones to Sixes: the total of that number. Reach 60 in these boxes and you get 30 extra points.
+- Trio + Duo, three alike and a pair: 25.
+- Quartet, four alike: 30.
+- Short Riff, four in a row: 20. Long Riff, five in a row: 40.
+- Clatter, all five alike: 60.
+- Noise, anything at all: the total of the dice.
+
+## Mud Season
+
+https://annie.games/mud-season/
+
+Mud Season is a free side-on dirt bike racing game for one to four players. The race is on the TV, and you tilt your phone to balance the bike. It runs in the browser, so there’s nothing to install.
+
+- Players: 1 to 4, with computer riders if you like
+- Length: Two laps on one of three tracks
+
+### How to play
+
+1. Open this page on the TV and press Show the race here. It shows a 4-digit code.
+2. On each phone, scan the QR code or type the code, and choose to balance with Tilt or Buttons.
+3. The first player picks a track and taps Start race.
+
+### Riding
+
+- Gas goes. Turbo goes faster but heats the engine, and if it overheats it cuts out for a few seconds.
+- Lean back to lift the front wheel over a log. Hold it too long and you go over backwards.
+- In the air, leaning turns the bike. Land matching the slope for a push of speed. A full flip gives a bigger one.
+- Mud slows you down, and blue meltwater cools the engine at once.
+- After a crash, tap Gas quickly to get up sooner.
+
+## Goat Rodeo
+
+https://annie.games/goat-rodeo/
+
+Goat Rodeo is a free maze battle for one to four players. Everyone is a goat in the same hedge maze on the TV, steered from their phone, and the last one standing wins the round. It runs in the browser, so there’s nothing to install.
+
+- Players: 1 to 4, with computer goats if you like
+- Length: First to win 2, 3 or 5 rounds
+
+### How to play
+
+1. Open this page on the TV and press Open the garden. It shows a 4-digit code.
+2. On each phone, scan the QR code or type the code, and pick a goat.
+3. The first player picks how many rounds it takes to win and taps Start.
+4. Hold the phone sideways. Slide your left thumb to turn, and tap the right side to charge.
+
+### In the maze
+
+- Three cabbages earn a charge, a fast dash that breaks through one hedge and leaves a goat it hits dizzy.
+- The hat makes you huge for eight seconds. Touch another goat and it’s out.
+- Touching a goose puts you out, unless you’re charging or wearing the hat.
+- More geese arrive as the round goes on, and every round grows a new maze.
+
+## Hopscotch
+
+https://annie.games/hopscotch/
+
+Hopscotch is a free word game for one to eight players. Sixteen letters are chalked on the TV and on every phone, and everyone has three minutes to spell all the words they can. It runs in the browser, so there’s nothing to install.
+
+- Players: 1 to 8
+- Length: Three-minute rounds
+
+### How to play
+
+1. Open this page on the TV and press Show the letters here. It shows a 4-digit code.
+2. On each phone, scan the QR code or type the code.
+3. The first player taps Start.
+4. Spell words by moving between touching letters, corners included. Slide a finger along the word, or tap the letters and then Enter.
+
+### Scoring
+
+- Words need at least three letters, and can’t use the same square twice.
+- When time’s up, any word that more than one player found is crossed out.
+- Three or four letters score 1, five score 2, six score 3, seven score 5, and eight or more score 11.
+- American, British and Canadian spellings all count.
+
+## Kitchen Party
+
+https://annie.games/kitchen-party/
+
+Kitchen Party is a free dance game for one or two players. You copy Dot, the dancer on the TV, while your phone’s camera follows your moves. It runs in the browser, so you don’t need a console, a special camera or an app.
+
+- Players: 1 or 2
+- Length: One song, with a short version for long ones
+
+### How to play
+
+1. Open this page on the TV and press Open the kitchen. It shows a 4-digit code.
+2. On each phone, scan the QR code or type the code.
+3. The first player picks the house tune or a song file from their phone.
+4. Tap Turn on camera, stand the phone on its side by the TV about waist high, and step back until it can see all of you.
+5. Raise both hands to start, then copy Dot as if she’s your mirror.
+
+### Good to know
+
+- Each move is rated Cold, Warm, Hot or Sizzling. A perfect dance is 10,000 points and five stars.
+- You can use a song file you own, such as an MP3 or M4A under seven minutes. Songs from streaming apps are locked and won’t work.
+- The video never leaves your phone, and your song is never uploaded.
+
+## Road Hockey
+
+https://annie.games/road-hockey/
+
+Road Hockey is a free motion game for one player. You’re the goalie: your phone’s camera watches you move, and the TV shows you in the net. It runs in the browser, so you don’t need a console or a special camera.
+
+- Players: 1
+- Length: 20 shots, five at each of four speeds
+
+### How to play
+
+1. Open this page on the TV and press Open the street. It shows a 4-digit code.
+2. On your phone, scan the QR code or type the code, then tap Turn on camera.
+3. Stand the phone on its side by the TV, about waist high, with its screen facing you.
+4. Step back until the TV can see all of you, then raise both hands to start.
+5. A ring shows where each shot is going. Get a hand, a foot or anything else there before the ball.
+
+### Good to know
+
+- The video never leaves your phone. Only the position of 13 points on your body goes to the TV.
+- The first time you turn the camera on, it loads about 9 MB.
+- If the camera loses you, the shot is taken again.
