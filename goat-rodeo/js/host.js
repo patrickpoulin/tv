@@ -1,12 +1,12 @@
 // The TV: runs the rounds, draws them, and tells each phone how its goat is doing.
 import qrcode from '../../vendor/qrcode.mjs';
-import { hostRoom, MAX_PLAYERS } from './net.js?v=1';
-import { BOT_NAMES, COLORS, makeLook } from './players.js?v=1';
-import { drawCabbage, drawGoose, drawHat } from './art.js?v=1';
-import { createRenderer } from './render.js?v=1';
-import { createSound } from './sound.js?v=1';
-import { createMusic } from './music.js?v=1';
-import { advance, createRound } from './sim/round.js?v=1';
+import { hostRoom, MAX_PLAYERS } from './net.js?v=2';
+import { BOT_NAMES, COLORS, makeLook } from './players.js?v=2';
+import { drawCabbage, drawGoose, drawHat } from './art.js?v=2';
+import { createRenderer } from './render.js?v=2';
+import { createSound } from './sound.js?v=2';
+import { createMusic } from './music.js?v=2';
+import { advance, createRound } from './sim/round.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const NAME = 'Goat Rodeo';
@@ -97,10 +97,11 @@ export function startHost() {
   // ---- Lobby ----
 
   function showCode(code) {
-    const here = new URL(location.href.split(/[?#]/)[0]);
+    // In a party, new phones join at the front page. A game on its own has its own page and code.
+    const here = new URL(window.party ? '../' : '.', location.href.split(/[?#]/)[0]);
     $('room-code').textContent = code;
     $('room-code-small').textContent = code;
-    $('room-url').textContent = new URL('../', here).href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    $('room-url').textContent = here.href.replace(/^https?:\/\//, '').replace(/\/$/, '');
     for (const [k, v] of new URLSearchParams(location.search)) here.searchParams.set(k, v);
     here.searchParams.set('code', code);
     const qr = qrcode(0, 'M');

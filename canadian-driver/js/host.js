@@ -1,12 +1,12 @@
 // The big screen: runs the race, draws it, and tells each phone how it's doing.
 import qrcode from '../../vendor/qrcode.mjs';
-import { hostRoom, MAX_PLAYERS } from './net.js';
-import { ordinal } from './players.js';
-import { createRenderer } from './render.js';
-import { createSound } from './sound.js';
-import { createMusic } from './music.js';
-import { createTrack, RAMP } from './sim/track.js';
-import { createRace, advanceRace, standings, formatTime } from './sim/race.js';
+import { hostRoom, MAX_PLAYERS } from './net.js?v=2';
+import { ordinal } from './players.js?v=2';
+import { createRenderer } from './render.js?v=2';
+import { createSound } from './sound.js?v=2';
+import { createMusic } from './music.js?v=2';
+import { createTrack, RAMP } from './sim/track.js?v=2';
+import { createRace, advanceRace, standings, formatTime } from './sim/race.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const RESULTS_DELAY = 2.5;
@@ -68,11 +68,11 @@ export function startHost() {
   // ---- Lobby ----
 
   function showCode(code) {
-    const url = location.href.split(/[?#]/)[0];
+    // In a party, new phones join at the front page. A game on its own has its own page and code.
+    const url = new URL(window.party ? '../' : '.', location.href.split(/[?#]/)[0]);
     $('room-code').textContent = code;
     $('room-code-small').textContent = code;
-    // The games' front page also takes codes, and is quicker to type than this game's own address.
-    $('room-url').textContent = new URL('..', url).href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    $('room-url').textContent = url.href.replace(/^https?:\/\//, '').replace(/\/$/, '');
     const join = new URL(url);
     for (const [k, v] of new URLSearchParams(location.search)) join.searchParams.set(k, v);
     join.searchParams.set('code', code);

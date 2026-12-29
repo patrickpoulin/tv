@@ -1,7 +1,7 @@
 // Draws the race on one canvas. It reads the race and never changes it.
 // Must run in old TV browsers, and quickly: scenery is drawn once and reused.
-import { LANES } from './sim/track.js?v=1';
-import { BUD, INK, MUD, PINK, PLUM, SNOW, birch, disc, drawBike, drawFallen, drawRider, fans, hash, hills, line, shack, shape } from './art.js?v=1';
+import { LANES } from './sim/track.js?v=2';
+import { BUD, INK, MUD, PINK, PLUM, SNOW, birch, disc, drawBike, drawFallen, drawRider, fans, hash, hills, line, shack, shape } from './art.js?v=2';
 
 const LANE = 1.3;                 // metres between lanes
 const MARGIN = 0.5;               // verge on each side

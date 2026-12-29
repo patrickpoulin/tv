@@ -1,8 +1,8 @@
 // Front page: either become the big screen, or join one with its code.
 // Everything the TV loads (all but controller.js and tilt.js) must run in the old Chrome built into
 // Samsung TVs, back to version 69: no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
-import { askForMotion } from './tilt.js';
-import { COLORS, NAME_LENGTH, cleanName } from './players.js';
+import { askForMotion } from './tilt.js?v=2';
+import { COLORS, NAME_LENGTH, cleanName } from './players.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const errors = {
@@ -33,11 +33,12 @@ else if (matchMedia('(min-width: 800px) and (hover: hover)').matches) $('host').
 $('host').addEventListener('click', async () => {
   $('host').disabled = true;
   try {
-    const { startHost } = await import('./host.js');
+    const { startHost } = await import('./host.js?v=2');
     show('screen');
     startHost();
   } catch (err) {
     console.error(err);
+    if (window.party) { window.party.exit(); return; }
     show('home');
     $('host').disabled = false;
     $('host-error').textContent = 'This screen’s browser can’t show the race. Try a computer connected to the TV.';
@@ -60,7 +61,7 @@ $('join').addEventListener('submit', async (event) => {
   const me = { name: cleanName($('name').value), color: Number(new FormData($('join')).get('color')) };
   const motion = askForMotion(); // before anything else, while the tap still counts
   if (document.activeElement) document.activeElement.blur();
-  try { localStorage.me = JSON.stringify(me); } catch { /* storage blocked */ }
+  try { if (!window.party) localStorage.me = JSON.stringify(me); } catch { /* storage blocked */ }
   $('join-button').disabled = true;
   $('join-button').textContent = 'Joining';
   const reset = (message) => {
@@ -69,14 +70,26 @@ $('join').addEventListener('submit', async (event) => {
     $('join-error').textContent = message;
   };
   const allowed = await motion;
-  const { startController } = await import('./controller.js');
+  const { startController } = await import('./controller.js?v=2');
   startController(code, me, allowed, {
     joined: () => show('controller'),
-    failed: (why) => { show('home'); reset(errors[why]); },
+    failed: (why) => { if (window.party) window.party.exit(why); else { show('home'); reset(errors[why]); } },
   });
 });
 
 function show(id) {
   for (const section of ['home', 'screen', 'controller']) $(section).hidden = section !== id;
   document.body.dataset.view = id;
+}
+
+// In a party everyone has already joined, so go straight in.
+if (window.party) {
+  if (window.party.tv) $('host').click();
+  else {
+    $('code').value = window.party.code;
+    $('name').value = window.party.name;
+    const mine = document.querySelector(`#colors [value="${window.party.color}"]`);
+    if (mine) mine.checked = true;
+    $('join').dispatchEvent(new Event('submit', { cancelable: true }));
+  }
 }

@@ -1,9 +1,9 @@
 // The TV: holds the game, shows the table, and deals each phone its own view.
 import qrcode from '../../vendor/qrcode.mjs';
-import { MAX_PLAYERS, MIN_PLAYERS, TARGETS, act, addPlayer, autoMove, createGame, current, deal, find, isOver, removePlayer, viewFor } from './rules.js?v=6';
-import { hostRoom } from './net.js?v=6';
-import { cardBack, cardFace, cardName } from './art.js?v=6';
-import { createSound } from './sound.js?v=6';
+import { MAX_PLAYERS, MIN_PLAYERS, TARGETS, act, addPlayer, autoMove, createGame, current, deal, find, isOver, removePlayer, viewFor } from './rules.js?v=7';
+import { hostRoom } from './net.js?v=7';
+import { cardBack, cardFace, cardName } from './art.js?v=7';
+import { createSound } from './sound.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const CATCH_GRACE = 1500; // ms to call your last card before others are offered the catch
@@ -287,8 +287,8 @@ export function startHost() {
   // ---- Joining ----
 
   function showCode(code) {
-    const here = new URL(location.href.split(/[?#]/)[0]);
-    const site = new URL('../', here).href;
+    // In a party, new phones join at the front page. A game on its own has its own page and code.
+    const here = new URL(window.party ? '../' : '.', location.href.split(/[?#]/)[0]), site = here.href;
     $('room-code').textContent = code;
     $('room-code-small').textContent = code;
     $('room-url').textContent = site.replace(/^https?:\/\//, '').replace(/\/$/, '');

@@ -1,7 +1,7 @@
 // The phone: roll, tap the dice to keep, and pick a box on your scorecard.
-import { joinRoom } from './net.js?v=1';
-import { BOXES, ENCORE, ROLLS, box, encore, isOpen, madeOf, numbersTotal, scoreFor, total } from './rules.js?v=1';
-import { COLORS, die } from './art.js?v=1';
+import { joinRoom } from './net.js?v=2';
+import { BOXES, ENCORE, ROLLS, box, encore, isOpen, madeOf, numbersTotal, scoreFor, total } from './rules.js?v=2';
+import { COLORS, die } from './art.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const TUMBLE = 900; // the same as on the TV
@@ -80,6 +80,7 @@ export function startPhone(code, name, page) {
     root.dataset.phase = state.phase;
     root.dataset.mine = String(state.mine);
     $('end').hidden = !(state.leads && playing()) || lost;
+    window.party?.playing(playing());
     drawHeader();
     drawDice();
     drawCard();

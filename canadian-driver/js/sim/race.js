@@ -1,5 +1,5 @@
 // Runs a whole race: grid, countdown, laps, positions, finish.
-import { createKart, stepKart, collideKarts, autopilot, NO_INPUT } from './kart.js';
+import { createKart, stepKart, collideKarts, autopilot, NO_INPUT } from './kart.js?v=2';
 
 export const LAPS = 3;
 export const COUNTDOWN = 3.5;

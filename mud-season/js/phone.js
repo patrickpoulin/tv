@@ -1,8 +1,8 @@
 // The phone: thumbs for gas, turbo and lanes; tilt it, or use two more buttons, to balance.
-import { joinRoom } from './net.js?v=1';
-import { askForMotion, createTilt } from './tilt.js?v=1';
-import { COLORS, makeLook, ordinal } from './players.js?v=1';
-import { TRACKS } from './sim/track.js?v=1';
+import { joinRoom } from './net.js?v=2';
+import { askForMotion, createTilt } from './tilt.js?v=2';
+import { COLORS, makeLook, ordinal } from './players.js?v=2';
+import { TRACKS } from './sim/track.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'back', ArrowRight: 'forward', ' ': 'gas', Shift: 'turbo' };
@@ -161,6 +161,7 @@ export function startPhone(code, wanted, balance, motionAllowed, page) {
   function showState() {
     const { phase, place, lap, laps, leader, leaderName, time } = state;
     root.dataset.phase = phase;
+    window.party?.playing(phase !== 'lobby' && phase !== 'results');
     let big = '', text = '';
     const how = balance === 'tilt' ? 'Tilt the phone like the bike: right end up leans back.' : 'Back lifts the front wheel. Forward puts it down.';
     if (phase === 'lobby') text = `${swapped}${noTilt || how}`;

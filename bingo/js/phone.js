@@ -1,7 +1,7 @@
 // The phone: your card, and a button to shout with.
-import { joinRoom } from './net.js?v=2';
-import { FREE, PATTERNS, letterOf } from './rules.js?v=2';
-import { INKS, ball, heading, patternIcon, square } from './art.js?v=2';
+import { joinRoom } from './net.js?v=3';
+import { FREE, PATTERNS, letterOf } from './rules.js?v=3';
+import { INKS, ball, heading, patternIcon, square } from './art.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const LEVELS = [['beginner', 'Beginner'], ['advanced', 'Advanced']];
@@ -67,6 +67,7 @@ export function startPhone(code, name, page) {
     root.style.setProperty('--ink-color', INKS[state.ink].color);
     root.classList.toggle('lost', lost);
     root.dataset.phase = state.phase;
+    window.party?.playing(running());
     drawHeader();
     drawCard();
     drawActions();
