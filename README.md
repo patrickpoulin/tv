@@ -5,7 +5,7 @@ Games for one big screen, with phones as the controllers. They run entirely in t
 ## Starting a party
 
 1. Open the site on a TV or a computer everyone can see. It shows a 4-digit code straight away. Press **Full screen and sound** there, because browsers allow both only after a press on the screen itself.
-2. On each phone, scan the QR code, or open the same site and type the code. Add a name, pick a color and tap **Join**. Up to twelve can join, at any time, and nobody has to join again for each game. iPhones ask for motion access, which the racing games need; allow it. Road Hockey asks for the camera when you play it.
+2. On each phone, scan the QR code, or open the same site and type the code. Add a name, pick a color and tap **Join**. Up to twelve can join, at any time, and nobody has to join again for each game. iPhones ask for motion access, which the racing games need; allow it. Road Hockey and Kitchen Party ask for the camera when you play them.
 3. When everyone's in, the first player taps **Pick a game**. Then anyone can pick one from their phone, or with the TV's remote.
 
 The game starts on the TV and on every phone. The first player in the party picks its settings. To go back to the games, tap **Change game** on a phone, or press Back on the TV's remote. During a round only the first player has that button, and the racing pads and Goat Rodeo hide it so nobody hits it by mistake.
@@ -140,6 +140,18 @@ If tracking is slow or never finds you, tap **Try the other chip** on the phone.
 
 The video never leaves the phone. Only 13 points go to the TV: nose, shoulders, elbows, wrists, hips, knees and ankles.
 
+## Kitchen Party
+
+A dance game for one or two, in `kitchen-party/`. Copy Dot, the dancer on the TV, as if she's your mirror. Each player's phone watches them dance.
+
+1. The first player picks the song on their phone: the house tune, or **Use a song from this phone** for a file you own (MP3, M4A and most others, under seven minutes). Songs from streaming apps are locked and won't work. If the big screen is a computer, it can also use a file of its own.
+2. Everyone taps **Turn on camera**, stands their phone on its side by the TV, about waist high, and steps back until it can see all of them. With two, stand side by side, each in front of your own phone.
+3. Raise both hands to start. The same starts another go afterwards.
+
+The cards on the fridge show this move and the next ones. Each move lasts eight beats and is rated Cold, Warm, Hot or Sizzling. A perfect dance is 10,000 points and five stars. Being a bit late costs nothing: up to about half a second behind Dot is allowed for, which covers following along and the TV's delay. Standing still scores nothing. Long songs have a short version of about a minute and a half.
+
+The phone works out the song's beat and which parts sound alike, and the routine is built from that, so the chorus gets the same moves each time. The file goes straight from the phone to the TV and is forgotten when the game closes. It's never uploaded. The video never leaves the phone either.
+
 ## Adding a game
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
@@ -206,6 +218,13 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `road-hockey/js/host.js`, `road-hockey/js/render.js`, `road-hockey/js/sound.js` | The TV: running the game, drawing it, and its sounds (all generated, no audio files). The title font is Changa One (OFL), in `road-hockey/fonts/`. |
 | `road-hockey/js/phone.js` | The phone |
 | `road-hockey/js/net.js` | Road Hockey's rooms and codes |
+| `kitchen-party/js/beat.js`, `kitchen-party/js/pick.js` | Reading a song file, and finding its beat and the parts that sound alike |
+| `kitchen-party/js/moves.js` | The moves, the routine and the scoring. Moves are the `MOVES` list; how strict it is, is `RATINGS`. No display or network code. |
+| `kitchen-party/js/share.js` | Sending a song from the phone to the TV |
+| `kitchen-party/js/tune.js`, `kitchen-party/js/song.js` | The house tune, written out as notes, and playing it or a brought song |
+| `kitchen-party/js/host.js`, `kitchen-party/js/render.js` | The TV: running the dance, and drawing it. The title font is Spicy Rice (OFL), in `kitchen-party/fonts/`. |
+| `kitchen-party/js/phone.js`, `kitchen-party/js/camera.js`, `kitchen-party/js/body.js` | The phone: picking a song, and tracking the player |
+| `kitchen-party/js/net.js` | Kitchen Party's rooms and codes |
 | `vendor/mediapipe/` | MediaPipe Tasks Vision 0.10.35 and its lite pose model (Apache 2.0). Don't move to 1.0 or later without checking: from 1.0 it sends usage reports to Google. |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 

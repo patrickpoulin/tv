@@ -8,6 +8,7 @@ export const GAMES = [
   { key: 'mud-season', v: 2, name: 'Mud Season', min: 1, max: 4, sideways: true, alt: 'A dirt bike rider in a woolly hat flying off a muddy ramp, with birch trees and snowy hills under a pink sky.', about: 'Dirt bike racing. Tilt your phone to balance over the jumps, and mind the mud.' },
   { key: 'goat-rodeo', v: 2, name: 'Goat Rodeo', min: 1, max: 4, sideways: true, alt: 'A huge red goat in a straw cowboy hat in a hedge maze, with smaller goats and a goose running from it.', about: 'A hedge maze battle. Grab the hat, butt the others out, and mind the geese.' },
   { key: 'hopscotch', v: 1, name: 'Hopscotch', min: 1, max: 8, alt: 'A grid of letters in pink, yellow, blue and green sidewalk chalk, with a line joining some of them into a word.', about: 'A word game. Three minutes to spell all you can from sixteen touching letters.' },
+  { key: 'kitchen-party', v: 1, name: 'Kitchen Party', min: 1, max: 2, alt: 'A dancer with red curls, a striped sweater and yellow rubber boots, arms up in a kitchen strung with party lights.', about: 'A dance game. Follow Dot’s moves while your phone’s camera watches, to our tune or a song you own.' },
   { key: 'road-hockey', v: 1, name: 'Road Hockey', min: 1, max: 1, alt: 'A stick-figure goalie in a red net on a snowy street at dusk, stretching for an orange ball.', about: 'A camera test. Your phone watches you move, and you’re the goalie on the TV.' },
 ];
 export const MAX_PARTY = Math.max(...GAMES.map((g) => g.max));
