@@ -1,8 +1,8 @@
 // The phone: your hand, and whatever you can do right now.
-import { joinRoom } from './net.js?v=5';
-import { COLORS, TARGETS } from './rules.js?v=5';
-import { cardFace, cardName, shape } from './art.js?v=5';
-import { fitHand } from './layout.js?v=5';
+import { joinRoom } from './net.js?v=6';
+import { COLORS, TARGETS } from './rules.js?v=6';
+import { cardFace, cardName, shape } from './art.js?v=6';
+import { fitHand } from './layout.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const capital = (s) => s[0].toUpperCase() + s.slice(1);

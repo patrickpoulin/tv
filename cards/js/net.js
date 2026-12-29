@@ -15,8 +15,8 @@ function peerOptions() {
 }
 const newPeer = (id) => (id ? new window.Peer(id, peerOptions()) : new window.Peer(peerOptions()));
 
-// The first digit tells the front page which game a code belongs to. This one has 5 to 7.
-const randomCode = () => String(5000 + Math.floor(Math.random() * 3000));
+// The first digit tells the front page which game a code belongs to. This one has 5 and 6.
+const randomCode = () => String(5000 + Math.floor(Math.random() * 2000));
 
 export function cleanName(raw) {
   const text = String(raw == null ? '' : raw).replace(/[\p{C}\s]+/gu, ' ').trim();

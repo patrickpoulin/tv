@@ -1,6 +1,6 @@
 // The first digit of a code says which game it belongs to. Each game only hands out
 // codes from its own range. Anything not listed goes to Canadian Driver (1000 to 4999).
-const GAMES = { 0: 'bingo/', 5: 'cards/', 6: 'cards/', 7: 'cards/', 8: 'mud-season/', 9: 'clatter/' };
+const GAMES = { 0: 'bingo/', 5: 'cards/', 6: 'cards/', 7: 'goat-rodeo/', 8: 'mud-season/', 9: 'clatter/' };
 
 const code = document.getElementById('code');
 const error = document.getElementById('join-error');
