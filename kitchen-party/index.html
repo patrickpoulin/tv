@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitchen Party</title>
+<meta name="description" content="A dance game. Follow the dancer on the TV while your phone's camera watches your moves.">
+<meta name="theme-color" content="#1d5a66">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='9' fill='%231d5a66'/><path d='M14 7h12v17l8 3v6H14z' fill='%23ffd45c'/><path d='M14 28h20v5H14z' fill='%23d94a38'/></svg>">
+<link rel="stylesheet" href="css/style.css?v=1">
+<script>
+// A TV has no developer tools, so show what went wrong on the screen itself.
+function crashed(what) {
+  var box = document.getElementById('crash');
+  if (box) { box.hidden = false; box.textContent = 'Something went wrong: ' + what; }
+}
+window.onerror = function (message, file, line) { crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
+</script>
+<script src="../vendor/peerjs.min.js?v=3" defer></script>
+<script src="../party/bridge.js?v=1" defer></script>
+<script type="module" src="js/main.js?v=1"></script>
+</head>
+<body data-view="home">
+
+<main id="home">
+  <a class="back" href="../">All games</a>
+  <h1>Kitchen Party</h1>
+  <div class="ways">
+    <form id="join" novalidate>
+      <h2>Playing on this phone?</h2>
+      <label for="code">Type the code from the TV</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      <fieldset><legend>Your color</legend><div id="colors"></div></fieldset>
+      <button id="join-button" type="submit">Join</button>
+      <p id="join-error" class="error" role="alert"></p>
+    </form>
+    <div class="host-way">
+      <h2>Is this the TV?</h2>
+      <p>Open this page on a TV or computer everyone can see. The dancing goes here, and it gives you a code to join with.</p>
+      <button id="host" type="button">Open the kitchen</button>
+      <p id="host-error" class="error" role="alert"></p>
+    </div>
+  </div>
+</main>
+
+<section id="screen" hidden>
+  <canvas id="view"></canvas>
+
+  <div id="lobby" class="side">
+    <div id="how-to-join">
+      <p>On your phone, go to</p>
+      <p id="room-url"></p>
+      <p>and type this code</p>
+      <p id="room-code">····</p>
+      <div class="scan"><div id="qr"></div><p>Or scan this with your phone’s camera.</p></div>
+      <p>One or two can dance, each with their own phone.</p>
+    </div>
+    <div id="how-to-stand" hidden>
+      <h2>Clear the floor</h2>
+      <ol>
+        <li>Pick a song and turn on the camera on your phone.</li>
+        <li>Stand the phone on its side by the TV, about waist high, with its screen facing you.</li>
+        <li>Step back until it can see all of you. Two dancers stand side by side, each in front of their own phone.</li>
+      </ol>
+      <ul id="hints" class="hints"></ul>
+      <p class="tonight">Tonight’s song <b id="song"></b></p>
+      <div id="from-here" hidden><label class="file">Use a song from this computer<input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac"></label><p id="file-error" role="alert"></p></div>
+    </div>
+  </div>
+
+  <div id="banner" hidden><b></b><span></span></div>
+
+  <div id="results" class="side">
+    <h2 id="verdict"></h2>
+    <div id="scores"></div>
+    <p id="best"></p>
+    <p class="tonight">Go again? <b id="song-again"></b></p>
+    <ul id="hints-again" class="hints"></ul>
+  </div>
+
+  <button id="sound" type="button">Sound on</button>
+  <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
+</section>
+
+<section id="pad" data-stage="off" data-phase="lobby" hidden>
+  <p id="pad-name"></p>
+  <div id="picker">
+    <h2>Song</h2>
+    <p id="song-now" role="status"></p>
+    <label class="file">Use a song from this phone<input id="own" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac"></label>
+    <button id="house" type="button" hidden>Use the house tune</button>
+    <p id="song-error" class="error" role="alert"></p>
+    <fieldset id="lengths" hidden><legend>How long?</legend><label><input type="radio" name="length" value="short" checked><span>Short</span></label><label><input type="radio" name="length" value="full"><span>Whole song</span></label></fieldset>
+  </div>
+  <div id="intro">
+    <button id="camera-on" type="button">Turn on camera</button>
+    <p>This phone watches you dance. The video stays on it. Only the position of your head, arms and legs goes to the TV.</p>
+    <p id="camera-error" class="error" role="alert"></p>
+  </div>
+  <div id="mirror"><video id="camera" playsinline muted></video><canvas id="overlay"></canvas></div>
+  <p id="pad-status" role="status"></p>
+  <button id="end" type="button">End the song</button>
+  <div id="tech"><p id="stats"></p><button id="switch" type="button">Try the other chip</button></div>
+</section>
+
+<p id="crash" hidden></p>
+</body>
+</html>
