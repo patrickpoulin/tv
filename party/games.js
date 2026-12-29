@@ -8,16 +8,17 @@ export const GAMES = [
   { key: 'mud-season', v: 2, name: 'Mud Season', min: 1, max: 4, sideways: true, alt: 'A dirt bike rider in a woolly hat flying off a muddy ramp, with birch trees and snowy hills under a pink sky.', about: 'Dirt bike racing. Tilt your phone to balance over the jumps, and mind the mud.' },
   { key: 'goat-rodeo', v: 2, name: 'Goat Rodeo', min: 1, max: 4, sideways: true, alt: 'A huge red goat in a straw cowboy hat in a hedge maze, with smaller goats and a goose running from it.', about: 'A hedge maze battle. Grab the hat, butt the others out, and mind the geese.' },
   { key: 'hopscotch', v: 1, name: 'Hopscotch', min: 1, max: 8, alt: 'A grid of letters in pink, yellow, blue and green sidewalk chalk, with a line joining some of them into a word.', about: 'A word game. Three minutes to spell all you can from sixteen touching letters.' },
+  { key: 'road-hockey', v: 1, name: 'Road Hockey', min: 1, max: 1, alt: 'A stick-figure goalie in a red net on a snowy street at dusk, stretching for an orange ball.', about: 'A camera test. Your phone watches you move, and you’re the goalie on the TV.' },
 ];
 export const MAX_PARTY = Math.max(...GAMES.map((g) => g.max));
 export const gameOf = (key) => GAMES.find((g) => g.key === key) || null;
 
 // How many can play, and what that means for a party this size.
-export const range = (game) => (game.min === 1 ? `1 to ${game.max} players` : `${game.min} to ${game.max} players`);
+export const range = (game) => (game.max === 1 ? '1 player' : game.min === 1 ? `1 to ${game.max} players` : `${game.min} to ${game.max} players`);
 export function fit(game, size) {
   if (size < game.min) return { ok: false, note: game.min === 1 ? range(game) : `Needs ${game.min} players` };
   const over = size - game.max;
-  return { ok: true, note: over > 0 ? `${game.max} play, ${over} ${over === 1 ? 'sits' : 'sit'} out` : range(game) };
+  return { ok: true, note: over > 0 ? `${game.max} ${game.max === 1 ? 'plays' : 'play'}, ${over} ${over === 1 ? 'sits' : 'sit'} out` : range(game) };
 }
 
 // Who gets to play when there isn't room for everyone: whoever has played least,

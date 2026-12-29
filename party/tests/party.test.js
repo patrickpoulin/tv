@@ -20,6 +20,8 @@ test('a party too big or too small for a game is told so', () => {
   assert.deepEqual(fit(gameOf('bingo'), 0), { ok: false, note: '1 to 12 players' });
   assert.deepEqual(fit(gameOf('goat-rodeo'), 5), { ok: true, note: '4 play, 1 sits out' });
   assert.deepEqual(fit(gameOf('goat-rodeo'), 7), { ok: true, note: '4 play, 3 sit out' });
+  assert.equal(fit(gameOf('road-hockey'), 1).note, '1 player');
+  assert.equal(fit(gameOf('road-hockey'), 4).note, '1 plays, 3 sit out');
   assert.equal(fit(gameOf('bingo'), 12).note, '1 to 12 players');
 });
 
