@@ -3,12 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TV Games</title>
-<meta name="description" content="Games for the big screen. Get everyone in with one code, then pick what to play.">
+<title>Annie Games: free party games for your TV, played with phones</title>
+<meta name="description" content="Nine free party games for your TV or computer, with phones as the controllers. Racing, bingo, cards, dice, words and dancing. No app and no account.">
+<link rel="canonical" href="https://annie.games/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Annie Games">
+<meta property="og:title" content="Annie Games: free party games for your TV, played with phones">
+<meta property="og:description" content="Nine free party games for your TV or computer, with phones as the controllers. Racing, bingo, cards, dice, words and dancing. No app and no account.">
+<meta property="og:url" content="https://annie.games/">
+<meta property="og:image" content="https://annie.games/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Posters of the nine games around the words Annie Games.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://annie.games/#site",
+   "name": "Annie Games",
+   "alternateName": [
+    "Annie",
+    "annie.games"
+   ],
+   "url": "https://annie.games/",
+   "inLanguage": "en",
+   "description": "Nine free party games for your TV or computer, with phones as the controllers. Racing, bingo, cards, dice, words and dancing. No app and no account."
+  },
+  {
+   "@type": "ItemList",
+   "name": "Games",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Canadian Driver",
+     "url": "https://annie.games/canadian-driver/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Not Uno",
+     "url": "https://annie.games/cards/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Bingo",
+     "url": "https://annie.games/bingo/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Clatter",
+     "url": "https://annie.games/clatter/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "name": "Mud Season",
+     "url": "https://annie.games/mud-season/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 6,
+     "name": "Goat Rodeo",
+     "url": "https://annie.games/goat-rodeo/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 7,
+     "name": "Hopscotch",
+     "url": "https://annie.games/hopscotch/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 8,
+     "name": "Kitchen Party",
+     "url": "https://annie.games/kitchen-party/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 9,
+     "name": "Road Hockey",
+     "url": "https://annie.games/road-hockey/"
+    }
+   ]
+  }
+ ]
+}
+</script>
 <meta name="theme-color" content="#2a2433">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23fff3dc' d='M0 0h8v8H0z'/><path fill='%23ff5a43' d='M0 0h4v4H0zM4 4h4v4H4z'/></svg>">
-<link rel="stylesheet" href="party/style.css?v=3">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<noscript><style>#about { display: block; }</style></noscript>
+<link rel="stylesheet" href="party/style.css?v=4">
 <script>
 // A TV has no developer tools, so show what went wrong on the screen itself.
 function crashed(what) {
@@ -18,13 +112,13 @@ function crashed(what) {
 window.onerror = function (message, file, line) { crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
 </script>
 <script src="vendor/peerjs.min.js?v=3" defer></script>
-<script type="module" src="party/main.js?v=3"></script>
+<script type="module" src="party/main.js?v=4"></script>
 </head>
 <body>
 
 <!-- Phone: joining -->
 <main id="join" hidden>
-  <h1>TV Games</h1>
+  <h1>Annie Games</h1>
   <form id="join-form" novalidate>
     <label for="code">Type the code from the TV</label>
     <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error">
@@ -57,6 +151,47 @@ window.onerror = function (message, file, line) { crashed(message + ' (' + Strin
     </div>
   </div>
   <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
+</section>
+
+<!-- Below the join form and the TV's code: what this is, for visitors and search engines -->
+<section id="about">
+  <div>
+    <h2>Free party games for your TV, with phones as the controllers</h2>
+    <p>Put one screen where everyone can see it, and play together with the phones you already have. There’s no app to install, no account and no console.</p>
+    <h2>How it works</h2>
+    <ol>
+      <li>Open annie.games on a TV or a computer everyone can see. It shows a 4-digit code.</li>
+      <li>On each phone, scan the QR code or go to annie.games and type the code. Up to twelve can join.</li>
+      <li>Pick a game. Everyone stays in the party, so nobody has to join again for the next one.</li>
+    </ol>
+    <h2>The games</h2>
+    <ul class="all">
+      <li><a href="canadian-driver/"><img src="canadian-driver/poster-small.webp" width="1200" height="675" loading="lazy" alt="A red kart flying off a ramp over water, with three more karts behind it and pine trees along the track."><b>Canadian Driver</b></a><p>1 to 4 players. Kart racing. Tilt your phone to steer, drift the corners and hit the ramps, or end up in the water.</p></li>
+      <li><a href="cards/"><img src="cards/poster-small.webp" width="1200" height="675" loading="lazy" alt="A hand of colorful playing cards fanned out over a red Christmas tablecloth."><b>Not Uno</b></a><p>2 to 10 players. A color-matching card game. The TV is the table, and your hand stays on your phone.</p></li>
+      <li><a href="bingo/"><img src="bingo/poster-small.webp" width="1200" height="675" loading="lazy" alt="A bingo card marked with pink ink, with numbered bingo balls around it on a blue table."><b>Bingo</b></a><p>1 to 12 players. The classic. The TV calls the numbers, and you mark your own card on your phone.</p></li>
+      <li><a href="clatter/"><img src="clatter/poster-small.webp" width="1200" height="675" loading="lazy" alt="Big cream and colored dice tumbling over a bright orange table."><b>Clatter</b></a><p>1 to 8 players. A dice game. Roll five dice from your phone, keep the good ones and fill your scorecard.</p></li>
+      <li><a href="mud-season/"><img src="mud-season/poster-small.webp" width="1200" height="675" loading="lazy" alt="A dirt bike rider in a woolly hat flying off a muddy ramp, with birch trees and snowy hills under a pink sky."><b>Mud Season</b></a><p>1 to 4 players. Dirt bike racing. Tilt your phone to balance over the jumps, and mind the mud.</p></li>
+      <li><a href="goat-rodeo/"><img src="goat-rodeo/poster-small.webp" width="1200" height="675" loading="lazy" alt="A huge red goat in a straw cowboy hat in a hedge maze, with smaller goats and a goose running from it."><b>Goat Rodeo</b></a><p>1 to 4 players. A hedge maze battle. Grab the hat, butt the others out, and mind the geese.</p></li>
+      <li><a href="hopscotch/"><img src="hopscotch/poster-small.webp" width="1200" height="675" loading="lazy" alt="A grid of letters in pink, yellow, blue and green sidewalk chalk, with a line joining some of them into a word."><b>Hopscotch</b></a><p>1 to 8 players. A word game. Three minutes to spell all you can from sixteen touching letters.</p></li>
+      <li><a href="kitchen-party/"><img src="kitchen-party/poster-small.webp" width="1200" height="675" loading="lazy" alt="A dancer with red curls, a striped sweater and yellow rubber boots, arms up in a kitchen strung with party lights."><b>Kitchen Party</b></a><p>1 or 2 players. A dance game. Follow Dot’s moves while your phone’s camera watches, to our tune or a song you own.</p></li>
+      <li><a href="road-hockey/"><img src="road-hockey/poster-small.webp" width="1200" height="675" loading="lazy" alt="A stick-figure goalie in a red net on a snowy street at dusk, stretching for an orange ball."><b>Road Hockey</b></a><p>1 player. A camera test. Your phone watches you move, and you’re the goalie on the TV.</p></li>
+    </ul>
+    <h2>Questions</h2>
+    <h3>What are Annie Games?</h3>
+    <p>Annie Games are free party games for one big screen, with everyone’s phone as a controller. There are nine: kart and dirt bike racing, cards, bingo, dice, a maze battle, a word game, dancing and street hockey.</p>
+    <h3>Do I need an app, an account or a console?</h3>
+    <p>No. Everything runs in the web browser on the TV and on the phones, and there’s nothing to sign up for.</p>
+    <h3>Which TVs work?</h3>
+    <p>A smart TV with a reasonably recent web browser, or any computer connected to a TV. If a TV’s own browser can’t run a game, use a computer.</p>
+    <h3>Do phones need to be on the same Wi-Fi?</h3>
+    <p>They should be. The phones and the big screen talk directly to each other, and that works best on one network.</p>
+    <h3>Can one person play?</h3>
+    <p>Yes. Every game except Not Uno works with one player, and Mud Season and Goat Rodeo can add computer opponents.</p>
+    <h3>Which games are best for a big group?</h3>
+    <p>Bingo takes up to twelve, Not Uno up to ten, and Clatter and Hopscotch up to eight. If a party is too big for a game, whoever has played least goes first.</p>
+    <h3>What happens to the camera video?</h3>
+    <p>It never leaves the phone. Only Kitchen Party and Road Hockey use the camera, and they send just the position of points on your body to the TV.</p>
+  </div>
 </section>
 
 <!-- TV: picking a game -->

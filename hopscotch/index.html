@@ -3,11 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hopscotch</title>
-<meta name="description" content="A word game for the big screen. Hop between touching letters to spell words before the time runs out.">
+<title>Hopscotch: a word game for your TV and phones | Annie Games</title>
+<meta name="description" content="A free word game for one to eight players. Everyone gets the same sixteen letters on the TV and their phone, and three minutes to spell all they can.">
+<link rel="canonical" href="https://annie.games/hopscotch/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Annie Games">
+<meta property="og:title" content="Hopscotch: a word game for your TV and phones | Annie Games">
+<meta property="og:description" content="A free word game for one to eight players. Everyone gets the same sixteen letters on the TV and their phone, and three minutes to spell all they can.">
+<meta property="og:url" content="https://annie.games/hopscotch/">
+<meta property="og:image" content="https://annie.games/hopscotch/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A grid of letters in pink, yellow, blue and green sidewalk chalk, with a line joining some of them into a word.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": [
+    "VideoGame",
+    "WebApplication"
+   ],
+   "@id": "https://annie.games/hopscotch/#game",
+   "name": "Hopscotch",
+   "url": "https://annie.games/hopscotch/",
+   "description": "A free word game for one to eight players. Everyone gets the same sixteen letters on the TV and their phone, and three minutes to spell all they can.",
+   "image": "https://annie.games/hopscotch/share.jpg",
+   "applicationCategory": "GameApplication",
+   "operatingSystem": "Any, in a web browser",
+   "gamePlatform": "Web browser",
+   "playMode": [
+    "SinglePlayer",
+    "MultiPlayer"
+   ],
+   "numberOfPlayers": {
+    "@type": "QuantitativeValue",
+    "minValue": 1,
+    "maxValue": 8
+   },
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "USD"
+   },
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://annie.games/#site"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://annie.games/#site",
+   "name": "Annie Games",
+   "alternateName": [
+    "Annie",
+    "annie.games"
+   ],
+   "url": "https://annie.games/",
+   "inLanguage": "en"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Annie Games",
+     "item": "https://annie.games/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Hopscotch",
+     "item": "https://annie.games/hopscotch/"
+    }
+   ]
+  }
+ ]
+}
+</script>
 <meta name="theme-color" content="#3b4150">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='6' fill='%233b4150'/><path fill='%23ff9db5' d='M4 4h15v15H4z'/><path fill='%23ffe27a' d='M21 4h15v15H21z'/><path fill='%238fd0ff' d='M4 21h15v15H4z'/><path fill='%23a5e6a1' d='M21 21h15v15H21z'/></svg>">
+<link rel="stylesheet" href="../party/guide.css?v=1">
 <link rel="stylesheet" href="css/style.css?v=1">
 <script>
 // A TV has no developer tools, so show what went wrong on the screen itself.
@@ -43,6 +124,37 @@ window.onerror = function (message, file, line) { crashed(message + ' (' + Strin
       <p id="host-error" class="error" role="alert"></p>
     </div>
   </div>
+  <section class="guide apart" style="--guide: #272b37; --guide-ink: #f6f2e7; --guide-link: #ffe27a">
+    <h2>About Hopscotch</h2>
+    <p>Hopscotch is a free word game for one to eight players. Sixteen letters are chalked on the TV and on every phone, and everyone has three minutes to spell all the words they can. It runs in the browser, so there’s nothing to install.</p>
+    <dl>
+      <div><dt>Players</dt><dd>1 to 8</dd></div>
+      <div><dt>Length</dt><dd>Three-minute rounds</dd></div>
+      <div><dt>You need</dt><dd>A TV or computer, and a phone each</dd></div>
+      <div><dt>Price</dt><dd>Free</dd></div>
+    </dl>
+    <h2>How to play</h2>
+    <ol>
+      <li>Open this page on the TV and press Show the letters here. It shows a 4-digit code.</li>
+      <li>On each phone, scan the QR code or type the code.</li>
+      <li>The first player taps Start.</li>
+      <li>Spell words by moving between touching letters, corners included. Slide a finger along the word, or tap the letters and then Enter.</li>
+    </ol>
+    <h2>Scoring</h2>
+    <ul>
+      <li>Words need at least three letters, and can’t use the same square twice.</li>
+      <li>When time’s up, any word that more than one player found is crossed out.</li>
+      <li>Three or four letters score 1, five score 2, six score 3, seven score 5, and eight or more score 11.</li>
+      <li>American, British and Canadian spellings all count.</li>
+    </ul>
+    <p>Phones and the big screen should be on the same Wi-Fi. To play several games without joining again, start a party on the <a href="../">front page</a>.</p>
+    <h2>More games</h2>
+    <ul>
+      <li><a href="../kitchen-party/">Kitchen Party</a>: A dance game. Follow Dot’s moves while your phone’s camera watches, to our tune or a song you own.</li>
+      <li><a href="../road-hockey/">Road Hockey</a>: A camera test. Your phone watches you move, and you’re the goalie on the TV.</li>
+      <li><a href="../canadian-driver/">Canadian Driver</a>: Kart racing. Tilt your phone to steer, drift the corners and hit the ramps, or end up in the water.</li>
+    </ul>
+  </section>
 </main>
 
 <section id="hall" data-mode="lobby" hidden>

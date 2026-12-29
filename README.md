@@ -1,4 +1,4 @@
-# TV Games
+# Annie Games
 
 Games for one big screen, with phones as the controllers. They run entirely in the browser and are hosted on GitHub Pages. Everyone joins a party first and then picks games, each in its own folder.
 
@@ -157,12 +157,19 @@ The phone works out the song's beat and which parts sound alike, and the routine
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
 2. Add it to `GAMES` in `party/games.js`, with a 2000×1125 `poster.webp` and a 1200-wide `poster-small.webp` in its folder.
 3. Copy the way an existing game joins: `party/bridge.js` loaded right after PeerJS, the `window.party` block at the end of `js/main.js`, the `window.party` lines in `js/net.js` and `showCode`, and a call to `window.party.playing(true or false)` on the phone as rounds start and end.
+4. Add its page to search: copy the tags in the `<head>` and the “About” section from another game's `index.html`, make a 1200×630 `share.jpg`, and add the game to the list on the front page, `sitemap.xml`, `llms.txt` and `llms-full.txt`. A test checks all of these.
 
 Inside a party a game runs in a frame. It still thinks it opens its own PeerJS room, but the party hands it a stand-in that uses the connection each phone already has. Opened directly, such as at `/bingo/`, a game still works alone with its own code, which is handy for testing.
 
 ## Hosting
 
 There is no build step. In the repository, go to Settings → Pages, choose **Deploy from a branch**, and pick the branch and the `/ (root)` folder.
+
+The site is at [annie.games](https://annie.games). The `CNAME` file sets that, so keep it.
+
+## Search
+
+Each page has its own title, description, share picture and [schema.org](https://schema.org) data in its `<head>`, and an “About” section below its join form with the rules. `sitemap.xml` lists the pages for search engines; change a page's `lastmod` when its text changes. `llms.txt` and `llms-full.txt` give the same facts as plain text for AI assistants. When a game's rules change, update its “About” section and `llms-full.txt` too.
 
 ## Code
 
@@ -171,6 +178,7 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `party/main.js`, `party/tv.js`, `party/phone.js` | The front page: deciding which kind of screen this is, then the party on the TV and on the phone |
 | `party/games.js` | The list of games, who sits out, and the party's colors |
 | `party/net.js` | The party's room and code |
+| `party/guide.css` | The “About” section on each game's page |
 | `party/wire.js`, `party/bridge.js` | How a game in a frame borrows the party's connection |
 | `canadian-driver/js/sim/` | Track, kart handling and race rules. No display code. Handling numbers are in `TUNING` in `kart.js`; the track is the `CORNERS` list in `track.js`, and the jumps are `JUMPS` there. |
 | `canadian-driver/js/host.js`, `canadian-driver/js/render.js`, `canadian-driver/js/sound.js` | The big screen: running the race, drawing it, and its sounds (all generated, no audio files) |
@@ -228,6 +236,6 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `vendor/mediapipe/` | MediaPipe Tasks Vision 0.10.35 and its lite pose model (Apache 2.0). Don't move to 1.0 or later without checking: from 1.0 it sends usage reports to Google. |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 3: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 4: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1, and so does `guide.css`. The “About” text in a game's `index.html` isn't used in a party, so changing only that needs no new number.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.
