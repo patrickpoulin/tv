@@ -1,9 +1,9 @@
 // Front page: either become the table, or join one with its code.
 // Everything the TV loads (all but phone.js and layout.js) must run in the old Chrome built into
 // Samsung TVs, back to version 69: no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
-import { NAME_LENGTH, cleanName } from './net.js?v=6';
-import { GAME_NAME } from './name.js?v=6';
-import { cardFace } from './art.js?v=6';
+import { NAME_LENGTH, cleanName } from './net.js?v=7';
+import { GAME_NAME } from './name.js?v=7';
+import { cardFace } from './art.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const errors = {
@@ -31,11 +31,12 @@ else if (matchMedia('(min-width: 800px) and (hover: hover)').matches) $('host').
 $('host').addEventListener('click', async () => {
   $('host').disabled = true;
   try {
-    const { startHost } = await import('./host.js?v=6');
+    const { startHost } = await import('./host.js?v=7');
     show('table');
     startHost();
   } catch (err) {
     console.error(err);
+    if (window.party) { window.party.exit(); return; }
     show('home');
     $('host').disabled = false;
     $('host-error').textContent = 'This TV’s browser can’t show the table. Try a computer connected to the TV.';
@@ -57,14 +58,15 @@ $('join').addEventListener('submit', async (event) => {
   }
   const name = cleanName($('name').value);
   if (document.activeElement) document.activeElement.blur();
-  try { localStorage.me = JSON.stringify({ ...saved, name }); } catch { /* storage blocked */ }
+  try { if (!window.party) localStorage.me = JSON.stringify({ ...saved, name }); } catch { /* storage blocked */ }
   $('join-error').textContent = '';
   $('join-button').disabled = true;
   $('join-button').textContent = 'Joining';
-  const { startPhone } = await import('./phone.js?v=6');
+  const { startPhone } = await import('./phone.js?v=7');
   startPhone(code, name, {
     joined: () => show('hand'),
     ended(why) {
+      if (window.party) { window.party.exit(why); return; }
       show('home');
       $('join-button').disabled = false;
       $('join-button').textContent = 'Join';
@@ -76,4 +78,14 @@ $('join').addEventListener('submit', async (event) => {
 function show(id) {
   for (const section of ['home', 'table', 'hand']) $(section).hidden = section !== id;
   document.body.dataset.view = id;
+}
+
+// In a party everyone has already joined, so go straight in.
+if (window.party) {
+  if (window.party.tv) $('host').click();
+  else {
+    $('code').value = window.party.code;
+    $('name').value = window.party.name;
+    $('join').dispatchEvent(new Event('submit', { cancelable: true }));
+  }
 }

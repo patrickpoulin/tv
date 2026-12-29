@@ -1,7 +1,7 @@
 // The race: countdown, riders meeting each other, places and times.
-import { LANES } from './track.js?v=1';
-import { TUNING, createBike, crash, steer, stepBike } from './bike.js?v=1';
-import { ride } from './bot.js?v=1';
+import { LANES } from './track.js?v=2';
+import { TUNING, createBike, crash, steer, stepBike } from './bike.js?v=2';
+import { ride } from './bot.js?v=2';
 
 export const STEP = 1 / 120;
 const COUNTDOWN = 3.6;

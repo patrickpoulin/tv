@@ -2,7 +2,7 @@
 // big screen over WebRTC. PeerJS's free public server introduces them to each
 // other using the 4-digit code; no game data passes through it.
 
-import { pickColor, makeLook } from './players.js';
+import { pickColor, makeLook } from './players.js?v=2';
 
 const PREFIX = 'patrickpoulin-tilt-kart-v1-';
 export const MAX_PLAYERS = 4;
@@ -30,7 +30,7 @@ export function hostRoom(events) {
 
   function open(code) {
     peer = newPeer(PREFIX + code);
-    peer.on('open', () => { retry = 1000; events.trouble(false); events.code(code); });
+    peer.on('open', () => { retry = 1000; events.trouble(false); events.code(window.party ? window.party.code : code); });
     peer.on('connection', welcome);
     peer.on('error', (err) => {
       if (err.type === 'unavailable-id') { peer.destroy(); open(randomCode()); return; }
@@ -116,7 +116,11 @@ export function hostRoom(events) {
 
   return {
     players,
-    leader: () => [...players.values()].filter((p) => p.conn).sort((a, b) => a.slot - b.slot)[0] || null,
+    // Whoever leads the party leads here too, however quickly each phone loaded.
+    leader() {
+      const here = [...players.values()].filter((p) => p.conn).sort((a, b) => a.slot - b.slot);
+      return here.find((p) => window.party && window.party.leads(p.conn)) || here[0] || null;
+    },
     // Controls go neutral if a phone has gone quiet, so a kart never drives off by itself.
     inputs() {
       const now = performance.now(), out = {};

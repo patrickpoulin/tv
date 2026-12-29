@@ -1,7 +1,7 @@
 // The phone: tilt to steer, thumbs for gas, brake and drift.
-import { joinRoom } from './net.js';
-import { createTilt } from './tilt.js';
-import { COLORS, makeLook, ordinal } from './players.js';
+import { joinRoom } from './net.js?v=2';
+import { createTilt } from './tilt.js?v=2';
+import { COLORS, makeLook, ordinal } from './players.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const KEYS = { ArrowUp: 'gas', ArrowDown: 'brake', ' ': 'drift', Shift: 'drift', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -141,6 +141,7 @@ export function startController(code, wanted, motionAllowed, page) {
   function showState() {
     const { phase, place, lap, laps, leader, leaderName, time } = state;
     root.dataset.phase = phase;
+    window.party?.playing(phase !== 'lobby' && phase !== 'results');
     const big = $('pad-big'), status = $('pad-status');
     if (phase === 'lobby') { big.textContent = ''; status.textContent = swapped || (leader ? 'Start when everyone’s in' : `${leaderName} starts the race`); }
     if (phase === 'waiting') { big.textContent = ''; status.textContent = 'Race under way. You’re in the next one.'; }

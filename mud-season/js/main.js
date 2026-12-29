@@ -1,8 +1,8 @@
 // Front page: either become the big screen, or join one with its code.
 // Everything the TV loads (all but phone.js and tilt.js) must run in the old Chrome built into
 // Samsung TVs, back to version 69: no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
-import { askForMotion } from './tilt.js?v=1';
-import { COLORS, NAME_LENGTH, cleanName } from './players.js?v=1';
+import { askForMotion } from './tilt.js?v=2';
+import { COLORS, NAME_LENGTH, cleanName } from './players.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const errors = {
@@ -35,11 +35,12 @@ else if (matchMedia('(min-width: 800px) and (hover: hover)').matches) $('host').
 $('host').addEventListener('click', async () => {
   $('host').disabled = true;
   try {
-    const { startHost } = await import('./host.js?v=1');
+    const { startHost } = await import('./host.js?v=2');
     show('screen');
     startHost();
   } catch (err) {
     console.error(err);
+    if (window.party) { window.party.exit(); return; }
     show('home');
     $('host').disabled = false;
     $('host-error').textContent = `This TV’s browser can’t run the game. Try a computer connected to the TV. (${err.message})`;
@@ -64,15 +65,16 @@ $('join').addEventListener('submit', async (event) => {
   // Before anything else, while the tap still counts. No need to ask someone who wants buttons.
   const motion = balance === 'tilt' ? askForMotion() : Promise.resolve(false);
   if (document.activeElement) document.activeElement.blur();
-  try { localStorage.me = JSON.stringify(Object.assign({}, saved, me)); localStorage.mudBalance = balance; } catch (err) { /* storage blocked */ }
+  try { if (!window.party) localStorage.me = JSON.stringify(Object.assign({}, saved, me)); localStorage.mudBalance = balance; } catch (err) { /* storage blocked */ }
   $('join-error').textContent = '';
   $('join-button').disabled = true;
   $('join-button').textContent = 'Joining';
   const allowed = await motion;
-  const { startPhone } = await import('./phone.js?v=1');
+  const { startPhone } = await import('./phone.js?v=2');
   startPhone(code, me, balance, allowed, {
     joined: () => show('pad'),
     failed(why) {
+      if (window.party) { window.party.exit(why); return; }
       show('home');
       $('join-button').disabled = false;
       $('join-button').textContent = 'Join';
@@ -84,4 +86,16 @@ $('join').addEventListener('submit', async (event) => {
 function show(id) {
   for (const section of ['home', 'screen', 'pad']) $(section).hidden = section !== id;
   document.body.dataset.view = id;
+}
+
+// In a party everyone has already joined, so go straight in.
+if (window.party) {
+  if (window.party.tv) $('host').click();
+  else {
+    $('code').value = window.party.code;
+    $('name').value = window.party.name;
+    const mine = document.querySelector(`#colors [value="${window.party.color}"]`);
+    if (mine) mine.checked = true;
+    $('join').dispatchEvent(new Event('submit', { cancelable: true }));
+  }
 }

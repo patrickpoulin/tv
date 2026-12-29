@@ -1,0 +1,101 @@
+// The front page. A big screen starts a party straight away; a phone gets the form to join one.
+// The TV loads this, so no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
+import { COLORS } from './games.js?v=1';
+import { NAME_LENGTH, cleanName } from './net.js?v=1';
+
+const $ = (id) => document.getElementById(id);
+const errors = {
+  'no-room': 'No party has that code. Check the TV and try again.',
+  full: 'That party is full.',
+  blocked: 'Found the party, but couldn’t connect to it. Put this phone on the same Wi-Fi as the TV.',
+  offline: 'Couldn’t reach the join service. Check your internet connection and try again.',
+  left: '',
+};
+const views = ['join', 'gather', 'pick', 'stage', 'party', 'play'];
+function show(id) {
+  for (const view of views) $(view).hidden = view !== id;
+  document.body.dataset.view = id;
+}
+
+async function beTv() {
+  try {
+    const { startTv } = await import('./tv.js?v=1');
+    startTv(show);
+  } catch (err) {
+    console.error(err);
+    show('join');
+    $('join-error').textContent = `This screen can’t run a party. Try a computer connected to the TV. (${err.message})`;
+  }
+}
+
+// ---- Joining ----
+
+// The name and color are shared with the games' own pages; leave the rest of `me` alone.
+const saved = (() => { try { return JSON.parse(localStorage.me) || {}; } catch (err) { return {}; } })();
+$('name').maxLength = NAME_LENGTH;
+$('name').value = cleanName(saved.name);
+const first = COLORS.some((c) => c.i === saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)].i;
+$('colors').append(...COLORS.map((c) => {
+  const label = document.createElement('label'), input = document.createElement('input'), dot = document.createElement('span');
+  Object.assign(input, { type: 'radio', name: 'color', value: c.i, checked: c.i === first });
+  input.setAttribute('aria-label', c.name);
+  dot.style.background = c.color;
+  label.append(input, dot);
+  return label;
+}));
+
+$('code').addEventListener('input', () => {
+  $('code').value = $('code').value.replace(/\D/g, '').slice(0, 4);
+  $('join-error').textContent = '';
+});
+
+// Must be called straight from a tap: iPhones only show the prompt then. Their answer also covers
+// the games, because those run inside this page.
+function askForMotion() {
+  const Motion = window.DeviceMotionEvent;
+  if (Motion && typeof Motion.requestPermission === 'function') return Motion.requestPermission().catch(() => {});
+  return Promise.resolve();
+}
+
+$('join-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const code = $('code').value;
+  if (code.length !== 4) {
+    $('join-error').textContent = 'Enter the 4 digits shown on the TV.';
+    $('code').focus();
+    return;
+  }
+  const me = { name: cleanName($('name').value), color: Number(new FormData($('join-form')).get('color')) };
+  const motion = askForMotion();
+  if (document.activeElement) document.activeElement.blur();
+  try { localStorage.me = JSON.stringify(Object.assign({}, saved, me)); } catch (err) { /* storage blocked */ }
+  $('join-error').textContent = '';
+  $('join-button').disabled = true;
+  $('join-button').textContent = 'Joining';
+  await motion;
+  const { startPhone } = await import('./phone.js?v=1');
+  startPhone(code, me, {
+    joined() {
+      // So a refresh keeps the code filled in.
+      const url = new URL(location.href);
+      url.searchParams.set('code', code);
+      history.replaceState(null, '', url);
+    },
+    view: show,
+    ended(why) {
+      show('join');
+      $('join-button').disabled = false;
+      $('join-button').textContent = 'Join';
+      $('join-error').textContent = errors[why];
+    },
+  });
+});
+
+$('be-tv').addEventListener('click', beTv);
+
+const params = new URLSearchParams(location.search), preset = params.get('code');
+// Touch screens are phones and tablets. TVs and computers are big and have a remote or a mouse.
+const handheld = matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0;
+if (/^\d{4}$/.test(preset || '')) { $('code').value = preset; show('join'); }
+else if (params.has('tv') || (!handheld && Math.min(screen.width, screen.height) >= 600)) beTv();
+else show('join');

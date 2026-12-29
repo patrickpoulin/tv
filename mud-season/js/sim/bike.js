@@ -2,7 +2,7 @@
 //
 // `angle` is nose-up in radians. On the ground it's the slope plus `lift`, the wheelie.
 // Leaning back raises the front wheel; past the balance point it keeps going over by itself.
-import { LANES } from './track.js?v=1';
+import { LANES } from './track.js?v=2';
 
 export const TUNING = {
   gravity: 17,

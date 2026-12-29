@@ -1,12 +1,12 @@
 // The TV: runs the race, draws it, and tells each phone how it's doing.
 import qrcode from '../../vendor/qrcode.mjs';
-import { hostRoom, MAX_PLAYERS } from './net.js?v=1';
-import { BOT_NAMES, COLORS, makeLook, ordinal } from './players.js?v=1';
-import { createProfile, createRenderer } from './render.js?v=1';
-import { createSound } from './sound.js?v=1';
-import { createMusic } from './music.js?v=1';
-import { TRACKS, createTrack } from './sim/track.js?v=1';
-import { advanceRace, createRace, formatTime, standings, warmUp } from './sim/race.js?v=1';
+import { hostRoom, MAX_PLAYERS } from './net.js?v=2';
+import { BOT_NAMES, COLORS, makeLook, ordinal } from './players.js?v=2';
+import { createProfile, createRenderer } from './render.js?v=2';
+import { createSound } from './sound.js?v=2';
+import { createMusic } from './music.js?v=2';
+import { TRACKS, createTrack } from './sim/track.js?v=2';
+import { advanceRace, createRace, formatTime, standings, warmUp } from './sim/race.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const RESULTS_DELAY = 3;
@@ -86,10 +86,11 @@ export function startHost() {
   // ---- Lobby ----
 
   function showCode(code) {
-    const here = new URL(location.href.split(/[?#]/)[0]);
+    // In a party, new phones join at the front page. A game on its own has its own page and code.
+    const here = new URL(window.party ? '../' : '.', location.href.split(/[?#]/)[0]);
     $('room-code').textContent = code;
     $('room-code-small').textContent = code;
-    $('room-url').textContent = new URL('../', here).href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    $('room-url').textContent = here.href.replace(/^https?:\/\//, '').replace(/\/$/, '');
     for (const [k, v] of new URLSearchParams(location.search)) here.searchParams.set(k, v);
     here.searchParams.set('code', code);
     const qr = qrcode(0, 'M');

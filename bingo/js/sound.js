@@ -1,8 +1,8 @@
 // The caller's voice, a recording that ships with the game, plus chimes and music made on the spot
 // with Web Audio.
-import { letterOf } from './rules.js?v=2';
-import { NUMBERS, PHRASES } from './clips.js?v=2';
-import { createParty } from './party.js?v=2';
+import { letterOf } from './rules.js?v=3';
+import { NUMBERS, PHRASES } from './clips.js?v=3';
+import { createParty } from './party.js?v=3';
 
 const LOUD = 0.8;
 
@@ -21,7 +21,7 @@ export function createSound() {
 
   let recording = null, speaking = null;
   (function load(tries) {
-    fetch('voice/caller.mp3?v=2')
+    fetch('voice/caller.mp3?v=3')
       .then((response) => { if (!response.ok) throw new Error(`Voice: ${response.status}`); return response.arrayBuffer(); })
       .then((data) => new Promise((resolve, reject) => ctx.decodeAudioData(data, resolve, reject)))
       .then((buffer) => { recording = buffer; })

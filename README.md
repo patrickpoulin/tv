@@ -1,14 +1,24 @@
 # TV Games
 
-Games for one big screen, with phones as the controllers. They run entirely in the browser and are hosted on GitHub Pages. The front page (`index.html`, `landing.css`, `landing.js`) lists the games and takes join codes; each game has its own folder.
+Games for one big screen, with phones as the controllers. They run entirely in the browser and are hosted on GitHub Pages. Everyone joins a party first and then picks games, each in its own folder.
+
+## Starting a party
+
+1. Open the site on a TV or a computer everyone can see. It shows a 4-digit code straight away. Press **Full screen and sound** there, because browsers allow both only after a press on the screen itself.
+2. On each phone, scan the QR code, or open the same site and type the code. Add a name, pick a color and tap **Join**. Up to twelve can join, at any time, and nobody has to join again for each game. iPhones ask for motion access, which the racing games need; allow it.
+3. When everyone's in, the first player taps **Pick a game**. Then anyone can pick one from their phone, or with the TV's remote.
+
+The game starts on the TV and on every phone. The first player in the party picks its settings. To go back to the games, tap **Change game** on a phone, or press Back on the TV's remote. During a round only the first player has that button, and the racing pads and Goat Rodeo hide it so nobody hits it by mistake.
+
+If the party is too big for a game, whoever has played least gets a place, so people who sit one out go first next time. Anyone who leaves a game stays in the party. Refreshing the TV ends the game but keeps the party and its code.
+
+Phones and the big screen should be on the same Wi-Fi. They talk directly to each other over WebRTC; [PeerJS](https://peerjs.com)'s free public server is only used to introduce them.
 
 ## Canadian Driver
 
 A kart race with phones as the steering wheels, in `canadian-driver/`.
 
-1. Open the site on a TV or a computer everyone can see, pick **Canadian Driver**, then **Show the race here**. It shows a 4-digit code.
-2. On each phone, open the same site, type the code, add a name, pick a kart color and tap **Join**. If someone already has that color, you get the next free one. iPhones ask for motion access; allow it. Up to four can play.
-3. The first player taps **Start race**. Three laps.
+The first player taps **Start race**. Up to four can play. Three laps. If someone already has your color, you get the next free one.
 
 Hold the phone sideways and turn it like a wheel. Hold **Gas** to go; **Brake** slows you, then reverses. Hold **Drift** while turning to slide round tight corners. Hold it long enough for the sparks to turn blue, then orange, and letting go gives a short burst of speed.
 
@@ -18,15 +28,11 @@ Sound plays from the big screen. Click **Sound on** or press M there to turn off
 
 Phones without a motion sensor get steering buttons. On a computer, the arrow keys drive and Space drifts.
 
-Phones and the big screen should be on the same Wi-Fi. They talk directly to each other over WebRTC; [PeerJS](https://peerjs.com)'s free public server is only used to introduce them.
-
 ## Not Uno
 
 A color-matching card game for two to ten, in `cards/`. The TV is the table, and each hand is on its owner's phone.
 
-1. On the TV, pick **Not Uno**, then **Set the table here**. It shows a 4-digit code.
-2. On each phone, open the same site, type the code, add a name and tap **Join**. Anyone who joins mid-round is dealt in on the next one.
-3. The first player picks what to play to (500, 200 or a single round) and taps **Deal**.
+Anyone who joins mid-round is dealt in on the next one. The first player picks what to play to (500, 200 or a single round) and taps **Deal**.
 
 Match the last card by color, or by number or symbol, or play a wild. The tablecloth and every phone turn the color in play, and each color also has its own shape. If you can't or don't want to play, draw a card; if it fits, you may play it straight away.
 
@@ -40,9 +46,7 @@ A phone that locks or drops out gets its hand back when it returns. If its turn 
 
 75-ball bingo for one to twelve, in `bingo/`. The TV is the caller, and each player's card is on their phone.
 
-1. On the TV, pick **Bingo**, then **Call the numbers here**. It shows a 4-digit code.
-2. On each phone, open the same site, type the code, add a name and tap **Join**. Pick an ink color if you like. Anyone who joins mid-game gets a card with the numbers so far already marked.
-3. The first player picks what wins (any line, four corners, a big X or the full card) Beginner or Advanced, and how fast to call (every 10, 7 or 4 seconds), then taps **Start**. They can also pause.
+Pick an ink color if you like. Anyone who joins mid-game gets a card with the numbers so far already marked. The first player picks what wins (any line, four corners, a big X or the full card) Beginner or Advanced, and how fast to call (every 10, 7 or 4 seconds), then taps **Start**. They can also pause.
 
 Tap each number on your card as it's called. Only called numbers can be marked, and nobody points out one you missed. When your card is complete a **Bingo!** button appears; tap it before someone else does. The calling stops, and anyone else who has bingo gets six seconds to share the win.
 
@@ -54,9 +58,7 @@ The TV calls the numbers out loud, and a bingo gets a party with its own tune. T
 
 A dice game for one to eight, in `clatter/`. The dice land on the TV, and everyone rolls and scores from their phone.
 
-1. On the TV, pick **Clatter**, then **Roll the dice here**. It shows a 4-digit code.
-2. On each phone, open the same site, type the code, add a name and tap **Join**. Pick a color if you like. Anyone who joins in the first round plays at the end of it; after that they wait for the next game.
-3. The first player picks a full game (12 turns each) or a quick one (6 turns, so half the boxes stay empty), then taps **Start**.
+Pick a color if you like. Anyone who joins in the first round plays at the end of it; after that they wait for the next game. The first player picks a full game (12 turns each) or a quick one (6 turns, so half the boxes stay empty), then taps **Start**.
 
 On your turn, tap **Roll**. Tap any dice you want to keep and roll the rest, up to three rolls in all. Then pick a box on your scorecard. Each box can be used once, and if nothing fits you have to put a zero somewhere.
 
@@ -78,9 +80,7 @@ If a phone drops out on its turn, the table waits about 20 seconds, then plays t
 
 Side-on dirt bike racing for one to four, in `mud-season/`. Each rider gets a strip of the TV, and the phone balances the bike.
 
-1. On the TV, pick **Mud Season**, then **Show the race here**. It shows a 4-digit code.
-2. On each phone, open the same site, type the code, add a name, pick a bike color and choose how to balance: **Tilt** or **Buttons**. Then tap **Join**. iPhones ask for motion access for tilt; allow it. You can switch between races.
-3. The first player picks one of three tracks, says whether computer riders fill the empty places, and taps **Start race**. Two laps.
+Before a race, choose how to balance: **Tilt** or **Buttons**. The first player picks one of three tracks, says whether computer riders fill the empty places, and taps **Start race**. Two laps.
 
 Hold the phone sideways. **Gas** goes, and **Turbo** goes faster but heats the engine; fill the heat bar and it cuts out for a few seconds. **Up a lane** and **Down a lane** steer round trouble.
 
@@ -97,9 +97,7 @@ The race ends when every player has finished, 45 seconds after the first one doe
 
 A maze battle for one to four, in `goat-rodeo/`. Everyone is a goat in the same hedge maze on the TV, and the last one standing wins the round.
 
-1. On the TV, pick **Goat Rodeo**, then **Open the garden**. It shows a 4-digit code.
-2. On each phone, open the same site, type the code, add a name, pick a color and tap **Join**. Anyone who joins during a game takes over a computer goat at the next round.
-3. The first player picks how many rounds it takes to win (2, 3 or 5), says whether computer goats fill the empty places, and taps **Start**. Someone playing alone always gets at least one.
+Anyone who joins during a game takes over a computer goat at the next round. The first player picks how many rounds it takes to win (2, 3 or 5), says whether computer goats fill the empty places, and taps **Start**. Someone playing alone always gets at least one.
 
 Hold the phone sideways. Slide your thumb anywhere on the left to turn; your goat keeps going until it meets a hedge. Tap the right to charge.
 
@@ -113,8 +111,10 @@ Every round grows a new maze. If only computer goats are left, the round speeds 
 ## Adding a game
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
-2. Copy the `<a class="game">` block in the front page's `index.html`, with a 2000×1125 poster in the game's folder.
-3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Bingo uses 0, Canadian Driver 1 to 4, Not Uno 5 and 6, Goat Rodeo 7, Mud Season 8 and Clatter 9, so the next game needs some of theirs.
+2. Add it to `GAMES` in `party/games.js`, with a 2000×1125 `poster.webp` and a 1200-wide `poster-small.webp` in its folder.
+3. Copy the way an existing game joins: `party/bridge.js` loaded right after PeerJS, the `window.party` block at the end of `js/main.js`, the `window.party` lines in `js/net.js` and `showCode`, and a call to `window.party.playing(true or false)` on the phone as rounds start and end.
+
+Inside a party a game runs in a frame. It still thinks it opens its own PeerJS room, but the party hands it a stand-in that uses the connection each phone already has. Opened directly, such as at `/bingo/`, a game still works alone with its own code, which is handy for testing.
 
 ## Hosting
 
@@ -124,6 +124,10 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 
 | Path | What it does |
 | --- | --- |
+| `party/main.js`, `party/tv.js`, `party/phone.js` | The front page: deciding which kind of screen this is, then the party on the TV and on the phone |
+| `party/games.js` | The list of games, who sits out, and the party's colors |
+| `party/net.js` | The party's room and code |
+| `party/wire.js`, `party/bridge.js` | How a game in a frame borrows the party's connection |
 | `canadian-driver/js/sim/` | Track, kart handling and race rules. No display code. Handling numbers are in `TUNING` in `kart.js`; the track is the `CORNERS` list in `track.js`, and the jumps are `JUMPS` there. |
 | `canadian-driver/js/host.js`, `canadian-driver/js/render.js`, `canadian-driver/js/sound.js` | The big screen: running the race, drawing it, and its sounds (all generated, no audio files) |
 | `canadian-driver/js/music.js` | The race and menu tunes, written out as notes |
@@ -160,6 +164,6 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `goat-rodeo/js/net.js` | Goat Rodeo's rooms and codes |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=6/?v=7/' index.html cards/index.html cards/js/*.js cards/css/style.css`. For Bingo: `sed -i 's/?v=2/?v=3/' bingo/index.html bingo/js/*.js` and `sed -i 's|bingo/?v=2|bingo/?v=3|' index.html`, and the same with `clatter` for Clatter, which is on 1. Mud Season is also on 1, with files one folder deeper: `sed -i 's/?v=1/?v=2/' mud-season/index.html mud-season/js/*.js mud-season/js/sim/*.js` and `sed -i 's|mud-season/?v=1|mud-season/?v=2|' index.html`. Goat Rodeo is on 1 too and works the same way, with `goat-rodeo` in place of `mud-season`.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 1: raise the number in `index.html`, `party/*.js`, and for `bridge.js` in each game's `index.html`.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.

@@ -32,7 +32,7 @@ export function hostRoom(maxPlayers, events) {
 
   function open(code) {
     peer = newPeer(PREFIX + code);
-    peer.on('open', () => { retry = 1000; events.trouble(false); events.code(code); });
+    peer.on('open', () => { retry = 1000; events.trouble(false); events.code(window.party ? window.party.code : code); });
     peer.on('connection', welcome);
     peer.on('error', (err) => {
       if (err.type === 'unavailable-id') { peer.destroy(); open(randomCode()); return; }
@@ -109,7 +109,11 @@ export function hostRoom(maxPlayers, events) {
   return {
     players,
     isAway,
-    leader: () => [...players.values()].find((p) => !isAway(p)) || null,
+    // Whoever leads the party leads here too, however quickly each phone loaded.
+    leader() {
+      const here = [...players.values()].filter((p) => !isAway(p));
+      return here.find((p) => window.party && window.party.leads(p.conn)) || here[0] || null;
+    },
     send(player, msg) { if (player.conn && player.conn.open) player.conn.send(msg); },
     remove(player) {
       players.delete(player.id);

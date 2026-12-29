@@ -1,9 +1,9 @@
 // The TV: calls the numbers, checks the cards, and shows how everyone's doing.
 import qrcode from '../../vendor/qrcode.mjs';
-import { LETTERS, MAX_PLAYERS, PATTERNS, addPlayer, callNext, claim, createGame, daub, find, finish, letterOf, removePlayer, start, toGo, winningCells } from './rules.js?v=2';
-import { hostRoom } from './net.js?v=2';
-import { INKS, ball, cardHtml, logo, patternIcon, plainBall } from './art.js?v=2';
-import { createSound } from './sound.js?v=2';
+import { LETTERS, MAX_PLAYERS, PATTERNS, addPlayer, callNext, claim, createGame, daub, find, finish, letterOf, removePlayer, start, toGo, winningCells } from './rules.js?v=3';
+import { hostRoom } from './net.js?v=3';
+import { INKS, ball, cardHtml, logo, patternIcon, plainBall } from './art.js?v=3';
+import { createSound } from './sound.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const GONE = 20000; // away this long between games and your place is freed
@@ -338,8 +338,8 @@ export function startHost() {
   // ---- Joining ----
 
   function showCode(code) {
-    const here = new URL(location.href.split(/[?#]/)[0]);
-    const site = new URL('../', here).href;
+    // In a party, new phones join at the front page. A game on its own has its own page and code.
+    const here = new URL(window.party ? '../' : '.', location.href.split(/[?#]/)[0]), site = here.href;
     $('room-code').innerHTML = Array.from(code).map((d, i) => plainBall(d, LETTERS[i])).join('');
     $('room-code').setAttribute('aria-label', code);
     $('room-code-small').textContent = code;

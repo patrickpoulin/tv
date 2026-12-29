@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a4632">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='9' fill='%2317905a'/><path d='M12 17Q3 10 8 5M28 17Q37 10 32 5' stroke='%23ffc233' stroke-width='5' fill='none' stroke-linecap='round'/><path d='M10 15Q20 9 30 15 30 26 25 31 20 35 15 31 10 26 10 15z' fill='%23fff6e2'/><path d='M12 20h6M22 20h6' stroke='%231d1436' stroke-width='3.4'/></svg>">
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 <script>
 // A TV has no developer tools, so show what went wrong on the screen itself.
 function crashed(what) {
@@ -18,7 +18,8 @@ function crashed(what) {
 window.onerror = function (message, file, line) { crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
 </script>
 <script src="../vendor/peerjs.min.js?v=3" defer></script>
-<script type="module" src="js/main.js?v=1"></script>
+<script src="../party/bridge.js?v=1" defer></script>
+<script type="module" src="js/main.js?v=2"></script>
 </head>
 <body data-view="home">
 

@@ -1,8 +1,8 @@
 // The phone: your hand, and whatever you can do right now.
-import { joinRoom } from './net.js?v=6';
-import { COLORS, TARGETS } from './rules.js?v=6';
-import { cardFace, cardName, shape } from './art.js?v=6';
-import { fitHand } from './layout.js?v=6';
+import { joinRoom } from './net.js?v=7';
+import { COLORS, TARGETS } from './rules.js?v=7';
+import { cardFace, cardName, shape } from './art.js?v=7';
+import { fitHand } from './layout.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
@@ -58,6 +58,7 @@ export function startPhone(code, name, page) {
     const { game } = state;
     const mine = game?.me;
     const over = game && (game.phase === 'roundOver' || game.phase === 'gameOver');
+    window.party?.playing(!!game && !over);
     const myTurn = !!mine && game.turn === me && !lost;
     root.dataset.color = game?.color ?? '';
     root.classList.toggle('my-turn', myTurn);

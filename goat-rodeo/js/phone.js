@@ -1,7 +1,7 @@
 // The phone: slide a thumb anywhere on the left to steer, tap the right to charge.
 // Eyes stay on the TV, so neither needs to be aimed at.
-import { joinRoom } from './net.js?v=1';
-import { COLORS, makeLook } from './players.js?v=1';
+import { joinRoom } from './net.js?v=2';
+import { COLORS, makeLook } from './players.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const KEYS = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };
@@ -138,6 +138,7 @@ export function startPhone(code, wanted, page) {
   function showState() {
     const { phase, leader, leaderName, food = 0, hat, dizzy, wins = 0, won, target } = state;
     root.dataset.phase = phase;
+    window.party?.playing(phase !== 'lobby' && phase !== 'results');
     let big = '', text = '';
     if (phase === 'lobby') text = `${swapped}Eat, charge, and get the hat. Last goat standing wins.`;
     if (phase === 'waiting') { big = 'Hang on'; text = 'You’re in from the next round.'; }
