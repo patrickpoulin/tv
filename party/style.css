@@ -62,7 +62,7 @@ button:focus, input:focus { outline: 4px solid var(--sun); outline-offset: 4px; 
 #pick header b { font-size: 1.5em; font-variant-numeric: tabular-nums; }
 #notice { padding: 0 2vw 1.4vh; color: var(--sun); }
 #notice:empty { display: none; }
-#games { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
+#games { flex: 1; display: grid; grid-template-rows: 1fr 1fr; /* tv.js sets the columns */ }
 .game { display: flex; flex-direction: column; padding: 0; border-radius: 0; text-align: left; background: none; }
 .game:focus { position: relative; z-index: 1; outline: .5vw solid var(--sun); outline-offset: -.5vw; }
 @supports selector(:focus-visible) { .game:focus:not(:focus-visible) { outline: none; } }

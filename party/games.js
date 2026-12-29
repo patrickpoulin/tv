@@ -7,6 +7,7 @@ export const GAMES = [
   { key: 'clatter', v: 2, name: 'Clatter', min: 1, max: 8, alt: 'Big cream and colored dice tumbling over a bright orange table.', about: 'A dice game. Roll five dice from your phone, keep the good ones and fill your scorecard.' },
   { key: 'mud-season', v: 2, name: 'Mud Season', min: 1, max: 4, sideways: true, alt: 'A dirt bike rider in a woolly hat flying off a muddy ramp, with birch trees and snowy hills under a pink sky.', about: 'Dirt bike racing. Tilt your phone to balance over the jumps, and mind the mud.' },
   { key: 'goat-rodeo', v: 2, name: 'Goat Rodeo', min: 1, max: 4, sideways: true, alt: 'A huge red goat in a straw cowboy hat in a hedge maze, with smaller goats and a goose running from it.', about: 'A hedge maze battle. Grab the hat, butt the others out, and mind the geese.' },
+  { key: 'hopscotch', v: 1, name: 'Hopscotch', min: 1, max: 8, alt: 'A grid of letters in pink, yellow, blue and green sidewalk chalk, with a line joining some of them into a word.', about: 'A word game. Three minutes to spell all you can from sixteen touching letters.' },
 ];
 export const MAX_PARTY = Math.max(...GAMES.map((g) => g.max));
 export const gameOf = (key) => GAMES.find((g) => g.key === key) || null;

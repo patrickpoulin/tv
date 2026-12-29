@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hopscotch</title>
+<meta name="description" content="A word game for the big screen. Hop between touching letters to spell words before the time runs out.">
+<meta name="theme-color" content="#3b4150">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='6' fill='%233b4150'/><path fill='%23ff9db5' d='M4 4h15v15H4z'/><path fill='%23ffe27a' d='M21 4h15v15H21z'/><path fill='%238fd0ff' d='M4 21h15v15H4z'/><path fill='%23a5e6a1' d='M21 21h15v15H21z'/></svg>">
+<link rel="stylesheet" href="css/style.css?v=1">
+<script>
+// A TV has no developer tools, so show what went wrong on the screen itself.
+function crashed(what) {
+  var box = document.getElementById('crash');
+  if (box) { box.hidden = false; box.textContent = 'Something went wrong: ' + what; }
+}
+window.onerror = function (message, file, line) { crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
+</script>
+<script src="../vendor/peerjs.min.js?v=3" defer></script>
+<script src="../party/bridge.js?v=1" defer></script>
+<script type="module" src="js/main.js?v=1"></script>
+</head>
+<body data-view="home">
+
+<main id="home">
+  <a class="back" href="../">All games</a>
+  <h1 id="logo" class="logo" aria-label="Hopscotch"></h1>
+  <div class="ways">
+    <form id="join" class="paper" novalidate>
+      <h2>Playing on this phone?</h2>
+      <label for="code">Type the code from the TV</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      <button id="join-button" type="submit">Join</button>
+      <p id="join-error" class="error" role="alert"></p>
+    </form>
+    <div class="host-way paper">
+      <h2>Is this the TV?</h2>
+      <p>Open this page on a TV or computer everyone can see. It shows the letters and the clock, and gives you a code to join with.</p>
+      <button id="host" type="button">Show the letters here</button>
+      <p id="host-error" class="error" role="alert"></p>
+    </div>
+  </div>
+</main>
+
+<section id="hall" data-mode="lobby" hidden>
+  <div id="lobby">
+    <div class="paper joining">
+      <p>On your phone, go to</p>
+      <p id="room-url"></p>
+      <p>and type this code</p>
+      <div id="room-code"></div>
+      <div class="scan"><div id="qr"></div><p>Or scan this with your phone’s camera.</p></div>
+    </div>
+    <div class="guests">
+      <h2 id="hall-logo" class="logo" aria-label="Hopscotch"></h2>
+      <ul id="guest-list"></ul>
+      <p id="lobby-hint"></p>
+    </div>
+  </div>
+
+  <div id="play">
+    <div id="grid" class="grid"></div>
+    <div class="side">
+      <p id="clock" role="timer"></p>
+      <ul id="players"></ul>
+      <p id="join-small">Join with code <b id="room-code-small"></b></p>
+    </div>
+  </div>
+
+  <div id="over">
+    <h2 id="over-title"></h2>
+    <div class="last">
+      <div id="grid-small" class="grid"></div>
+      <p>Words found by more than one player are crossed out.</p>
+      <p id="over-hint"></p>
+    </div>
+    <div id="results"></div>
+  </div>
+
+  <button id="sound" type="button">Sound on</button>
+  <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
+</section>
+
+<section id="phone" hidden>
+  <header>
+    <p id="my-clock"></p>
+    <div class="status"><p id="headline"></p><p id="detail"></p></div>
+    <div class="exits"><button id="leave" type="button">Leave</button><button id="end" type="button" hidden>End round</button></div>
+  </header>
+  <div id="round">
+    <div id="try"><p id="word"></p><p id="verdict" role="status"></p></div>
+    <div id="my-grid" class="grid"></div>
+    <div id="mine"><p id="found"></p><ul id="my-words"></ul></div>
+  </div>
+  <div id="rules">
+    <p>Spell words by moving from letter to letter. Each letter has to touch the one before it: beside, above, below or corner to corner. You can’t use the same square twice in a word.</p>
+    <p>Slide your finger along the word and let go, or tap the letters one at a time and then tap <b>Enter</b>.</p>
+    <p>You have three minutes. Words need at least three letters. Any word somebody else finds too counts for nobody.</p>
+    <table id="points"></table>
+  </div>
+  <div id="tally"><ul id="tally-words"></ul></div>
+  <footer id="actions"></footer>
+</section>
+
+<p id="crash" hidden></p>
+</body>
+</html>
