@@ -5,7 +5,7 @@ Games for one big screen, with phones as the controllers. They run entirely in t
 ## Starting a party
 
 1. Open the site on a TV or a computer everyone can see. It shows a 4-digit code straight away. Press **Full screen and sound** there, because browsers allow both only after a press on the screen itself.
-2. On each phone, scan the QR code, or open the same site and type the code. Add a name, pick a color and tap **Join**. Up to twelve can join, at any time, and nobody has to join again for each game. iPhones ask for motion access, which the racing games need; allow it.
+2. On each phone, scan the QR code, or open the same site and type the code. Add a name, pick a color and tap **Join**. Up to twelve can join, at any time, and nobody has to join again for each game. iPhones ask for motion access, which the racing games need; allow it. Road Hockey asks for the camera when you play it.
 3. When everyone's in, the first player taps **Pick a game**. Then anyone can pick one from their phone, or with the TV's remote.
 
 The game starts on the TV and on every phone. The first player in the party picks its settings. To go back to the games, tap **Change game** on a phone, or press Back on the TV's remote. During a round only the first player has that button, and the racing pads and Goat Rodeo hide it so nobody hits it by mistake.
@@ -124,6 +124,22 @@ A round is three minutes. Words need at least three letters, and Qu is one squar
 
 The first player can end a round early. A phone that drops out gets its words back when it returns. Refreshing the TV ends the game.
 
+## Road Hockey
+
+A test of using a phone's camera as the controller, for one at a time, in `road-hockey/`. You're the goalie: the phone watches you move, and the TV shows you in the net.
+
+1. Tap **Turn on camera** on the phone and allow it. The first time, it loads about 9 MB.
+2. Stand the phone on its side by the TV, about waist high, with its screen facing you.
+3. Step back until the TV can see all of you, then raise both hands to start.
+
+A ring shows where each shot is going. Get a hand, a foot or anything else there before the ball. There are five shots at each of four speeds, with a car to let past between them. If the camera loses you, the shot is taken again. Raise both hands to play again, or change game to give someone else a turn.
+
+The corner of the TV shows how many times a second the phone finds you, and the lag: how old your position is when the TV draws it. That covers the phone's tracking, the Wi-Fi and the wait for the next picture. It can't include the TV's own delay, and on some phones it leaves out the camera's. Saves are judged by where you were when the ball arrived, so lag doesn't cost you a save, though it can make you react late.
+
+If tracking is slow or never finds you, tap **Try the other chip** on the phone. It switches between the graphics chip and the processor.
+
+The video never leaves the phone. Only 13 points go to the TV: nose, shoulders, elbows, wrists, hips, knees and ankles.
+
 ## Adding a game
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
@@ -184,8 +200,15 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `hopscotch/js/phone.js` | Sliding and tapping words on the phone |
 | `hopscotch/js/art.js`, `hopscotch/art/` | The chalk squares and pavement. The title font is Cabin Sketch (OFL), in `hopscotch/fonts/`. |
 | `hopscotch/js/net.js` | Hopscotch's rooms and codes |
+| `road-hockey/js/rules.js` | Where the player stands, the shots, what counts as a save, and measuring the lag. Speeds are in `LEVELS`, everything else in `TUNING`. No display or network code. |
+| `road-hockey/js/camera.js` | The camera and MediaPipe's body tracking, on the phone |
+| `road-hockey/js/body.js` | The 13 points the phone sends, and turning them the right way up |
+| `road-hockey/js/host.js`, `road-hockey/js/render.js`, `road-hockey/js/sound.js` | The TV: running the game, drawing it, and its sounds (all generated, no audio files). The title font is Changa One (OFL), in `road-hockey/fonts/`. |
+| `road-hockey/js/phone.js` | The phone |
+| `road-hockey/js/net.js` | Road Hockey's rooms and codes |
+| `vendor/mediapipe/` | MediaPipe Tasks Vision 0.10.35 and its lite pose model (Apache 2.0). Don't move to 1.0 or later without checking: from 1.0 it sends usage reports to Google. |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 2: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 3: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.

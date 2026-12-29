@@ -1,7 +1,7 @@
 // The phone: wait with the party, pick a game, and hold the game's own phone screen in a frame.
-import { GAMES, colorOf, fit, gameOf } from './games.js?v=2';
-import { joinParty } from './net.js?v=2';
-import { phoneWire } from './wire.js?v=2';
+import { GAMES, colorOf, fit, gameOf } from './games.js?v=3';
+import { joinParty } from './net.js?v=3';
+import { phoneWire } from './wire.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 
@@ -58,7 +58,7 @@ export function startPhone(code, me, page) {
       exit() { if (game?.n === n) { closeGame(); room.send({ t: 'out' }); state.game.seated = false; state.game.left = true; render(); } },
     });
     frame.title = info.name;
-    frame.allow = 'accelerometer; gyroscope; screen-wake-lock';
+    frame.allow = 'accelerometer; gyroscope; camera; screen-wake-lock';
     frame.src = `${key}/?v=${info.v}`;
     if (info.sideways) frame.onload = () => frame.contentWindow.addEventListener('pointerup', goLandscape, { once: true });
     $('play-frame').replaceChildren(frame);
