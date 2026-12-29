@@ -1,9 +1,9 @@
 // The TV: holds the game, shows the table, and deals each phone its own view.
 import qrcode from '../../vendor/qrcode.mjs';
-import { MAX_PLAYERS, MIN_PLAYERS, TARGETS, act, addPlayer, autoMove, createGame, current, deal, find, isOver, removePlayer, viewFor } from './rules.js?v=5';
-import { hostRoom } from './net.js?v=5';
-import { cardBack, cardFace, cardName } from './art.js?v=5';
-import { createSound } from './sound.js?v=5';
+import { MAX_PLAYERS, MIN_PLAYERS, TARGETS, act, addPlayer, autoMove, createGame, current, deal, find, isOver, removePlayer, viewFor } from './rules.js?v=6';
+import { hostRoom } from './net.js?v=6';
+import { cardBack, cardFace, cardName } from './art.js?v=6';
+import { createSound } from './sound.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const CATCH_GRACE = 1500; // ms to call your last card before others are offered the catch

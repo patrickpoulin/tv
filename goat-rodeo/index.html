@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<title>Goat Rodeo</title>
+<meta name="description" content="Four goats, one hedge maze, last goat standing. Steer with your phone.">
+<meta name="theme-color" content="#0a4632">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='9' fill='%2317905a'/><path d='M12 17Q3 10 8 5M28 17Q37 10 32 5' stroke='%23ffc233' stroke-width='5' fill='none' stroke-linecap='round'/><path d='M10 15Q20 9 30 15 30 26 25 31 20 35 15 31 10 26 10 15z' fill='%23fff6e2'/><path d='M12 20h6M22 20h6' stroke='%231d1436' stroke-width='3.4'/></svg>">
+<link rel="stylesheet" href="css/style.css?v=1">
+<script>
+// A TV has no developer tools, so show what went wrong on the screen itself.
+function crashed(what) {
+  var box = document.getElementById('crash');
+  if (box) { box.hidden = false; box.textContent = 'Something went wrong: ' + what; }
+}
+window.onerror = function (message, file, line) { crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
+</script>
+<script src="../vendor/peerjs.min.js?v=3" defer></script>
+<script type="module" src="js/main.js?v=1"></script>
+</head>
+<body data-view="home">
+
+<main id="home">
+  <a class="back" href="../">All games</a>
+  <h1>Goat Rodeo</h1>
+  <div class="ways">
+    <form id="join" novalidate>
+      <h2>Playing on this phone?</h2>
+      <label for="code">Type the code from the TV</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      <fieldset><legend>Your goat</legend><div id="colors"></div></fieldset>
+      <button id="join-button" type="submit">Join</button>
+      <p id="join-error" class="error" role="alert"></p>
+    </form>
+    <div class="host-way">
+      <h2>Is this the TV?</h2>
+      <p>Open this page on a TV or computer everyone can see. The garden goes here, and it gives you a code to join with.</p>
+      <button id="host" type="button">Open the garden</button>
+      <p id="host-error" class="error" role="alert"></p>
+    </div>
+  </div>
+</main>
+
+<section id="screen" hidden>
+  <canvas id="view"></canvas>
+
+  <div id="lobby" class="side">
+    <p>On your phone, go to</p>
+    <p id="room-url"></p>
+    <p>and type this code</p>
+    <p id="room-code">····</p>
+    <div class="scan"><div id="qr"></div><p>Or scan this with your phone’s camera.</p></div>
+    <ul id="seats"></ul>
+    <p id="lobby-hint"></p>
+  </div>
+  <ul id="rules">
+    <li><canvas data-icon="cabbage"></canvas><p><b>Eat three cabbages</b> to earn a charge. It breaks a hedge or knocks a goat silly.</p></li>
+    <li><canvas data-icon="hat"></canvas><p><b>Get the hat</b> and you’re huge. Butt the others out of the garden.</p></li>
+    <li><canvas data-icon="goose"></canvas><p><b>Mind the geese.</b> Last goat standing wins the round.</p></li>
+  </ul>
+
+  <div id="bar"></div>
+  <div id="banner"><b></b><span></span></div>
+
+  <div id="results" class="side">
+    <h2 id="champion"></h2>
+    <ol id="result-list"></ol>
+    <p id="next-hint"></p>
+    <p>Join with code <b id="room-code-small"></b></p>
+  </div>
+
+  <button id="sound" type="button">Sound on</button>
+  <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
+</section>
+
+<section id="pad" hidden>
+  <div id="steer" aria-label="Slide your thumb to steer">
+    <svg viewBox="-60 -60 120 120" aria-hidden="true"><path data-d="0" d="M0-52L18-27H-18z"/><path data-d="1" d="M52 0L27 18V-18z"/><path data-d="2" d="M0 52L-18 27H18z"/><path data-d="3" d="M-52 0L-27-18V18z"/><circle r="15"/></svg>
+    <p>Slide your thumb to steer</p>
+  </div>
+  <div class="dash">
+    <p id="pad-name"></p>
+    <p id="pad-big"></p>
+    <p id="pad-status"></p>
+    <p id="pad-wins"></p>
+  </div>
+  <div id="charge">
+    <span id="charge-word">Charge</span>
+    <span id="food"><i></i><i></i><i></i></span>
+    <span id="charge-hint"></span>
+  </div>
+  <div id="setup">
+    <p id="waiting"></p>
+    <p id="target-label">Rounds to win</p>
+    <div id="targets"></div>
+    <button id="bots" type="button"></button>
+    <button id="start" type="button">Start</button>
+  </div>
+</section>
+
+<p id="crash" hidden></p>
+</body>
+</html>

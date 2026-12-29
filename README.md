@@ -93,11 +93,28 @@ Leaning is the balance. With tilt, the phone is the bike: lift its right end to 
 
 The race ends when every player has finished, 45 seconds after the first one does, or after four minutes. On a computer, the arrow keys balance and change lanes, Space is gas and Shift is turbo.
 
+## Goat Rodeo
+
+A maze battle for one to four, in `goat-rodeo/`. Everyone is a goat in the same hedge maze on the TV, and the last one standing wins the round.
+
+1. On the TV, pick **Goat Rodeo**, then **Open the garden**. It shows a 4-digit code.
+2. On each phone, open the same site, type the code, add a name, pick a color and tap **Join**. Anyone who joins during a game takes over a computer goat at the next round.
+3. The first player picks how many rounds it takes to win (2, 3 or 5), says whether computer goats fill the empty places, and taps **Start**. Someone playing alone always gets at least one.
+
+Hold the phone sideways. Slide your thumb anywhere on the left to turn; your goat keeps going until it meets a hedge. Tap the right to charge.
+
+- Three cabbages earn one charge: a fast dash in a straight line. It breaks through one hedge, which stays broken, and leaves a goat it hits dizzy.
+- The hat makes you huge for eight seconds. Touch another goat and it's out. A goat that charges you knocks the hat off instead.
+- Touching a goose puts you out, unless you're charging or wearing the hat. More geese arrive as the round goes on, and after 70 seconds they get fast.
+- Goats that are evenly matched just bounce off each other.
+
+Every round grows a new maze. If only computer goats are left, the round speeds up. If a phone drops out, its goat looks after itself until the phone returns. On a computer, use the arrow keys and Space.
+
 ## Adding a game
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
 2. Copy the `<a class="game">` block in the front page's `index.html`, with a 2000×1125 poster in the game's folder.
-3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Bingo uses 0, Canadian Driver 1 to 4, Not Uno 5 to 7, Mud Season 8 and Clatter 9, so the next game needs some of theirs.
+3. If it uses 4-digit codes, pick a first digit nobody else uses, hand out only codes starting with it, and add it to `GAMES` in `landing.js`. The front page then opens `your-game/?code=1234`. Bingo uses 0, Canadian Driver 1 to 4, Not Uno 5 and 6, Goat Rodeo 7, Mud Season 8 and Clatter 9, so the next game needs some of theirs.
 
 ## Hosting
 
@@ -135,8 +152,14 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `mud-season/js/music.js` | The race and menu tunes, written out as notes |
 | `mud-season/js/phone.js`, `mud-season/js/tilt.js` | The phone |
 | `mud-season/js/net.js` | Mud Season's rooms and codes |
+| `goat-rodeo/js/sim/` | The maze, the round's rules and the computer goats. No display code. Speeds and timings are in `TUNING` in `round.js`. |
+| `goat-rodeo/js/host.js`, `goat-rodeo/js/render.js`, `goat-rodeo/js/sound.js` | The TV: running the rounds, drawing them, and the sounds (all generated, no audio files) |
+| `goat-rodeo/js/art.js` | Goats, geese, hedges and the hat, drawn in code. The title font is Rammetto One (OFL), in `goat-rodeo/fonts/`. |
+| `goat-rodeo/js/music.js` | The chase and menu tunes, written out as notes |
+| `goat-rodeo/js/phone.js` | The phone |
+| `goat-rodeo/js/net.js` | Goat Rodeo's rooms and codes |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=5/?v=6/' index.html cards/index.html cards/js/*.js cards/css/style.css`. For Bingo: `sed -i 's/?v=2/?v=3/' bingo/index.html bingo/js/*.js` and `sed -i 's|bingo/?v=2|bingo/?v=3|' index.html`, and the same with `clatter` for Clatter, which is on 1. Mud Season is also on 1, with files one folder deeper: `sed -i 's/?v=1/?v=2/' mud-season/index.html mud-season/js/*.js mud-season/js/sim/*.js` and `sed -i 's|mud-season/?v=1|mud-season/?v=2|' index.html`.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change the card game, raise the number in every `?v=`: `sed -i 's/?v=6/?v=7/' index.html cards/index.html cards/js/*.js cards/css/style.css`. For Bingo: `sed -i 's/?v=2/?v=3/' bingo/index.html bingo/js/*.js` and `sed -i 's|bingo/?v=2|bingo/?v=3|' index.html`, and the same with `clatter` for Clatter, which is on 1. Mud Season is also on 1, with files one folder deeper: `sed -i 's/?v=1/?v=2/' mud-season/index.html mud-season/js/*.js mud-season/js/sim/*.js` and `sed -i 's|mud-season/?v=1|mud-season/?v=2|' index.html`. Goat Rodeo is on 1 too and works the same way, with `goat-rodeo` in place of `mud-season`.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.

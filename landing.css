@@ -52,13 +52,14 @@ main { flex: 1; display: flex; flex-direction: column; }
 .game:focus-visible .play { outline: 4px solid var(--cream); outline-offset: 5px; }
 
 
-@media (min-width: 1000px) { /* the games share the screen */
-  main { flex-direction: row; }
-  .game { --side: 2.4vw; }
-  .poster { min-height: 44vh; }
-  .poster h2 { font-size: 5vw; font-size: clamp(56px, min(15cqw, 20vh), 200px); }
-  .about { flex-direction: column; align-items: stretch; justify-content: space-between; }
-  .play { margin-top: 1.6vh; padding: 12px 24px 15px; text-align: center; }
+@media (min-width: 1000px) { /* three games across, and both rows on one screen */
+  main { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; }
+  .game { --side: 2vw; }
+  .poster { min-height: 29vh; min-height: clamp(150px, 22vh, 1100px); }
+  .poster h2 { top: 2.6vh; font-size: 4vw; font-size: clamp(40px, min(11cqw, 13vh), 160px); }
+  .about { align-items: center; padding: 2vh var(--side); }
+  .about p { font-size: 20px; font-size: clamp(16px, 1.3vw, 28px); line-height: 1.3; }
+  .play { margin-left: 24px; padding: 10px 26px 13px; font-size: 28px; font-size: clamp(24px, 2vw, 44px); }
 }
 
 @media (max-width: 640px) {
