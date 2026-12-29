@@ -2,9 +2,9 @@
 // Must run in the old Chrome built into Samsung TVs, back to version 69:
 // no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
 import qrcode from '../vendor/qrcode.mjs';
-import { GAMES, MAX_PARTY, chooseSeats, colorOf, fit, gameOf, pickColor } from './games.js?v=1';
-import { hostParty } from './net.js?v=1';
-import { tvWire } from './wire.js?v=1';
+import { GAMES, MAX_PARTY, chooseSeats, colorOf, fit, gameOf, pickColor } from './games.js?v=2';
+import { hostParty } from './net.js?v=2';
+import { tvWire } from './wire.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const FORGET = 300000; // away this long and your place in the party goes
@@ -173,11 +173,15 @@ export function startTv(show) {
     refresh();
   }
 
-  $('games').append(...GAMES.map((g) => {
+  // Two full rows whatever the number of games: with an odd one, the bottom row's are wider.
+  const top = Math.ceil(GAMES.length / 2), bottom = GAMES.length - top;
+  $('games').style.gridTemplateColumns = `repeat(${top * bottom}, 1fr)`;
+  $('games').append(...GAMES.map((g, i) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'game';
     card.dataset.game = g.key;
+    card.style.gridColumn = `span ${i < top ? bottom : top}`;
     card.innerHTML = `<span class="poster"><img src="${g.key}/poster.webp" srcset="${g.key}/poster-small.webp 1200w, ${g.key}/poster.webp 2000w" sizes="100vw" alt="${g.alt}"><b>${g.name}</b></span>
       <span class="about"><span><span class="fit"></span><span class="words">${g.about}</span></span></span>`;
     card.addEventListener('click', () => { bigAndLoud(); launch(g.key); });
@@ -199,12 +203,19 @@ export function startTv(show) {
 
   const cards = Array.from(document.querySelectorAll('.game'));
   const focusGame = () => (cards.find((c) => !c.classList.contains('no')) || cards[0]).focus({ preventScroll: true });
+  // The card in the other row that's most nearly above or below this one.
+  const middle = (el) => { const box = el.getBoundingClientRect(); return box.left + box.width / 2; };
+  const across = (from, row) => row.reduce((best, c) => (Math.abs(middle(c) - middle(from)) < Math.abs(middle(best) - middle(from)) ? c : best));
   addEventListener('keydown', (event) => {
     const at = cards.indexOf(document.activeElement);
-    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[event.key];
-    if (stage !== 'pick' || at < 0 || !step) return;
+    if (stage !== 'pick' || at < 0 || !/^Arrow/.test(event.key)) return;
     event.preventDefault();
-    if (cards[at + step]) cards[at + step].focus(); else if (event.key === 'ArrowUp') $('to-gather').focus();
+    let to = null;
+    if (event.key === 'ArrowRight') to = cards[at + 1];
+    else if (event.key === 'ArrowLeft') to = cards[at - 1];
+    else if (event.key === 'ArrowUp' && at < top) to = $('to-gather');
+    else if ((event.key === 'ArrowUp') === (at >= top)) to = across(cards[at], at < top ? cards.slice(top) : cards.slice(0, top));
+    if (to) to.focus();
   });
 
   // Browsers allow full screen and sound only after a press on this screen itself.

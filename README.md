@@ -108,6 +108,22 @@ Hold the phone sideways. Slide your thumb anywhere on the left to turn; your goa
 
 Every round grows a new maze. If only computer goats are left, the round speeds up. If a phone drops out, its goat looks after itself until the phone returns. On a computer, use the arrow keys and Space.
 
+## Hopscotch
+
+A word game for one to eight, in `hopscotch/`. Sixteen letters are chalked on the TV and on every phone, and everyone plays at once.
+
+The first player taps **Start**. Anyone who joins during a round is in from the next one.
+
+Spell words by moving from letter to touching letter: beside, above, below or corner to corner. A word can't use the same square twice. Slide a finger along the word and let go, or tap the letters and then **Enter**. Going back a square undoes it.
+
+A round is three minutes. Words need at least three letters, and Qu is one square but two letters. When time's up, any word that more than one player found is crossed out. The rest score by length, and the highest total wins.
+
+| Letters | 3 | 4 | 5 | 6 | 7 | 8 or more |
+| --- | --- | --- | --- | --- | --- | --- |
+| Points | 1 | 1 | 2 | 3 | 5 | 11 |
+
+The first player can end a round early. A phone that drops out gets its words back when it returns. Refreshing the TV ends the game.
+
 ## Adding a game
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
@@ -162,8 +178,14 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 | `goat-rodeo/js/music.js` | The chase and menu tunes, written out as notes |
 | `goat-rodeo/js/phone.js` | The phone |
 | `goat-rodeo/js/net.js` | Goat Rodeo's rooms and codes |
+| `hopscotch/js/rules.js` | Hopscotch's rules: the letters, paths, checking and scoring. How common each letter is is the `BAG` list. No display or network code. |
+| `hopscotch/words/words.txt` | The word list: ENABLE (public domain) plus the everyday words from [SCOWL](http://wordlist.aspell.net/), with American, British and Canadian spellings. To change what counts, add or delete a line and raise the version. |
+| `hopscotch/js/host.js`, `hopscotch/js/sound.js` | The TV: the clock, checking words, the scores, and the sounds (all generated, no audio files) |
+| `hopscotch/js/phone.js` | Sliding and tapping words on the phone |
+| `hopscotch/js/art.js`, `hopscotch/art/` | The chalk squares and pavement. The title font is Cabin Sketch (OFL), in `hopscotch/fonts/`. |
+| `hopscotch/js/net.js` | Hopscotch's rooms and codes |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 1: raise the number in `index.html`, `party/*.js`, and for `bridge.js` in each game's `index.html`.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 2: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.
