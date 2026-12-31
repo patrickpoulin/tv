@@ -1,13 +1,14 @@
 // The front page. A big screen starts a party straight away; a phone gets the form to join one.
 // The TV loads this, so no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
-import { COLORS } from './games.js?v=4';
-import { NAME_LENGTH, cleanName } from './net.js?v=4';
+import { COLORS } from './games.js?v=5';
+import { NAME_LENGTH, cleanName } from './net.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const errors = {
   'no-room': 'No party has that code. Check the TV and try again.',
   full: 'That party is full.',
-  blocked: 'Found the party, but couldn’t connect to it. Put this phone on the same Wi-Fi as the TV.',
+  silent: 'The TV isn’t answering. Refresh the page on the TV, then try again.',
+  blocked: 'Found the TV, but this phone can’t reach it. Use the same Wi-Fi as the TV, not a guest network, and turn off mobile data and any VPN. Then try again.',
   offline: 'Couldn’t reach the join service. Check your internet connection and try again.',
   left: '',
 };
@@ -19,7 +20,7 @@ function show(id) {
 
 async function beTv() {
   try {
-    const { startTv } = await import('./tv.js?v=4');
+    const { startTv } = await import('./tv.js?v=5');
     startTv(show);
   } catch (err) {
     console.error(err);
@@ -73,7 +74,7 @@ $('join-form').addEventListener('submit', async (event) => {
   $('join-button').disabled = true;
   $('join-button').textContent = 'Joining';
   await motion;
-  const { startPhone } = await import('./phone.js?v=4');
+  const { startPhone } = await import('./phone.js?v=5');
   startPhone(code, me, {
     joined() {
       // So a refresh keeps the code filled in.

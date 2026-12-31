@@ -142,10 +142,13 @@ export function hostParty(maxPlayers, oldCode, events) {
 
 // ---- Phone ----
 
-// Events: status('joined' | 'lost' | 'full' | 'no-room' | 'blocked' | 'offline'), message(msg)
+const TRIES = [15000, 20000]; // ms allowed for each go at joining; a slow TV can miss the first
+
+// Events: status('joined' | 'lost' | 'full' | 'no-room' | 'silent' | 'blocked' | 'offline'), message(msg)
+// 'silent': the TV never answered. 'blocked': it answered, but no direct connection could be made.
 export function joinParty(code, me, events) {
   const token = myToken();
-  let peer = null, conn = null, joined = false, over = false, heard = 0, timer = null, attempt = 0, drops = 0;
+  let peer = null, conn = null, joined = false, over = false, heard = 0, timer = null, attempt = 0, drops = 0, tries = 0, answered = false;
 
   function connect() {
     if (over) return;
@@ -158,7 +161,7 @@ export function joinParty(code, me, events) {
     peer.on('open', () => {
       if (!current()) return;
       introduced = true;
-      conn = peer.connect(PREFIX + code, { serialization: 'json', reliable: true });
+      const link = conn = peer.connect(PREFIX + code, { serialization: 'json', reliable: true });
       const receive = (msg) => {
         if (!current()) return;
         heard = performance.now();
@@ -172,9 +175,11 @@ export function joinParty(code, me, events) {
         events.message(msg);
       };
       fastLane(conn, receive);
+      const pc = link.peerConnection;
+      if (pc) pc.addEventListener('signalingstatechange', () => { if (current() && pc.remoteDescription) answered = true; });
       conn.on('open', () => { if (current()) conn.send(Object.assign({ t: 'hello', token }, me)); });
       conn.on('data', receive);
-      conn.on('close', () => { if (current()) lost(); });
+      conn.on('close', () => { if (current()) failed(true); });
       conn.on('error', () => {});
     });
     peer.on('error', (err) => {
@@ -183,12 +188,15 @@ export function joinParty(code, me, events) {
       stop();
       events.status(err.type === 'peer-unavailable' ? 'no-room' : 'offline');
     });
-    timer = setTimeout(() => {
-      if (!current()) return;
-      if (joined) { lost(); return; }
-      stop();
-      events.status(introduced ? 'blocked' : 'offline');
-    }, 15000);
+    timer = setTimeout(() => { if (current()) failed(introduced); }, TRIES[Math.min(tries, TRIES.length - 1)]);
+  }
+
+  // This go didn't get through. Before the first welcome there are only a few; after it, lost() keeps trying.
+  function failed(introduced) {
+    if (joined) { lost(); return; }
+    if (introduced && ++tries < TRIES.length) { connect(); return; }
+    stop();
+    events.status(!introduced ? 'offline' : answered ? 'blocked' : 'silent');
   }
 
   function lost() {
