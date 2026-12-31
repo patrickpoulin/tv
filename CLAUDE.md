@@ -8,7 +8,7 @@ Party games for one TV, with phones as the controllers. Plain HTML, CSS and Java
 
 - `npm test` runs every test. For one game: `node --test bingo/tests/*.test.js`
 - `npm start` serves the site at http://localhost:8080
-- To join without the public PeerJS server, run `npx -p peer peerjs --host 127.0.0.1 --port 9000` and add `?broker=9000` to the address on both the TV page and the phone page. It only works on localhost.
+- To join without the public PeerJS server, run `npx -p peer peerjs --host 127.0.0.1 --port 9000` and add `?broker=9000` to the address on both the TV page and the phone page. It only works on localhost. `&relay=9001` does the same for a stand-in relay helper.
 
 ## How it fits together
 
@@ -18,6 +18,15 @@ Party games for one TV, with phones as the controllers. Plain HTML, CSS and Java
 - In a game's `js/` folder, `host.js` is the TV, `phone.js` the phone (`controller.js` in Canadian Driver) and `net.js` the rooms. Rules live in `rules.js`, `moves.js` or `sim/`, with no display or network code, so they can be tested in Node.
 - Not Uno is in `cards/`.
 - To add a game, follow "Adding a game" in the README.
+
+## The relay
+
+When a phone and the TV can't connect directly, the party's connection goes through Cloudflare's relay. The README's "Relay" section has the setup.
+
+- `relay/` is a Cloudflare Worker, `annie-games-relay`, that hands out relay logins. Its address is `RELAY` in `party/net.js`.
+- Every merge to `main` redeploys the Worker, whatever the merge changed. Afterwards, check that it still hands out logins: `curl -i -H 'Origin: https://annie.games' <the RELAY address>` should say 200. A 502 means Cloudflare refused, most likely over the key. Don't paste the answer anywhere, because it holds a working login.
+- `TURN_KEY_ID` and `TURN_KEY_SECRET` are set in Cloudflare with the type Secret. Plain Text values are wiped by each deploy. Never put them in this repository, even if Cloudflare suggests adding them to the Wrangler file.
+- Joining must still work when the helper is down.
 
 ## Raise the version when you change files
 
@@ -47,7 +56,7 @@ The TV is a Samsung with an old built-in browser. This covers everything except 
 
 - The repository and site are public. Use only original or openly licensed names, art, music and fonts, and keep the license file beside anything borrowed. Don't commit personal details or anyone's songs.
 - Camera video never leaves the phone. Only body points go to the TV.
-- A song a player picks goes straight from their phone to the TV. It is never uploaded or saved.
+- A song a player picks goes from their phone to the TV over the party's connection, which is encrypted even through the relay. It is never saved.
 - Keep MediaPipe on 0.10.35. From 1.0 it sends usage reports to Google.
 - Game cards in the picker stay the same height, with posters and text lined up. `party/tv.js` does this in script because old TVs have no subgrid.
 - Text on screen is short, plain and in American spelling.
