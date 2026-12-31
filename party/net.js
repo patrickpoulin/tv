@@ -7,12 +7,32 @@ export const NAME_LENGTH = 10;
 const QUIET = 8000; // ms of silence before a phone counts as away
 
 // For local testing: ?broker=9000 uses a PeerServer on this computer.
+// ?relay=9001 does the same for the relay helper.
+const params = new URLSearchParams(location.search);
+const local = (name) => (['localhost', '127.0.0.1'].includes(location.hostname) ? Number(params.get(name)) : 0);
 function peerOptions() {
-  const port = new URLSearchParams(location.search).get('broker');
-  if (port && ['localhost', '127.0.0.1'].includes(location.hostname)) {
-    return { host: 'localhost', port: Number(port), path: '/', secure: false };
-  }
-  return {};
+  const port = local('broker'), options = { config: ice };
+  return port ? Object.assign(options, { host: 'localhost', port, path: '/', secure: false }) : options;
+}
+
+// Where to get a login for the relay, which passes messages along when a phone and the TV can't
+// connect directly. See relay/ and the README. Empty means there's no relay.
+const RELAY = local('relay') ? `http://localhost:${local('relay')}/` : '';
+// Every new connection reads this, so changing it is enough.
+const ice = Object.assign({}, window.peerjs && window.peerjs.util.defaultConfig);
+let relayAt = -Infinity;
+
+// Resolves once the login is in place, or after a few seconds without one. Never fails.
+function getRelay() {
+  if (!RELAY || performance.now() - relayAt < 6 * 3600000) return Promise.resolve();
+  const answer = fetch(RELAY).then((res) => {
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    return res.json();
+  }).then((got) => {
+    ice.iceServers = got.iceServers;
+    relayAt = performance.now();
+  }).catch((err) => console.warn('No relay:', err.message));
+  return Promise.race([answer, new Promise((resolve) => setTimeout(resolve, 4000))]);
 }
 const newPeer = (id) => (id ? new window.Peer(id, peerOptions()) : new window.Peer(peerOptions()));
 const randomCode = () => String(Math.floor(Math.random() * 10000)).padStart(4, '0');
@@ -121,6 +141,8 @@ export function hostParty(maxPlayers, oldCode, events) {
     return player;
   }
 
+  getRelay(); // the code needn't wait for it
+  setInterval(getRelay, 600000); // the login runs out after a day; this only asks when it's getting old
   open(oldCode || randomCode());
   addEventListener('pagehide', () => peer.destroy()); // frees the code straight away
   // Coming back with the browser's Back button would show a party that no longer exists.
@@ -142,10 +164,13 @@ export function hostParty(maxPlayers, oldCode, events) {
 
 // ---- Phone ----
 
-// Events: status('joined' | 'lost' | 'full' | 'no-room' | 'blocked' | 'offline'), message(msg)
+const TRIES = [15000, 20000]; // ms allowed for each go at joining; a slow TV can miss the first
+
+// Events: status('joined' | 'lost' | 'full' | 'no-room' | 'silent' | 'blocked' | 'offline'), message(msg)
+// 'silent': the TV never answered. 'blocked': it answered, but no direct connection could be made.
 export function joinParty(code, me, events) {
   const token = myToken();
-  let peer = null, conn = null, joined = false, over = false, heard = 0, timer = null, attempt = 0, drops = 0;
+  let peer = null, conn = null, joined = false, over = false, heard = 0, timer = null, attempt = 0, drops = 0, tries = 0, answered = false;
 
   function connect() {
     if (over) return;
@@ -158,7 +183,7 @@ export function joinParty(code, me, events) {
     peer.on('open', () => {
       if (!current()) return;
       introduced = true;
-      conn = peer.connect(PREFIX + code, { serialization: 'json', reliable: true });
+      const link = conn = peer.connect(PREFIX + code, { serialization: 'json', reliable: true });
       const receive = (msg) => {
         if (!current()) return;
         heard = performance.now();
@@ -172,9 +197,11 @@ export function joinParty(code, me, events) {
         events.message(msg);
       };
       fastLane(conn, receive);
+      const pc = link.peerConnection;
+      if (pc) pc.addEventListener('signalingstatechange', () => { if (current() && pc.remoteDescription) answered = true; });
       conn.on('open', () => { if (current()) conn.send(Object.assign({ t: 'hello', token }, me)); });
       conn.on('data', receive);
-      conn.on('close', () => { if (current()) lost(); });
+      conn.on('close', () => { if (current()) failed(true); });
       conn.on('error', () => {});
     });
     peer.on('error', (err) => {
@@ -183,12 +210,15 @@ export function joinParty(code, me, events) {
       stop();
       events.status(err.type === 'peer-unavailable' ? 'no-room' : 'offline');
     });
-    timer = setTimeout(() => {
-      if (!current()) return;
-      if (joined) { lost(); return; }
-      stop();
-      events.status(introduced ? 'blocked' : 'offline');
-    }, 15000);
+    timer = setTimeout(() => { if (current()) failed(introduced); }, TRIES[Math.min(tries, TRIES.length - 1)]);
+  }
+
+  // This go didn't get through. Before the first welcome there are only a few; after it, lost() keeps trying.
+  function failed(introduced) {
+    if (joined) { lost(); return; }
+    if (introduced && ++tries < TRIES.length) { connect(); return; }
+    stop();
+    events.status(!introduced ? 'offline' : answered ? 'blocked' : 'silent');
   }
 
   function lost() {
@@ -217,7 +247,7 @@ export function joinParty(code, me, events) {
   addEventListener('pagehide', () => { if (peer) peer.destroy(); });
   addEventListener('pageshow', (e) => { if (e.persisted && joined && !over) lost(); });
 
-  connect();
+  getRelay().then(connect);
   return { send(msg, fast) { if (!over) post(conn, msg, fast); }, stop };
 }
 
