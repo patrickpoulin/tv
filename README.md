@@ -169,13 +169,13 @@ The site is at [annie.games](https://annie.games). The `CNAME` file sets that, s
 
 ## Relay
 
-Some networks don't let a phone and the TV connect directly: mobile data, guest Wi-Fi, a VPN, some routers. A relay passes their messages along instead. The party uses [Cloudflare's](https://developers.cloudflare.com/realtime/turn/), which is free for the first 1,000 GB a month and then $0.05 per GB. It only carries a connection when the direct one fails. A game opened on its own doesn't use it.
+Some networks don't let a phone and the TV connect directly: mobile data, guest Wi-Fi, a VPN, some routers. A relay passes their messages along instead. The party uses [Cloudflare's](https://developers.cloudflare.com/realtime/turn/), which is free for the first 1,000 GB a month and then $0.05 per GB. It only carries a connection when the direct one fails, and what it carries stays encrypted. A game opened on its own doesn't use it.
 
 Its login changes daily, so a small Cloudflare Worker in `relay/`, called `annie-games-relay`, hands it out. `RELAY` in `party/net.js` has its address; empty turns the relay off. Cloudflare deploys the Worker from this repository whenever `main` changes. To set it up again:
 
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/realtime/turn), under Realtime → TURN Server, create a key. Keep the page open: the secret is shown only once.
 2. Under Workers & Pages, create an application from this repository. Name it `annie-games-relay`, with the deploy command `npx wrangler deploy --config relay/wrangler.jsonc`.
-3. In the Worker's settings, add two secrets: `TURN_KEY_ID`, the Turn Token ID, and `TURN_KEY_SECRET`, the API token. Never put the secret in this repository.
+3. In the Worker's settings, add two secrets: `TURN_KEY_ID`, the Turn Token ID, and `TURN_KEY_SECRET`, the API token. The type must be Secret, because each deploy wipes plain Text values. Never put the secret in this repository.
 4. Put the Worker's `workers.dev` address in `RELAY`, and raise the party's version number.
 
 The Worker answers only pages on annie.games, but someone determined could fake that and use up the free amount. If that happens, delete the TURN key.
