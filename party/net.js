@@ -7,12 +7,32 @@ export const NAME_LENGTH = 10;
 const QUIET = 8000; // ms of silence before a phone counts as away
 
 // For local testing: ?broker=9000 uses a PeerServer on this computer.
+// ?relay=9001 does the same for the relay helper.
+const params = new URLSearchParams(location.search);
+const local = (name) => (['localhost', '127.0.0.1'].includes(location.hostname) ? Number(params.get(name)) : 0);
 function peerOptions() {
-  const port = new URLSearchParams(location.search).get('broker');
-  if (port && ['localhost', '127.0.0.1'].includes(location.hostname)) {
-    return { host: 'localhost', port: Number(port), path: '/', secure: false };
-  }
-  return {};
+  const port = local('broker'), options = { config: ice };
+  return port ? Object.assign(options, { host: 'localhost', port, path: '/', secure: false }) : options;
+}
+
+// Where to get a login for the relay, which passes messages along when a phone and the TV can't
+// connect directly. See relay/ and the README. Empty means there's no relay.
+const RELAY = local('relay') ? `http://localhost:${local('relay')}/` : '';
+// Every new connection reads this, so changing it is enough.
+const ice = Object.assign({}, window.peerjs && window.peerjs.util.defaultConfig);
+let relayAt = -Infinity;
+
+// Resolves once the login is in place, or after a few seconds without one. Never fails.
+function getRelay() {
+  if (!RELAY || performance.now() - relayAt < 6 * 3600000) return Promise.resolve();
+  const answer = fetch(RELAY).then((res) => {
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    return res.json();
+  }).then((got) => {
+    ice.iceServers = got.iceServers;
+    relayAt = performance.now();
+  }).catch((err) => console.warn('No relay:', err.message));
+  return Promise.race([answer, new Promise((resolve) => setTimeout(resolve, 4000))]);
 }
 const newPeer = (id) => (id ? new window.Peer(id, peerOptions()) : new window.Peer(peerOptions()));
 const randomCode = () => String(Math.floor(Math.random() * 10000)).padStart(4, '0');
@@ -121,6 +141,8 @@ export function hostParty(maxPlayers, oldCode, events) {
     return player;
   }
 
+  getRelay(); // the code needn't wait for it
+  setInterval(getRelay, 600000); // the login runs out after a day; this only asks when it's getting old
   open(oldCode || randomCode());
   addEventListener('pagehide', () => peer.destroy()); // frees the code straight away
   // Coming back with the browser's Back button would show a party that no longer exists.
@@ -225,7 +247,7 @@ export function joinParty(code, me, events) {
   addEventListener('pagehide', () => { if (peer) peer.destroy(); });
   addEventListener('pageshow', (e) => { if (e.persisted && joined && !over) lost(); });
 
-  connect();
+  getRelay().then(connect);
   return { send(msg, fast) { if (!over) post(conn, msg, fast); }, stop };
 }
 

@@ -167,6 +167,18 @@ There is no build step. In the repository, go to Settings → Pages, choose **De
 
 The site is at [annie.games](https://annie.games). The `CNAME` file sets that, so keep it.
 
+## Relay
+
+Some networks don't let a phone and the TV connect directly: mobile data, guest Wi-Fi, a VPN, some routers. A relay passes their messages along instead. The party uses [Cloudflare's](https://developers.cloudflare.com/realtime/turn/), which is free for the first 1,000 GB a month and then $0.05 per GB. It only carries a connection when the direct one fails. A game opened on its own doesn't use it.
+
+Its login changes daily, so a small Cloudflare Worker in `relay/` hands it out. It's off until `RELAY` in `party/net.js` has the Worker's address. To set it up:
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/realtime/turn), under Realtime → TURN Server, create a key. Keep the page open: the secret is shown only once.
+2. [Deploy the Worker](https://deploy.workers.cloudflare.com/?url=https://github.com/patrickpoulin/tv/tree/main/relay). It asks for `TURN_KEY_ID` and `TURN_KEY_SECRET`. Never put the secret in this repository. Cloudflare copies `relay/` to a new repository of yours and deploys from there, so later changes to `relay/` have to be copied over too.
+3. Put the Worker's `workers.dev` address in `RELAY`, and raise the party's version number.
+
+The Worker answers only pages on annie.games, but someone determined could fake that and use up the free amount. If that happens, delete the TURN key.
+
 ## Search
 
 Each page has its own title, description, share picture and [schema.org](https://schema.org) data in its `<head>`, and an “About” section below its join form with the rules. `sitemap.xml` lists the pages for search engines; change a page's `lastmod` when its text changes. `llms.txt` and `llms-full.txt` give the same facts as plain text for AI assistants. When a game's rules change, update its “About” section and `llms-full.txt` too.
@@ -178,6 +190,7 @@ Each page has its own title, description, share picture and [schema.org](https:/
 | `party/main.js`, `party/tv.js`, `party/phone.js` | The front page: deciding which kind of screen this is, then the party on the TV and on the phone |
 | `party/games.js` | The list of games, who sits out, and the party's colors |
 | `party/net.js` | The party's room and code |
+| `relay/` | The Cloudflare Worker that hands out logins for the relay |
 | `party/guide.css` | The “About” section on each game's page |
 | `party/wire.js`, `party/bridge.js` | How a game in a frame borrows the party's connection |
 | `canadian-driver/js/sim/` | Track, kart handling and race rules. No display code. Handling numbers are in `TUNING` in `kart.js`; the track is the `CORNERS` list in `track.js`, and the jumps are `JUMPS` there. |

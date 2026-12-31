@@ -1,0 +1,13 @@
+{
+  "name": "annie-games-relay",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": {
+    "bindings": {
+      "TURN_KEY_ID": { "description": "The Turn Token ID from Realtime > TURN Server" },
+      "TURN_KEY_SECRET": { "description": "The API token shown once when you create the TURN key" }
+    }
+  }
+}
