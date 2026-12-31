@@ -17,7 +17,7 @@ function peerOptions() {
 
 // Where to get a login for the relay, which passes messages along when a phone and the TV can't
 // connect directly. See relay/ and the README. Empty means there's no relay.
-const RELAY = local('relay') ? `http://localhost:${local('relay')}/` : '';
+const RELAY = local('relay') ? `http://localhost:${local('relay')}/` : 'https://annie-games-relay.loucheproductions.workers.dev/';
 // Every new connection reads this, so changing it is enough.
 const ice = Object.assign({}, window.peerjs && window.peerjs.util.defaultConfig);
 let relayAt = -Infinity;

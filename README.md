@@ -171,11 +171,12 @@ The site is at [annie.games](https://annie.games). The `CNAME` file sets that, s
 
 Some networks don't let a phone and the TV connect directly: mobile data, guest Wi-Fi, a VPN, some routers. A relay passes their messages along instead. The party uses [Cloudflare's](https://developers.cloudflare.com/realtime/turn/), which is free for the first 1,000 GB a month and then $0.05 per GB. It only carries a connection when the direct one fails. A game opened on its own doesn't use it.
 
-Its login changes daily, so a small Cloudflare Worker in `relay/` hands it out. It's off until `RELAY` in `party/net.js` has the Worker's address. To set it up:
+Its login changes daily, so a small Cloudflare Worker in `relay/`, called `annie-games-relay`, hands it out. `RELAY` in `party/net.js` has its address; empty turns the relay off. Cloudflare deploys the Worker from this repository whenever `main` changes. To set it up again:
 
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/realtime/turn), under Realtime → TURN Server, create a key. Keep the page open: the secret is shown only once.
-2. [Deploy the Worker](https://deploy.workers.cloudflare.com/?url=https://github.com/patrickpoulin/tv/tree/main/relay). It asks for `TURN_KEY_ID` and `TURN_KEY_SECRET`. Never put the secret in this repository. Cloudflare copies `relay/` to a new repository of yours and deploys from there, so later changes to `relay/` have to be copied over too.
-3. Put the Worker's `workers.dev` address in `RELAY`, and raise the party's version number.
+2. Under Workers & Pages, create an application from this repository. Name it `annie-games-relay`, with the deploy command `npx wrangler deploy --config relay/wrangler.jsonc`.
+3. In the Worker's settings, add two secrets: `TURN_KEY_ID`, the Turn Token ID, and `TURN_KEY_SECRET`, the API token. Never put the secret in this repository.
+4. Put the Worker's `workers.dev` address in `RELAY`, and raise the party's version number.
 
 The Worker answers only pages on annie.games, but someone determined could fake that and use up the free amount. If that happens, delete the TURN key.
 
@@ -249,6 +250,6 @@ Each page has its own title, description, share picture and [schema.org](https:/
 | `vendor/mediapipe/` | MediaPipe Tasks Vision 0.10.35 and its lite pose model (Apache 2.0). Don't move to 1.0 or later without checking: from 1.0 it sends usage reports to Google. |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 5: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1, and so does `guide.css`. The “About” text in a game's `index.html` isn't used in a party, so changing only that needs no new number.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 6: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1, and so does `guide.css`. The “About” text in a game's `index.html` isn't used in a party, so changing only that needs no new number.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.
