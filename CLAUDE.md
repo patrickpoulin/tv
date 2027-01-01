@@ -17,6 +17,7 @@ Party games for one TV, with phones as the controllers. Plain HTML, CSS and Java
 - The TV runs the game and holds its state. Phones send input and show what the TV tells them.
 - In a game's `js/` folder, `host.js` is the TV, `phone.js` the phone (`controller.js` in Canadian Driver) and `net.js` the rooms. Rules live in `rules.js`, `moves.js` or `sim/`, with no display or network code, so they can be tested in Node.
 - Not Uno is in `cards/`.
+- `karaoke/` is its own app, not a party game: it has its own code and isn't in `party/games.js`. Its song list comes from a second Cloudflare Worker, `karaoke/helper/`. The README's "Karaoke" section has YouTube's rules, which changes must keep to.
 - To add a game, follow "Adding a game" in the README.
 
 ## The relay

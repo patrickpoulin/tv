@@ -1,0 +1,10 @@
+{
+  "name": "annie-karaoke-songs",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Cloudflare makes the storage itself the first time this is deployed.
+  "kv_namespaces": [{ "binding": "SONGS" }],
+  // Each run reads 500 videos, until the list is done. Then it rests for two weeks.
+  "triggers": { "crons": ["*/3 * * * *"] }
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Karaoke TV test</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { overflow: hidden; background: #17122b; color: #fff; font: 2.9vh/1.35 Arial, sans-serif; }
+#stage { position: absolute; left: 0; top: 0; width: 72vw; height: 40.5vw; background: #000; }
+#stage iframe, #player { display: block; width: 100%; height: 100%; border: 0; }
+#side { position: absolute; left: 74vw; top: 3vh; right: 1.5vw; bottom: 3vh; overflow: hidden; }
+#under { position: absolute; left: 2vw; top: 42vw; width: 70vw; }
+h1 { font-size: 4vh; margin-bottom: 1.5vh; }
+button { padding: 1.4vh 3vh; border: .6vh solid transparent; border-radius: 1vh; background: #ffdc33; color: #17122b; font: bold 3.6vh Arial, sans-serif; }
+button:focus { border-color: #fff; }
+li { list-style: none; padding: .7vh 0; }
+ul { padding: 0; }
+.yes { color: #7fe3a0; }
+.no { color: #ff9b8a; }
+#now { margin-top: 1.5vh; }
+#log, #browser { margin-top: 2vh; font-size: 1.9vh; color: #c9c2e6; word-wrap: break-word; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="player"></div></div>
+<div id="under">
+  <button id="go" type="button">Start the test</button>
+  <p id="now">Press OK on the remote to start. It takes about a minute.</p>
+</div>
+<div id="side">
+  <h1>Karaoke TV test</h1>
+  <ul id="checks"></ul>
+  <p id="log"></p>
+  <p id="browser"></p>
+</div>
+<script>
+// Finds out whether YouTube's player works in this TV's browser. Plain old JavaScript, so the page
+// itself runs anywhere and only YouTube's player is being tested.
+var SONGS = [
+  { id: 'GzoTgLGX7IM', from: 'Party Tyme' },
+  { id: 'p-ZWRDZYkNM', from: 'Zoom Karaoke' },
+  { id: 'WHayJZ3eMcE', from: 'Sing King', blocked: true }, // can't play here, so this should be reported
+  { id: '54sMy_on3fw', from: 'KaraFun' }
+];
+var PLAYS = 12000, GIVE_UP = 25000;
+var checks = {}, order = [], player = null, at = -1, timer = null, began = 0, started = false, done = false, lines = [];
+function $(id) { return document.getElementById(id); }
+function check(key, label, result) {
+  if (!checks[key]) { checks[key] = {}; order.push(key); }
+  checks[key].label = label; checks[key].result = result;
+  $('checks').textContent = '';
+  for (var i = 0; i < order.length; i++) {
+    var c = checks[order[i]], li = document.createElement('li');
+    li.className = c.result === true ? 'yes' : c.result === false ? 'no' : '';
+    li.textContent = (c.result === true ? '✓ ' : c.result === false ? '✗ ' : '… ') + c.label;
+    $('checks').appendChild(li);
+  }
+}
+function log(text) {
+  lines.push((began ? ((Date.now() - began) / 1000).toFixed(1) + 's ' : '') + text);
+  $('log').textContent = lines.slice(-7).join(' / ');
+}
+window.onerror = function (message, file, line) { log('Error: ' + message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
+function label(i) { return 'Song ' + (i + 1) + ' (' + SONGS[i].from + ')' + (SONGS[i].blocked ? ' is reported as blocked' : ' plays'); }
+
+check('load', 'YouTube’s player loads', null);
+for (var n = 0; n < SONGS.length; n++) check('song' + n, label(n), null);
+check('auto', 'Songs start by themselves', null);
+check('keys', 'Press the right arrow during a song', null);
+$('browser').textContent = navigator.userAgent;
+
+window.onYouTubeIframeAPIReady = function () {
+  player = new YT.Player('player', {
+    width: '100%', height: '100%', videoId: SONGS[0].id,
+    playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+    events: {
+      onReady: function () { check('load', 'YouTube’s player loads', true); log('ready'); },
+      onStateChange: function (e) { log('state ' + e.data); if (e.data === 5 && at > 0) player.playVideo(); if (e.data === 1) playing(); },
+      onError: function (e) { log('error ' + e.data); refused(e.data); },
+      onAutoplayBlocked: function () { log('autoplay blocked'); check('auto', 'Songs start by themselves', false); }
+    }
+  });
+};
+function playing() {
+  if (at < 0 || started || done) return;
+  started = true;
+  clearTimeout(timer);
+  check('song' + at, label(at), !SONGS[at].blocked);
+  if (at > 0 && checks.auto.result === null) check('auto', 'Songs start by themselves', true);
+  timer = setTimeout(next, PLAYS);
+}
+function refused(code) {
+  if (at < 0 || started || done) return;
+  started = true;
+  clearTimeout(timer);
+  check('song' + at, label(at) + (SONGS[at].blocked ? '' : ': error ' + code), !!SONGS[at].blocked);
+  timer = setTimeout(next, 2500);
+}
+function next() {
+  at++;
+  started = false;
+  if (at >= SONGS.length) {
+    done = true;
+    if (player.stopVideo) player.stopVideo();
+    $('now').textContent = 'Done. Take a photo of this screen, and say whether you heard the songs.';
+    return;
+  }
+  $('now').textContent = 'Song ' + (at + 1) + ' of ' + SONGS.length + '. Leave it running.';
+  timer = setTimeout(function () { log('nothing happened'); check('song' + at, label(at), false); started = true; next(); }, GIVE_UP);
+  if (at === 0) { player.unMute(); player.setVolume(100); player.playVideo(); } else player.cueVideoById(SONGS[at].id); // it says at this point if a video is blocked
+}
+$('go').onclick = function () {
+  if (at >= 0) return;
+  if (!player || !player.playVideo) { $('now').textContent = 'YouTube’s player hasn’t loaded yet. Wait a few seconds and press OK again.'; return; }
+  began = Date.now();
+  next();
+};
+$('go').focus();
+document.addEventListener('keydown', function (e) {
+  log('key ' + (e.key || e.keyCode));
+  if (at >= 0 && (e.keyCode === 39 || e.key === 'ArrowRight')) check('keys', 'The remote still works during a song', true);
+});
+setTimeout(function () { if (checks.load.result === null) { check('load', 'YouTube’s player loads', false); } }, 20000);
+</script>
+<script src="https://www.youtube.com/iframe_api" onerror="check('load', 'YouTube’s player loads', false); log('Couldn’t load YouTube’s script')"></script>
+</body>
+</html>
