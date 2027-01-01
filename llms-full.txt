@@ -49,7 +49,7 @@ Canadian Driver is a free kart racing game for one to four players. The race is 
 
 ### How to play
 
-1. Open this page on the TV and press Show the race here. It shows a 4-digit code.
+1. Open this page on the TV. It shows a 4-digit code. On a computer, press Show the race here first.
 2. On each phone, scan the QR code or type the code, then pick a name and a kart.
 3. The first player taps Start race.
 
@@ -71,7 +71,7 @@ Not Uno is a free color-matching card game for two to ten players. The TV is the
 
 ### How to play
 
-1. Open this page on the TV and press Set the table here. It shows a 4-digit code.
+1. Open this page on the TV. It shows a 4-digit code. On a computer, press Set the table here first.
 2. On each phone, scan the QR code or type the code.
 3. The first player picks what to play to and taps Deal.
 4. Match the last card by color, number or symbol, or play a wild. If you can’t or don’t want to, draw a card.
@@ -95,7 +95,7 @@ This is free 75-ball bingo for one to twelve players. The TV calls the numbers o
 
 ### How to play
 
-1. Open this page on the TV and press Call the numbers here. It shows a 4-digit code.
+1. Open this page on the TV. It shows a 4-digit code. On a computer, press Call the numbers here first.
 2. On each phone, scan the QR code or type the code to get a card.
 3. The first player picks what wins and how fast to call, then taps Start.
 4. Tap each number on your card as it’s called. Nobody points out one you missed.
@@ -119,7 +119,7 @@ Clatter is a free dice game for one to eight players. You roll five dice from yo
 
 ### How to play
 
-1. Open this page on the TV and press Roll the dice here. It shows a 4-digit code.
+1. Open this page on the TV. It shows a 4-digit code. On a computer, press Roll the dice here first.
 2. On each phone, scan the QR code or type the code.
 3. The first player picks a full or quick game and taps Start.
 4. On your turn, tap Roll. Keep the dice you like and roll the rest, up to three rolls in all.
@@ -145,7 +145,7 @@ Mud Season is a free side-on dirt bike racing game for one to four players. The 
 
 ### How to play
 
-1. Open this page on the TV and press Show the race here. It shows a 4-digit code.
+1. Open this page on the TV. It shows a 4-digit code. On a computer, press Show the race here first.
 2. On each phone, scan the QR code or type the code, and choose to balance with Tilt or Buttons.
 3. The first player picks a track and taps Start race.
 
@@ -168,7 +168,7 @@ Goat Rodeo is a free maze battle for one to four players. Everyone is a goat in 
 
 ### How to play
 
-1. Open this page on the TV and press Open the garden. It shows a 4-digit code.
+1. Open this page on the TV. It shows a 4-digit code. On a computer, press Open the garden first.
 2. On each phone, scan the QR code or type the code, and pick a goat.
 3. The first player picks how many rounds it takes to win and taps Start.
 4. Hold the phone sideways. Slide your left thumb to turn, and tap the right side to charge.
@@ -191,7 +191,7 @@ Hopscotch is a free word game for one to eight players. Sixteen letters are chal
 
 ### How to play
 
-1. Open this page on the TV and press Show the letters here. It shows a 4-digit code.
+1. Open this page on the TV. It shows a 4-digit code. On a computer, press Show the letters here first.
 2. On each phone, scan the QR code or type the code.
 3. The first player taps Start.
 4. Spell words by moving between touching letters, corners included. Slide a finger along the word, or tap the letters and then Enter.
@@ -214,7 +214,7 @@ Karaoke is a free singalong for your TV and phones. The TV plays karaoke videos 
 
 ### How it works
 
-1. Open this page on the TV and press Start karaoke here. It shows a 4-digit code.
+1. Open this page on the TV. It shows a 4-digit code. On a computer, press Start karaoke here first.
 2. On each phone, scan the QR code or type the code.
 3. Find a song by artist or name, or paste a YouTube link, and add it to the line.
 4. When the TV calls your name, tap Start on your phone and sing. Everyone can clap from their phones afterwards.
@@ -236,7 +236,7 @@ Kitchen Party is a free dance game for one or two players. You copy Dot, the dan
 
 ### How to play
 
-1. Open this page on the TV and press Open the kitchen. It shows a 4-digit code.
+1. Open this page on the TV. It shows a 4-digit code. On a computer, press Open the kitchen first.
 2. On each phone, scan the QR code or type the code.
 3. The first player picks the house tune or a song file from their phone.
 4. Tap Turn on camera, stand the phone on its side by the TV about waist high, and step back until it can see all of you.
@@ -259,7 +259,7 @@ Road Hockey is a free motion game for one player. You’re the goalie: your phon
 
 ### How to play
 
-1. Open this page on the TV and press Open the street. It shows a 4-digit code.
+1. Open this page on the TV. It shows a 4-digit code. On a computer, press Open the street first.
 2. On your phone, scan the QR code or type the code, then tap Turn on camera.
 3. Stand the phone on its side by the TV, about waist high, with its screen facing you.
 4. Step back until the TV can see all of you, then raise both hands to start.

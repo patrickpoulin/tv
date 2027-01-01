@@ -1,6 +1,6 @@
 // One round: goats, geese, cabbages and the hat. No display or network code.
-import { CENTRE, COLS, CORNERS, DIRS, ROWS, canGo, clear, distances, growMaze, neighbour, opposite, random } from './maze.js?v=2';
-import { think } from './bot.js?v=2';
+import { CENTRE, COLS, CORNERS, DIRS, ROWS, canGo, clear, distances, growMaze, neighbour, opposite, random } from './maze.js?v=3';
+import { think } from './bot.js?v=3';
 
 export const TUNING = {
   speed: 3.6,          // cells a second

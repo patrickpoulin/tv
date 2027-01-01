@@ -1,7 +1,7 @@
 // The phone: the same letters as the TV, to slide or tap words on, and the list of words you've found.
-import { joinRoom } from './net.js?v=1';
-import { POINTS, SHORTEST, SIDE, spell, touching } from './rules.js?v=1';
-import { COLORS, square } from './art.js?v=1';
+import { joinRoom } from './net.js?v=2';
+import { POINTS, SHORTEST, SIDE, spell, touching } from './rules.js?v=2';
+import { COLORS, square } from './art.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const VERDICTS = { found: 'Got it!', again: 'You have that one', short: 'Too short', unknown: 'Not in the word list' };

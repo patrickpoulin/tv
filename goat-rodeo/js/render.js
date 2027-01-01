@@ -1,8 +1,8 @@
 // Draws a round on one canvas. It reads the round and never changes it.
 // Must run in old TV browsers, and quickly: the garden is drawn once and only touched up when a hedge breaks.
-import { COLS, DIRS, ROWS, canGo, cellAt } from './sim/maze.js?v=2';
-import { position } from './sim/round.js?v=2';
-import { CREAM, INK, LAWN, LEAF, LEAF_LIGHT, PATH, PATH_DARK, RED, STRAW, TALL, THICK, drawCabbage, drawGoat, drawGoose, drawHat, hash, hedge } from './art.js?v=2';
+import { COLS, DIRS, ROWS, canGo, cellAt } from './sim/maze.js?v=3';
+import { position } from './sim/round.js?v=3';
+import { CREAM, INK, LAWN, LEAF, LEAF_LIGHT, PATH, PATH_DARK, RED, STRAW, TALL, THICK, drawCabbage, drawGoat, drawGoose, drawHat, hash, hedge } from './art.js?v=3';
 
 const EDGE = 0.42; // lawn to leave round the garden, in cells
 const LIFT = 0.15; // draw everything a little up the path, clear of the hedge in front

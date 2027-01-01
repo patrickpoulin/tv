@@ -1,6 +1,6 @@
 // Computer goats. They pick a way at each junction, and look up now and then in between.
-import { canGo, distances, neighbour, opposite } from './maze.js?v=2';
-import { nearestCell } from './round.js?v=2';
+import { canGo, distances, neighbour, opposite } from './maze.js?v=3';
+import { nearestCell } from './round.js?v=3';
 
 const LOOK = 0.22; // seconds between glances while walking
 

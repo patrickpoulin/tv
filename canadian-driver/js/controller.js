@@ -1,7 +1,7 @@
 // The phone: tilt to steer, thumbs for gas, brake and drift.
-import { joinRoom } from './net.js?v=2';
-import { createTilt } from './tilt.js?v=2';
-import { COLORS, makeLook, ordinal } from './players.js?v=2';
+import { joinRoom } from './net.js?v=3';
+import { createTilt } from './tilt.js?v=3';
+import { COLORS, makeLook, ordinal } from './players.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const KEYS = { ArrowUp: 'gas', ArrowDown: 'brake', ' ': 'drift', Shift: 'drift', ArrowLeft: 'left', ArrowRight: 'right' };

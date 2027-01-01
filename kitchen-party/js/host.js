@@ -1,13 +1,13 @@
 // The TV: plays the song, leads the dance, watches the players and scores them.
 // Must run in the old Chrome built into Samsung TVs, back to version 69: no ?. or ??.
 import qrcode from '../../vendor/qrcode.mjs';
-import { hostRoom } from './net.js?v=1';
-import { createTiming, follow, handsUp, placeOf, toFloor, unpack } from './body.js?v=1';
-import { CARD, RATINGS, beatAt, dancerAt, judge, makeRoutine, ratingOf, starsOf, totalOf } from './moves.js?v=1';
-import { TUNE } from './tune.js?v=1';
-import { createRenderer } from './render.js?v=1';
-import { createSound } from './song.js?v=1';
-import { receiveSong } from './share.js?v=1';
+import { hostRoom } from './net.js?v=2';
+import { createTiming, follow, handsUp, placeOf, toFloor, unpack } from './body.js?v=2';
+import { CARD, RATINGS, beatAt, dancerAt, judge, makeRoutine, ratingOf, starsOf, totalOf } from './moves.js?v=2';
+import { TUNE } from './tune.js?v=2';
+import { createRenderer } from './render.js?v=2';
+import { createSound } from './song.js?v=2';
+import { receiveSong } from './share.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
@@ -245,7 +245,7 @@ export function startHost() {
     $('file').value = '';
     if (!file || mode === 'dance') return;
     try {
-      const { readSong } = await import('./pick.js?v=1');
+      const { readSong } = await import('./pick.js?v=2');
       const { about } = await readSong(file, (words) => setText($('song'), words));
       if (song.url) URL.revokeObjectURL(song.url);
       song = Object.assign({}, about, { phrases: about.phrases.map(([b, kind, energy]) => ({ beat: b, kind, energy })), url: URL.createObjectURL(file) });

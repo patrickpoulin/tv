@@ -2,7 +2,7 @@
 // big screen over WebRTC. PeerJS's free public server introduces them to each
 // other using the 4-digit code; no game data passes through it.
 
-import { pickColor, makeLook } from './players.js?v=2';
+import { pickColor, makeLook } from './players.js?v=3';
 
 const PREFIX = 'patrickpoulin-tilt-kart-v1-';
 export const MAX_PLAYERS = 4;

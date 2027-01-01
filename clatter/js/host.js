@@ -1,9 +1,9 @@
 // The TV: rolls the dice, keeps everyone's score, and shows it all.
 import qrcode from '../../vendor/qrcode.mjs';
-import { BOXES, ENCORE, LENGTHS, MAX_PLAYERS, ROLLS, addPlayer, box, createGame, current, encore, fill, find, finish, isOpen, madeOf, playFor, ranked, removePlayer, roll, setHold, start, total } from './rules.js?v=2';
-import { hostRoom } from './net.js?v=2';
-import { COLORS, die, logo } from './art.js?v=2';
-import { createSound } from './sound.js?v=2';
+import { BOXES, ENCORE, LENGTHS, MAX_PLAYERS, ROLLS, addPlayer, box, createGame, current, encore, fill, find, finish, isOpen, madeOf, playFor, ranked, removePlayer, roll, setHold, start, total } from './rules.js?v=3';
+import { hostRoom } from './net.js?v=3';
+import { COLORS, die, logo } from './art.js?v=3';
+import { createSound } from './sound.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const GONE = 20000; // away this long between games and your place is freed

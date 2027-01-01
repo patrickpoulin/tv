@@ -1,12 +1,12 @@
 // The TV: runs the rounds, draws them, and tells each phone how its goat is doing.
 import qrcode from '../../vendor/qrcode.mjs';
-import { hostRoom, MAX_PLAYERS } from './net.js?v=2';
-import { BOT_NAMES, COLORS, makeLook } from './players.js?v=2';
-import { drawCabbage, drawGoose, drawHat } from './art.js?v=2';
-import { createRenderer } from './render.js?v=2';
-import { createSound } from './sound.js?v=2';
-import { createMusic } from './music.js?v=2';
-import { advance, createRound } from './sim/round.js?v=2';
+import { hostRoom, MAX_PLAYERS } from './net.js?v=3';
+import { BOT_NAMES, COLORS, makeLook } from './players.js?v=3';
+import { drawCabbage, drawGoose, drawHat } from './art.js?v=3';
+import { createRenderer } from './render.js?v=3';
+import { createSound } from './sound.js?v=3';
+import { createMusic } from './music.js?v=3';
+import { advance, createRound } from './sim/round.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const NAME = 'Goat Rodeo';

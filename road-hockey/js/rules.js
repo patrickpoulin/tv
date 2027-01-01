@@ -1,6 +1,6 @@
 // Where the player is standing, where shots go, and what counts as a save.
 // No display or network code. Distances are in meters on the goal line: x is 0 in the middle, y is 0 on the road.
-import { middle } from './body.js?v=1';
+import { middle } from './body.js?v=2';
 
 export const GOAL = { half: 1.3, height: 1.95 };
 export const LEVELS = [

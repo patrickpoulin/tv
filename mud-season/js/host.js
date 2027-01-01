@@ -1,12 +1,12 @@
 // The TV: runs the race, draws it, and tells each phone how it's doing.
 import qrcode from '../../vendor/qrcode.mjs';
-import { hostRoom, MAX_PLAYERS } from './net.js?v=2';
-import { BOT_NAMES, COLORS, makeLook, ordinal } from './players.js?v=2';
-import { createProfile, createRenderer } from './render.js?v=2';
-import { createSound } from './sound.js?v=2';
-import { createMusic } from './music.js?v=2';
-import { TRACKS, createTrack } from './sim/track.js?v=2';
-import { advanceRace, createRace, formatTime, standings, warmUp } from './sim/race.js?v=2';
+import { hostRoom, MAX_PLAYERS } from './net.js?v=3';
+import { BOT_NAMES, COLORS, makeLook, ordinal } from './players.js?v=3';
+import { createProfile, createRenderer } from './render.js?v=3';
+import { createSound } from './sound.js?v=3';
+import { createMusic } from './music.js?v=3';
+import { TRACKS, createTrack } from './sim/track.js?v=3';
+import { advanceRace, createRace, formatTime, standings, warmUp } from './sim/race.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const RESULTS_DELAY = 3;

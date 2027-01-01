@@ -1,6 +1,6 @@
 // Reads a song file somebody picked and finds its beat. The file never leaves this device from here.
-import { findBeat } from './beat.js?v=1';
-import { LARGEST, writeAbout } from './share.js?v=1';
+import { findBeat } from './beat.js?v=2';
+import { LARGEST, writeAbout } from './share.js?v=2';
 
 const LONGEST = 7 * 60; // seconds
 const say = (text) => new Error(text);

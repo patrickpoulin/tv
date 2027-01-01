@@ -1,8 +1,8 @@
 // Draws a race with three.js. Reads the race, never changes it.
 import * as THREE from '../../vendor/three.min.js';
-import { COLORS } from './players.js?v=2';
-import { MAX_PLAYERS } from './net.js?v=2';
-import { RAMP } from './sim/track.js?v=2';
+import { COLORS } from './players.js?v=3';
+import { MAX_PLAYERS } from './net.js?v=3';
+import { RAMP } from './sim/track.js?v=3';
 
 const C = {
   sky: '#ffd9a8', skyTop: '#4fa3c7', sea: '#2f8fa8', sand: '#f0d3a0', grass: '#7fae4a', verge: '#93c055',

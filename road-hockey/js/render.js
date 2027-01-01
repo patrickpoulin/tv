@@ -1,6 +1,6 @@
 // Draws the street, the net and the goalie, seen from above and behind the net.
 // Reads the game and never changes it.
-import { GLOVE, HEAD, handOf, LEVELS, TUNING, BALL, GOAL } from './rules.js?v=1';
+import { GLOVE, HEAD, handOf, LEVELS, TUNING, BALL, GOAL } from './rules.js?v=2';
 
 const NET = 3, SHOOTER = 10.5; // meters from the eye to the goal line, and to the shooter
 const EYE = 2.25; // high enough to see the shooter over the goalie's head

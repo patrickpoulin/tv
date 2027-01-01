@@ -33,14 +33,14 @@ When a phone and the TV can't connect directly, the party's connection goes thro
 
 TVs hold on to old files and have no hard refresh, so every link and import carries `?v=N`. After changing anything in a game's folder, raise N throughout that folder and set the same `v` in `party/games.js`. A test compares `v` with the game's `index.html`, but doesn't catch an import you missed.
 
-For example, Bingo from 3 to 4, leaving the shared files' own numbers alone:
+For example, Bingo from 4 to 5, leaving the shared files' own numbers alone:
 
 ```sh
-sed -i -E '/vendor\/|bridge\.js/!s/\?v=3/?v=4/g' bingo/index.html $(find bingo/js bingo/css -type f)
+sed -i -E '/vendor\/|\.\.\/party\//!s/\?v=4/?v=5/g' bingo/index.html $(find bingo/js bingo/css -type f)
 ```
 
 - `party/` files share one number, used in `index.html` and `party/*.js`. Raise it when you change any of them.
-- `party/bridge.js` has its own number, in each game's `index.html`.
+- `party/bridge.js` has its own number, in each game's `index.html`, and so does `party/alone.js`, in each game's `js/main.js`.
 - `vendor/` numbers change only when those files do.
 
 ## Code the TV loads must run in Chrome 69
