@@ -152,6 +152,10 @@ The cards on the fridge show this move and the next ones. Each move lasts eight 
 
 The phone works out the song's beat and which parts sound alike, and the routine is built from that, so the chorus gets the same moves each time. The file goes straight from the phone to the TV and is forgotten when the game closes. It's never uploaded. The video never leaves the phone either.
 
+## Karaoke
+
+Being built, in `karaoke/`. `karaoke/tv-test.html` is a page to open on a TV, to check that YouTube’s player works in its browser. It plays a few seconds of four songs and lists what worked.
+
 ## Adding a game
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
