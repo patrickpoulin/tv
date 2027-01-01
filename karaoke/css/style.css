@@ -23,6 +23,8 @@ h1, h2, .wipe { font-weight: 800; font-style: italic; }
 
 /* Front page */
 #home { min-height: 100%; max-width: 1060px; margin: 0 auto; padding: 28px 22px; }
+.back { display: inline-block; margin-bottom: 22px; padding: 6px 14px 8px; border-radius: 8px; background: var(--deep); color: var(--cream); text-decoration: none; }
+#home .guide { margin-top: 40px; }
 #home h1 { font-size: 24vw; line-height: .95; letter-spacing: -.01em; }
 .lead { font-size: 25px; line-height: 1.2; margin: 10px 0 30px; }
 .ways { display: grid; grid-gap: 34px; }
@@ -131,6 +133,7 @@ h1, h2, .wipe { font-weight: 800; font-style: italic; }
 #results strong, #my-line strong { display: block; font-weight: 600; font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
 #results span { color: var(--soft); font-size: 18px; }
 #results .more { text-align: center; color: var(--butter); }
+#songs .terms { margin: 0; padding: 6px 16px 24px; font-size: 17px; }
 .empty { padding: 22px 16px; color: var(--soft); }
 #results .pasted { padding: 14px 16px; }
 #results .pasted .main { min-height: 52px; margin-top: 14px; border: 0; border-radius: 10px; text-align: center; font-size: 22px; }

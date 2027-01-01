@@ -154,9 +154,9 @@ The phone works out the song's beat and which parts sound alike, and the routine
 
 ## Karaoke
 
-Its own app, in `karaoke/`, at [annie.games/karaoke](https://annie.games/karaoke/). It isn't in the party's list of games and has its own code. The TV plays karaoke videos in YouTube's own player, and phones are the songbook.
+In `karaoke/`. Pick it in a party like any game, or open [annie.games/karaoke](https://annie.games/karaoke/) for a karaoke night with its own code. The TV plays karaoke videos in YouTube's own player, and phones are the songbook.
 
-1. Open the page on the TV and press **Start karaoke here**. Phones scan the QR code or type the code. Up to 30 can join, at any time.
+1. Open the page on the TV and press **Start karaoke here**. Phones scan the QR code or type the code. Up to 30 can join, at any time. In a party everyone's already in, and the limit is the party's twelve.
 2. On a phone, browse by artist, song or what's popular, search, or paste a YouTube link. If a song has several versions, pick one, then tap **Add to the line**.
 3. The TV calls each singer up by name. They tap **Start** on their phone when they're ready. They can also pause, start over or skip, and so can the first person who joined, or anyone with the TV's remote.
 4. After each song there are ten seconds for everyone to clap from their phones.

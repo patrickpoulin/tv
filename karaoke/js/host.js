@@ -1,21 +1,22 @@
 // The TV: plays the videos, keeps the line of singers, and calls each one up.
 // The TV loads this, so no ?. or ??.
 import qrcode from '../../vendor/qrcode.mjs';
-import { hostRoom } from './net.js?v=1';
-import { add, callNext, createLine, dropSinger, ended, passOver, refused, remove, start, upcoming, video } from './line.js?v=1';
-import { createPlayer } from './player.js?v=1';
-import { createClaps } from './claps.js?v=1';
-import { colorOf, esc, tag } from './look.js?v=1';
+import { hostRoom } from './net.js?v=2';
+import { add, callNext, createLine, dropSinger, ended, passOver, refused, remove, start, upcoming, video } from './line.js?v=2';
+import { createPlayer } from './player.js?v=2';
+import { createClaps } from './claps.js?v=2';
+import { colorOf, esc, tag } from './look.js?v=2';
 
 const $ = (id) => document.getElementById(id);
-const MOST = 30; // people
+const MOST = 30; // people, when it's opened on its own; a party has its own limit
 const FORGET = 20 * 60000; // phones sleep between songs, so keep a place for a good while
 const CLAPPING = 10000;
 
 export function startHost() {
   const line = createLine(), claps = createClaps();
+  const gone = {}; // names of people who left, in case their song is still on
   let help = '', clapTimer = null, missing = false;
-  const remembered = (() => { try { return sessionStorage.karaokeCode; } catch (err) { return ''; } })();
+  const remembered = window.party ? '' : (() => { try { return sessionStorage.karaokeCode; } catch (err) { return ''; } })();
 
   const room = hostRoom(MOST, /^\d{4}$/.test(remembered || '') ? remembered : '', {
     code: showCode,
@@ -25,7 +26,7 @@ export function startHost() {
     message: onMessage,
   });
   const list = () => Array.from(room.players.values());
-  const nameOf = (id) => { const p = room.players.get(id); return p ? p.name : 'Someone'; };
+  const nameOf = (id) => { const p = room.players.get(id); return p ? p.name : gone[id] || 'Someone'; };
 
   const player = createPlayer($('video'), {
     ready() { missing = false; refresh(); },
@@ -114,6 +115,7 @@ export function startHost() {
   }
   function leave(p) {
     const was = line.now;
+    gone[p.id] = p.name;
     room.remove(p);
     dropSinger(line, p.id);
     if (line.now === was) return;
@@ -203,8 +205,9 @@ export function startHost() {
   // ---- Joining ----
 
   function showCode(code) {
-    try { sessionStorage.karaokeCode = code; } catch (err) { /* storage blocked */ }
-    const here = new URL('.', location.href.split(/[?#]/)[0]), site = here.href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    try { if (!window.party) sessionStorage.karaokeCode = code; } catch (err) { /* storage blocked */ }
+    // In a party, new phones join at the front page. On its own, karaoke has its own page and code.
+    const here = new URL(window.party ? '../' : '.', location.href.split(/[?#]/)[0]), site = here.href.replace(/^https?:\/\//, '').replace(/\/$/, '');
     for (const el of document.querySelectorAll('.room-code')) el.textContent = code;
     for (const el of document.querySelectorAll('.room-url')) el.textContent = site;
     for (const [k, v] of new URLSearchParams(location.search)) here.searchParams.set(k, v);

@@ -8,7 +8,7 @@ test('every file is asked for at the same version', () => {
   const files = ['index.html', 'privacy.html', ...readdirSync(new URL('../js', import.meta.url)).map((f) => `js/${f}`)];
   const found = new Set();
   for (const f of files) {
-    const text = read(f).replace(/^.*vendor\/.*$/gm, '');
+    const text = read(f).replace(/^.*(vendor|party)\/.*$/gm, '');
     for (const [, v] of text.matchAll(/\?v=(\d+)/g)) found.add(v);
     assert.doesNotMatch(text, /(from|import\() ?'\.\/[\w.]+'/, f);
   }

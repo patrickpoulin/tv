@@ -1,6 +1,6 @@
 # Annie Games
 
-> Nine free party games for your TV or computer, with phones as the controllers. Racing, bingo, cards, dice, words and dancing. No app and no account.
+> Ten free party games for your TV or computer, with phones as the controllers. Racing, bingo, cards, dice, words, dancing and karaoke. No app and no account.
 
 One TV or computer shows the game and a 4-digit code. Each player joins from their phone’s browser with that code. Phones and the big screen should be on the same Wi-Fi.
 
@@ -13,6 +13,7 @@ One TV or computer shows the game and a 4-digit code. Each player joins from the
 - [Mud Season](https://annie.games/mud-season/): 1 to 4 players. Dirt bike racing. Tilt your phone to balance over the jumps, and mind the mud.
 - [Goat Rodeo](https://annie.games/goat-rodeo/): 1 to 4 players. A hedge maze battle. Grab the hat, butt the others out, and mind the geese.
 - [Hopscotch](https://annie.games/hopscotch/): 1 to 8 players. A word game. Three minutes to spell all you can from sixteen touching letters.
+- [Karaoke](https://annie.games/karaoke/): 1 to 12 players. A singalong, not a contest. Find karaoke videos on your phone, join the line and sing when the TV calls you up.
 - [Kitchen Party](https://annie.games/kitchen-party/): 1 or 2 players. A dance game. Follow Dot’s moves while your phone’s camera watches, to our tune or a song you own.
 - [Road Hockey](https://annie.games/road-hockey/): 1 player. A camera test. Your phone watches you move, and you’re the goalie on the TV.
 

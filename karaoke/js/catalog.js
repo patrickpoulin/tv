@@ -1,6 +1,6 @@
 // Fetches the song list from the helper (see helper/worker.js). Only phones load this.
-import { buildList, readPart } from './songs.js?v=1';
-import { STARTER } from './starter.js?v=1';
+import { buildList, readPart } from './songs.js?v=2';
+import { STARTER } from './starter.js?v=2';
 
 // For local testing: ?songs=9002 uses a helper on this computer.
 const port = ['localhost', '127.0.0.1'].includes(location.hostname) ? Number(new URLSearchParams(location.search).get('songs')) : 0;

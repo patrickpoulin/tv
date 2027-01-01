@@ -1,8 +1,8 @@
 // The phone: find a song, see the line, and run your own turn.
-import { joinRoom } from './net.js?v=1';
-import { loadSongs, lookUp } from './catalog.js?v=1';
-import { CHANNELS, clock, lettersIn, popular, search, videoIn } from './songs.js?v=1';
-import { esc, tag } from './look.js?v=1';
+import { joinRoom } from './net.js?v=2';
+import { loadSongs, lookUp } from './catalog.js?v=2';
+import { CHANNELS, clock, lettersIn, popular, search, videoIn } from './songs.js?v=2';
+import { esc, tag } from './look.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const PAGE = 120; // rows before "Show more"
@@ -62,6 +62,7 @@ export function startPhone(code, name, page) {
     html($('turn-detail'), detail);
     html($('acts'), lost ? '' : acts);
 
+    window.party?.playing(phase === 'play');
     $('line-count').textContent = waiting.length || '';
     html($('my-line'), waiting.length
       ? waiting.map((e, i) => `<li><i>${i + 1}</i><div><strong>${esc(e.song)}</strong><span>${tag(e.singer, e.name)} ${esc(e.artist)}</span></div>${e.singer === you || leads ? `<button type="button" data-remove="${e.id}" aria-label="Remove ${esc(e.song)}">Remove</button>` : ''}</li>`).join('')
