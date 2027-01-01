@@ -1,6 +1,6 @@
 # Annie Games
 
-> Nine free party games for your TV or computer, with phones as the controllers. Racing, bingo, cards, dice, words and dancing. No app and no account.
+> Ten free party games for your TV or computer, with phones as the controllers. Racing, bingo, cards, dice, words, dancing and karaoke. No app and no account.
 
 ## How it works
 
@@ -12,7 +12,7 @@
 
 ### What are Annie Games?
 
-Annie Games are free party games for one big screen, with everyone’s phone as a controller. There are nine: kart and dirt bike racing, cards, bingo, dice, a maze battle, a word game, dancing and street hockey.
+Annie Games are free party games for one big screen, with everyone’s phone as a controller. There are ten: kart and dirt bike racing, cards, bingo, dice, a maze battle, a word game, dancing, karaoke and street hockey.
 
 ### Do I need an app, an account or a console?
 
@@ -32,7 +32,7 @@ Yes. Every game except Not Uno works with one player, and Mud Season and Goat Ro
 
 ### Which games are best for a big group?
 
-Bingo takes up to twelve, Not Uno up to ten, and Clatter and Hopscotch up to eight. If a party is too big for a game, whoever has played least goes first.
+Bingo and Karaoke take up to twelve, Not Uno up to ten, and Clatter and Hopscotch up to eight. If a party is too big for a game, whoever has played least goes first.
 
 ### What happens to the camera video?
 
@@ -202,6 +202,28 @@ Hopscotch is a free word game for one to eight players. Sixteen letters are chal
 - When time’s up, any word that more than one player found is crossed out.
 - Three or four letters score 1, five score 2, six score 3, seven score 5, and eight or more score 11.
 - American, British and Canadian spellings all count.
+
+## Karaoke
+
+https://annie.games/karaoke/
+
+Karaoke is a free singalong for your TV and phones. The TV plays karaoke videos from YouTube, and each phone is a songbook. It runs in the browser, so there’s nothing to install.
+
+- Singers: 1 to 12 in a party, or up to 30 on its own page
+- Length: As long as you like
+
+### How it works
+
+1. Open this page on the TV and press Start karaoke here. It shows a 4-digit code.
+2. On each phone, scan the QR code or type the code.
+3. Find a song by artist or name, or paste a YouTube link, and add it to the line.
+4. When the TV calls your name, tap Start on your phone and sing. Everyone can clap from their phones afterwards.
+
+### Good to know
+
+- Singers take turns, however many songs each person adds.
+- You sing out loud in the room. Phones aren’t microphones, and nobody is scored.
+- The videos are YouTube’s, so some may start with an ad. Some channels don’t let their videos play here.
 
 ## Kitchen Party
 

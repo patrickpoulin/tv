@@ -24,7 +24,8 @@ let relayAt = -Infinity;
 
 // Resolves once the login is in place, or after a few seconds without one. Never fails.
 function getRelay() {
-  if (!RELAY || performance.now() - relayAt < 6 * 3600000) return Promise.resolve();
+  // In a party, the party already has the connection.
+  if (window.party || !RELAY || performance.now() - relayAt < 6 * 3600000) return Promise.resolve();
   const answer = fetch(RELAY).then((res) => {
     if (!res.ok) throw new Error(`status ${res.status}`);
     return res.json();
@@ -54,7 +55,7 @@ export function hostRoom(maxPlayers, oldCode, events) {
 
   function open(code) {
     peer = newPeer(PREFIX + code);
-    peer.on('open', () => { retry = 1000; patience = 0; events.trouble(false); events.code(code); });
+    peer.on('open', () => { retry = 1000; patience = 0; events.trouble(false); events.code(window.party ? window.party.code : code); });
     peer.on('connection', welcome);
     peer.on('error', (err) => {
       if (err.type === 'unavailable-id') {
@@ -138,7 +139,11 @@ export function hostRoom(maxPlayers, oldCode, events) {
   return {
     players,
     isAway,
-    leader: () => Array.from(players.values()).find((p) => !isAway(p)) || null,
+    // Whoever leads the party leads here too, however quickly each phone loaded.
+    leader() {
+      const here = Array.from(players.values()).filter((p) => !isAway(p));
+      return here.find((p) => window.party && window.party.leads(p.conn)) || here[0] || null;
+    },
     send(player, msg) { post(player.conn, msg); },
     remove(player) {
       players.delete(player.id);
