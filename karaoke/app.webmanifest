@@ -1,0 +1,13 @@
+{
+  "name": "Karaoke",
+  "short_name": "Karaoke",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12342d",
+  "theme_color": "#12342d",
+  "icons": [
+    { "src": "icon.svg?v=1", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

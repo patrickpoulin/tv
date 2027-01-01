@@ -78,7 +78,7 @@ window.onYouTubeIframeAPIReady = function () {
     playerVars: { playsinline: 1, rel: 0, origin: location.origin },
     events: {
       onReady: function () { check('load', 'YouTube’s player loads', true); log('ready'); },
-      onStateChange: function (e) { log('state ' + e.data); if (e.data === 1) playing(); },
+      onStateChange: function (e) { log('state ' + e.data); if (e.data === 5 && at > 0) player.playVideo(); if (e.data === 1) playing(); },
       onError: function (e) { log('error ' + e.data); refused(e.data); },
       onAutoplayBlocked: function () { log('autoplay blocked'); check('auto', 'Songs start by themselves', false); }
     }
@@ -110,7 +110,7 @@ function next() {
   }
   $('now').textContent = 'Song ' + (at + 1) + ' of ' + SONGS.length + '. Leave it running.';
   timer = setTimeout(function () { log('nothing happened'); check('song' + at, label(at), false); started = true; next(); }, GIVE_UP);
-  if (at === 0) { player.unMute(); player.setVolume(100); player.playVideo(); } else player.loadVideoById(SONGS[at].id);
+  if (at === 0) { player.unMute(); player.setVolume(100); player.playVideo(); } else player.cueVideoById(SONGS[at].id); // it says at this point if a video is blocked
 }
 $('go').onclick = function () {
   if (at >= 0) return;

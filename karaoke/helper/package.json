@@ -1,0 +1,12 @@
+{
+  "name": "annie-karaoke-songs",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.45.0" },
+  "cloudflare": {
+    "bindings": {
+      "YOUTUBE_KEY": { "description": "A YouTube Data API v3 key from Google Cloud" }
+    }
+  }
+}

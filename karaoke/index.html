@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karaoke for your TV and phones | Annie Games</title>
+<meta name="description" content="Free karaoke at home. The TV plays karaoke videos from YouTube, and everyone picks songs and joins the line on their phone.">
+<link rel="canonical" href="https://annie.games/karaoke/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Annie Games">
+<meta property="og:title" content="Karaoke for your TV and phones">
+<meta property="og:description" content="Free karaoke at home. The TV plays karaoke videos from YouTube, and everyone picks songs and joins the line on their phone.">
+<meta property="og:url" content="https://annie.games/karaoke/">
+<meta property="og:image" content="https://annie.games/karaoke/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12342d">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="app.webmanifest?v=1">
+<link rel="icon" href="icon.svg?v=1">
+<link rel="apple-touch-icon" href="icon.png?v=1">
+<link rel="stylesheet" href="css/style.css?v=1">
+<script>
+// A TV has no developer tools, so show what went wrong on the screen itself.
+function crashed(what) {
+  var box = document.getElementById('crash');
+  if (box) { box.hidden = false; box.textContent = 'Something went wrong: ' + what; }
+}
+// Errors inside YouTube's own script arrive as "Script error." with no details, and aren't ours.
+window.onerror = function (message, file, line) { if (file && file.indexOf(location.origin) === 0) crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
+</script>
+<script src="../vendor/peerjs.min.js?v=3" defer></script>
+<script type="module" src="js/main.js?v=1"></script>
+</head>
+<body data-view="home">
+
+<main id="home">
+  <h1><span class="wipe">Karaoke</span></h1>
+  <p class="lead">The TV plays the videos. Your phone is the songbook.</p>
+  <div class="ways">
+    <div class="host-way">
+      <h2>Is this the TV?</h2>
+      <p>Open this page on a TV or computer everyone can see. It shows a code to join with.</p>
+      <button id="host" class="main" type="button">Start karaoke here</button>
+      <p id="host-error" class="error" role="alert"></p>
+    </div>
+    <form id="join" novalidate>
+      <h2>Singing from this phone?</h2>
+      <div class="field"><label for="code">Code on the TV</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="join-error"></div>
+      <div class="field"><label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>
+      <button id="join-button" class="main" type="submit">Join</button>
+      <p id="join-error" class="error" role="alert"></p>
+    </form>
+  </div>
+  <p class="terms">The videos come from YouTube. By starting or joining, you agree to <a href="https://www.youtube.com/t/terms">YouTube’s Terms of Service</a> and our <a href="privacy.html">privacy page</a>.</p>
+</main>
+
+<section id="tv" data-phase="idle" hidden>
+  <div class="screen">
+    <div class="picture">
+      <div id="video"></div>
+      <div class="panel welcome">
+        <div class="wipe big">Karaoke</div>
+        <div class="join-big">
+          <div class="qr"></div>
+          <div><p>Scan this, or go to</p><p class="room-url"></p><p>and type</p><p class="room-code"></p></div>
+        </div>
+      </div>
+      <div class="panel call">
+        <p>Next up</p>
+        <div id="call-name" class="wipe"></div>
+        <p id="call-song"></p>
+        <p id="call-artist"></p>
+      </div>
+      <div class="panel clap">
+        <p id="clap-title"></p>
+        <div class="meter"><div id="clap-fill"></div></div>
+        <p id="clap-count"></p>
+      </div>
+    </div>
+    <aside>
+      <div class="join-small"><div class="qr"></div><div><p>Join with</p><p class="room-code"></p></div></div>
+      <h2 id="line-title"></h2>
+      <ol id="line"></ol>
+      <p id="trouble" hidden>New phones can’t join right now. Trying to reconnect.</p>
+    </aside>
+    <div class="strip">
+      <div class="words"><p><span id="strip-who"></span><span id="strip-title"></span></p><p id="strip-detail"></p></div>
+      <div class="buttons">
+        <button id="do-start" type="button">Start</button>
+        <button id="do-pause" type="button">Pause</button>
+        <button id="do-again" type="button">Start over</button>
+        <button id="do-skip" type="button">Skip</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="phone" hidden>
+  <header>
+    <div class="turn"><h2 id="turn-title"></h2><p id="turn-detail"></p></div>
+    <button id="leave" type="button">Leave</button>
+    <div id="acts"></div>
+  </header>
+  <div id="songs">
+    <div class="search"><input id="find" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Artist, song or YouTube link" aria-label="Find a song"><button id="clear" type="button" hidden>Clear</button></div>
+    <p id="about-list" hidden>This is a short starter list. The full songbook isn’t available right now, but any YouTube link works above.</p>
+    <div id="ways-in"><button type="button" data-by="popular">Popular</button><button type="button" data-by="artists">Artists</button><button type="button" data-by="songs">Songs</button></div>
+    <div id="letters"></div>
+    <div id="artist" hidden><button id="artist-back" type="button">All artists</button><h2 id="artist-name"></h2></div>
+    <ul id="results"></ul>
+  </div>
+  <div id="waiting" hidden><ol id="my-line"></ol></div>
+  <nav id="tabs"><button type="button" data-tab="songs">Songs</button><button type="button" data-tab="line">The line <span id="line-count"></span></button></nav>
+  <div id="sheet" hidden>
+    <div role="dialog" aria-labelledby="sheet-song">
+      <h2 id="sheet-song"></h2>
+      <p id="sheet-artist"></p>
+      <div id="takes"></div>
+      <div class="sheet-buttons"><button id="sheet-close" type="button">Back</button><button id="sheet-add" class="main" type="button">Add to the line</button></div>
+    </div>
+  </div>
+  <p id="note" role="status" hidden></p>
+</section>
+
+<p id="crash" role="alert" hidden></p>
+</body>
+</html>

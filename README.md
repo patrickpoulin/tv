@@ -154,7 +154,30 @@ The phone works out the song's beat and which parts sound alike, and the routine
 
 ## Karaoke
 
-Being built, in `karaoke/`. `karaoke/tv-test.html` is a page to open on a TV, to check that YouTube’s player works in its browser. It plays a few seconds of four songs and lists what worked.
+Its own app, in `karaoke/`, at [annie.games/karaoke](https://annie.games/karaoke/). It isn't in the party's list of games and has its own code. The TV plays karaoke videos in YouTube's own player, and phones are the songbook.
+
+1. Open the page on the TV and press **Start karaoke here**. Phones scan the QR code or type the code. Up to 30 can join, at any time.
+2. On a phone, browse by artist, song or what's popular, search, or paste a YouTube link. If a song has several versions, pick one, then tap **Add to the line**.
+3. The TV calls each singer up by name. They tap **Start** on their phone when they're ready. They can also pause, start over or skip, and so can the first person who joined, or anyone with the TV's remote.
+4. After each song there are ten seconds for everyone to clap from their phones.
+
+Singers take turns: whoever sang longest ago goes next, so adding five songs doesn't get you five in a row. Each person can have ten waiting.
+
+Some channels, Sing King among them, don't let their videos play on other sites. YouTube says so when a song is lined up, so the TV moves on to another version before the singer starts, or tells them there isn't one.
+
+YouTube's rules, which changes have to keep to: nothing may cover the player, it may only play while it's showing, ads can't be blocked, videos can't be downloaded, and the page must link to YouTube's terms and a privacy page (`privacy.html`).
+
+### The song list
+
+`karaoke/helper/` is a Cloudflare Worker, `annie-karaoke-songs`, that lists the videos on six karaoke channels that YouTube lets other sites play. Its address is `HELPER` in `js/catalog.js`, and the channels are `CHANNELS` in `worker.js`, with their display names in `js/songs.js`. Until it's set up, or if it's down, phones show the short list in `js/starter.js`, and pasted links still work.
+
+It reads 500 videos every three minutes until it has them all, then starts again every two weeks, because YouTube's rules let a site keep its data for only 30 days. The phone works out artists and songs from the titles. To set it up:
+
+1. In [Google Cloud](https://console.cloud.google.com/), make a project, turn on **YouTube Data API v3**, and create an API key. Restrict the key to that API. It's free.
+2. In Cloudflare, under Workers & Pages, create an application from this repository. Name it `annie-karaoke-songs`, with the deploy command `npx wrangler deploy --config karaoke/helper/wrangler.jsonc`. Cloudflare makes its storage by itself.
+3. In the Worker's settings, add the key as `YOUTUBE_KEY`, with the type Secret. Never put it in this repository.
+
+`karaoke/tv-test.html` checks whether YouTube's player works in a TV's browser. It plays a few seconds of four songs and lists what worked.
 
 ## Adding a game
 
@@ -195,6 +218,10 @@ Each page has its own title, description, share picture and [schema.org](https:/
 | `party/main.js`, `party/tv.js`, `party/phone.js` | The front page: deciding which kind of screen this is, then the party on the TV and on the phone |
 | `party/games.js` | The list of games, who sits out, and the party's colors |
 | `party/net.js` | The party's room and code |
+| `karaoke/js/line.js`, `karaoke/js/songs.js` | Karaoke's rules: whose turn is next, and reading artists and songs out of video titles |
+| `karaoke/js/host.js`, `karaoke/js/player.js` | The karaoke TV, and YouTube's player on it |
+| `karaoke/js/phone.js`, `karaoke/js/catalog.js` | The karaoke phone, and fetching the song list |
+| `karaoke/helper/` | The Cloudflare Worker that lists the songs |
 | `relay/` | The Cloudflare Worker that hands out logins for the relay |
 | `party/guide.css` | The “About” section on each game's page |
 | `party/wire.js`, `party/bridge.js` | How a game in a frame borrows the party's connection |
