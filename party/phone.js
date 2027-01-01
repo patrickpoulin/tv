@@ -1,7 +1,7 @@
 // The phone: wait with the party, pick a game, and hold the game's own phone screen in a frame.
-import { GAMES, colorOf, fit, gameOf } from './games.js?v=7';
-import { joinParty } from './net.js?v=7';
-import { phoneWire } from './wire.js?v=7';
+import { GAMES, colorOf, fit, gameOf } from './games.js?v=8';
+import { joinParty } from './net.js?v=8';
+import { phoneWire } from './wire.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 
