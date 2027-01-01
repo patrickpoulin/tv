@@ -108,7 +108,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <noscript><style>#about { display: block; }</style></noscript>
-<link rel="stylesheet" href="party/style.css?v=7">
+<link rel="stylesheet" href="party/style.css?v=8">
 <script>
 // A TV has no developer tools, so show what went wrong on the screen itself.
 function crashed(what) {
@@ -118,9 +118,19 @@ function crashed(what) {
 window.onerror = function (message, file, line) { crashed(message + ' (' + String(file).split('/').pop() + ':' + line + ')'); };
 </script>
 <script src="vendor/peerjs.min.js?v=3" defer></script>
-<script type="module" src="party/main.js?v=7"></script>
+<script type="module" src="party/main.js?v=8"></script>
 </head>
 <body>
+
+<!-- Computer: it could be either, so ask -->
+<main id="ask" hidden>
+  <h1>Annie Games</h1>
+  <p>What’s this computer for?</p>
+  <div class="choices">
+    <button id="ask-tv" type="button"><b>Show the games here</b><span>This is the screen everyone watches.</span></button>
+    <button id="ask-join" type="button"><b>Join a party</b><span>You have a code from another screen.</span></button>
+  </div>
+</main>
 
 <!-- Phone: joining -->
 <main id="join" hidden>
@@ -135,7 +145,7 @@ window.onerror = function (message, file, line) { crashed(message + ' (' + Strin
     <p id="join-error" role="alert"></p>
     <p class="fine">You join once for every game. iPhones ask about motion, which the racing games steer with.</p>
   </form>
-  <button id="be-tv" class="plain" type="button">Use this as the big screen</button>
+  <button id="be-tv" class="plain" type="button" hidden>Use this as the big screen</button>
 </main>
 
 <!-- TV: getting everyone in -->
@@ -154,6 +164,7 @@ window.onerror = function (message, file, line) { crashed(message + ' (' + Strin
     <div class="buttons">
       <button id="to-pick" class="go" type="button" disabled>Pick a game</button>
       <button id="big" class="plain" type="button">Full screen and sound</button>
+      <button id="not-tv" class="plain" type="button" hidden>Join a party instead</button>
     </div>
   </div>
   <p id="trouble" hidden>Can’t reach the join service. New phones can’t join yet. Trying again.</p>
@@ -166,7 +177,7 @@ window.onerror = function (message, file, line) { crashed(message + ' (' + Strin
     <p>Put one screen where everyone can see it, and play together with the phones you already have. There’s no app to install, no account and no console.</p>
     <h2>How it works</h2>
     <ol>
-      <li>Open annie.games on a TV or a computer everyone can see. It shows a 4-digit code.</li>
+      <li>Open annie.games on a TV, or on a computer everyone can see and choose “Show the games here.” It shows a 4-digit code.</li>
       <li>On each phone, scan the QR code or go to annie.games and type the code. Up to twelve can join.</li>
       <li>Pick a game. Everyone stays in the party, so nobody has to join again for the next one.</li>
     </ol>

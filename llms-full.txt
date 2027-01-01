@@ -4,7 +4,7 @@
 
 ## How it works
 
-1. Open annie.games on a TV or a computer everyone can see. It shows a 4-digit code.
+1. Open annie.games on a TV, or on a computer everyone can see and choose “Show the games here.” It shows a 4-digit code.
 2. On each phone, scan the QR code or go to annie.games and type the code. Up to twelve can join.
 3. Pick a game. Everyone stays in the party, so nobody has to join again for the next one.
 

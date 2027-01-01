@@ -4,7 +4,7 @@ Games for one big screen, with phones as the controllers. They run entirely in t
 
 ## Starting a party
 
-1. Open the site on a TV or a computer everyone can see. It shows a 4-digit code straight away. Press **Full screen and sound** there, because browsers allow both only after a press on the screen itself.
+1. Open the site on a TV, which shows a 4-digit code straight away. A computer could be the big screen or a player, so it asks first: choose **Show the games here**. Phones and tablets go straight to the form for joining. If a screen guesses wrong, add `?tv` to the address to make it the big screen. Press **Full screen and sound** there, because browsers allow both only after a press on the screen itself.
 2. On each phone, scan the QR code, or open the same site and type the code. Add a name, pick a color and tap **Join**. Up to twelve can join, at any time, and nobody has to join again for each game. iPhones ask for motion access, which the racing games need; allow it. Road Hockey and Kitchen Party ask for the camera when you play them.
 3. When everyone's in, the first player taps **Pick a game**. Then anyone can pick one from their phone, or with the TV's remote.
 
@@ -216,6 +216,7 @@ Each page has its own title, description, share picture and [schema.org](https:/
 | Path | What it does |
 | --- | --- |
 | `party/main.js`, `party/tv.js`, `party/phone.js` | The front page: deciding which kind of screen this is, then the party on the TV and on the phone |
+| `party/screen.js` | Telling a TV, a phone and a computer apart |
 | `party/games.js` | The list of games, who sits out, and the party's colors |
 | `party/net.js` | The party's room and code |
 | `karaoke/js/line.js`, `karaoke/js/songs.js` | Karaoke's rules: whose turn is next, and reading artists and songs out of video titles |
@@ -281,6 +282,6 @@ Each page has its own title, description, share picture and [schema.org](https:/
 | `vendor/mediapipe/` | MediaPipe Tasks Vision 0.10.35 and its lite pose model (Apache 2.0). Don't move to 1.0 or later without checking: from 1.0 it sends usage reports to Google. |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 6: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1, and so does `guide.css`. The “About” text in a game's `index.html` isn't used in a party, so changing only that needs no new number.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 8: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1, and so does `guide.css`. The “About” text in a game's `index.html` isn't used in a party, so changing only that needs no new number.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.

@@ -1,7 +1,9 @@
-// The front page. A big screen starts a party straight away; a phone gets the form to join one.
+// The front page. A TV starts a party straight away, a phone gets the form to join one, and a
+// computer is asked which it is.
 // The TV loads this, so no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
-import { COLORS } from './games.js?v=7';
-import { NAME_LENGTH, cleanName } from './net.js?v=7';
+import { COLORS } from './games.js?v=8';
+import { NAME_LENGTH, cleanName } from './net.js?v=8';
+import { screenKind } from './screen.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const errors = {
@@ -12,7 +14,7 @@ const errors = {
   offline: 'Couldn’t reach the join service. Check your internet connection and try again.',
   left: '',
 };
-const views = ['join', 'gather', 'pick', 'stage', 'party', 'play'];
+const views = ['ask', 'join', 'gather', 'pick', 'stage', 'party', 'play'];
 function show(id) {
   for (const view of views) $(view).hidden = view !== id;
   document.body.dataset.view = id;
@@ -20,7 +22,7 @@ function show(id) {
 
 async function beTv() {
   try {
-    const { startTv } = await import('./tv.js?v=7');
+    const { startTv } = await import('./tv.js?v=8');
     startTv(show);
   } catch (err) {
     console.error(err);
@@ -74,7 +76,7 @@ $('join-form').addEventListener('submit', async (event) => {
   $('join-button').disabled = true;
   $('join-button').textContent = 'Joining';
   await motion;
-  const { startPhone } = await import('./phone.js?v=7');
+  const { startPhone } = await import('./phone.js?v=8');
   startPhone(code, me, {
     joined() {
       // So a refresh keeps the code filled in.
@@ -94,9 +96,33 @@ $('join-form').addEventListener('submit', async (event) => {
 
 $('be-tv').addEventListener('click', beTv);
 
+// ---- Which screen is this? ----
+
 const params = new URLSearchParams(location.search), preset = params.get('code');
-// Touch screens are phones and tablets. TVs and computers are big and have a remote or a mouse.
-const handheld = matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0;
-if (/^\d{4}$/.test(preset || '')) { $('code').value = preset; show('join'); }
-else if (params.has('tv') || (!handheld && Math.min(screen.width, screen.height) >= 600)) beTv();
-else show('join');
+const kind = screenKind(navigator, matchMedia('(pointer: coarse)').matches);
+// A tablet can be propped up for everyone to see, but nobody crowds around a phone.
+$('be-tv').hidden = kind === 'phone' && Math.min(screen.width, screen.height) < 600;
+$('not-tv').hidden = kind !== 'computer';
+
+// Set once this tab has hosted, so refreshing a computer mid-party brings the party back.
+const hosted = () => { try { return !!sessionStorage.partyCode; } catch (err) { return false; } };
+
+$('ask-tv').addEventListener('click', beTv);
+$('ask-join').addEventListener('click', () => { show('join'); $('code').focus(); });
+$('not-tv').addEventListener('click', () => {
+  try { delete sessionStorage.partyCode; } catch (err) { /* storage blocked */ }
+  location.reload();
+});
+// An unfamiliar TV can end up here too, with only a remote.
+$('ask').addEventListener('keydown', (event) => {
+  if (/^Arrow(Left|Up)$/.test(event.key)) $('ask-tv').focus();
+  else if (/^Arrow(Right|Down)$/.test(event.key)) $('ask-join').focus();
+  else return;
+  event.preventDefault();
+});
+
+if (params.has('tv') || kind === 'tv') beTv();
+else if (/^\d{4}$/.test(preset || '')) { $('code').value = preset; show('join'); }
+else if (kind === 'phone') show('join');
+else if (hosted()) beTv();
+else { show('ask'); $('ask-tv').focus(); }
