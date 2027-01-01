@@ -1,11 +1,11 @@
 // The TV: plays the videos, keeps the line of singers, and calls each one up.
 // The TV loads this, so no ?. or ??.
 import qrcode from '../../vendor/qrcode.mjs';
-import { hostRoom } from './net.js?v=2';
-import { add, callNext, createLine, dropSinger, ended, passOver, refused, remove, start, upcoming, video } from './line.js?v=2';
-import { createPlayer } from './player.js?v=2';
-import { createClaps } from './claps.js?v=2';
-import { colorOf, esc, tag } from './look.js?v=2';
+import { hostRoom } from './net.js?v=3';
+import { add, callNext, createLine, dropSinger, ended, passOver, refused, remove, start, upcoming, video } from './line.js?v=3';
+import { createPlayer } from './player.js?v=3';
+import { createClaps } from './claps.js?v=3';
+import { colorOf, esc, tag } from './look.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const MOST = 30; // people, when it's opened on its own; a party has its own limit

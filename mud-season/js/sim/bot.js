@@ -1,6 +1,6 @@
 // Computer riders. They work the same controls as everyone else.
-import { LANES } from './track.js?v=2';
-import { TUNING, slopeAt, wrap } from './bike.js?v=2';
+import { LANES } from './track.js?v=3';
+import { TUNING, slopeAt, wrap } from './bike.js?v=3';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 

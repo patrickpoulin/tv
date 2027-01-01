@@ -1,6 +1,6 @@
 // Draws the kitchen, the dancer, the recipe cards on the fridge and the players in their picture frames.
 // Reads the game and never changes it. Runs on the TV, so no ?. or ??.
-import { CARD, FLOOR, MOVES, bodyOf, poseOn } from './moves.js?v=1';
+import { CARD, FLOOR, MOVES, bodyOf, poseOn } from './moves.js?v=2';
 
 const INK = '#33211d', LOUD = "'Spicy Rice', 'Arial Rounded MT Bold', sans-serif", PLAIN = "'Barlow Condensed', 'Arial Narrow', sans-serif";
 export const RATING_COLORS = { cold: '#8fb7c9', warm: '#ffd45c', hot: '#ff9436', sizzling: '#e8402f' };

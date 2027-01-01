@@ -1,7 +1,7 @@
 // The phone: your card, and a button to shout with.
-import { joinRoom } from './net.js?v=3';
-import { FREE, PATTERNS, letterOf } from './rules.js?v=3';
-import { INKS, ball, heading, patternIcon, square } from './art.js?v=3';
+import { joinRoom } from './net.js?v=4';
+import { FREE, PATTERNS, letterOf } from './rules.js?v=4';
+import { INKS, ball, heading, patternIcon, square } from './art.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const LEVELS = [['beginner', 'Beginner'], ['advanced', 'Advanced']];

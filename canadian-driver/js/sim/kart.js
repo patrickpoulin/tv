@@ -3,7 +3,7 @@
 // Yaw 0 faces +z and x = sin(yaw), z = cos(yaw). With x to the right on a map
 // and z down it, turning right makes yaw smaller, hence the minus signs below.
 
-import { RAMP } from './track.js?v=2';
+import { RAMP } from './track.js?v=3';
 
 export const TUNING = {
   topSpeed: 32,

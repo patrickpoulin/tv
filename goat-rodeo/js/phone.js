@@ -1,7 +1,7 @@
 // The phone: slide a thumb anywhere on the left to steer, tap the right to charge.
 // Eyes stay on the TV, so neither needs to be aimed at.
-import { joinRoom } from './net.js?v=2';
-import { COLORS, makeLook } from './players.js?v=2';
+import { joinRoom } from './net.js?v=3';
+import { COLORS, makeLook } from './players.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const KEYS = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 };

@@ -1,8 +1,8 @@
 // The phone: find a song, see the line, and run your own turn.
-import { joinRoom } from './net.js?v=2';
-import { loadSongs, lookUp } from './catalog.js?v=2';
-import { CHANNELS, clock, lettersIn, popular, search, videoIn } from './songs.js?v=2';
-import { esc, tag } from './look.js?v=2';
+import { joinRoom } from './net.js?v=3';
+import { loadSongs, lookUp } from './catalog.js?v=3';
+import { CHANNELS, clock, lettersIn, popular, search, videoIn } from './songs.js?v=3';
+import { esc, tag } from './look.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const PAGE = 120; // rows before "Show more"

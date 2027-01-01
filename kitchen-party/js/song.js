@@ -1,6 +1,6 @@
 // The TV's sound: the kitchen's own noises, the tune that comes with the game, and songs people bring.
 // Runs on the TV, so no ?. or ??.
-import { playTune } from './tune.js?v=1';
+import { playTune } from './tune.js?v=2';
 
 export function createSound() {
   const Context = window.AudioContext || window.webkitAudioContext;

@@ -1,9 +1,9 @@
 // The TV: calls the numbers, checks the cards, and shows how everyone's doing.
 import qrcode from '../../vendor/qrcode.mjs';
-import { LETTERS, MAX_PLAYERS, PATTERNS, addPlayer, callNext, claim, createGame, daub, find, finish, letterOf, removePlayer, start, toGo, winningCells } from './rules.js?v=3';
-import { hostRoom } from './net.js?v=3';
-import { INKS, ball, cardHtml, logo, patternIcon, plainBall } from './art.js?v=3';
-import { createSound } from './sound.js?v=3';
+import { LETTERS, MAX_PLAYERS, PATTERNS, addPlayer, callNext, claim, createGame, daub, find, finish, letterOf, removePlayer, start, toGo, winningCells } from './rules.js?v=4';
+import { hostRoom } from './net.js?v=4';
+import { INKS, ball, cardHtml, logo, patternIcon, plainBall } from './art.js?v=4';
+import { createSound } from './sound.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const GONE = 20000; // away this long between games and your place is freed

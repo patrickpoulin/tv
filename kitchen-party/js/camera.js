@@ -5,7 +5,7 @@
 import { PoseLandmarker } from '../../vendor/mediapipe/vision_bundle.mjs?v=1';
 
 const AT = new URL('../../vendor/mediapipe/', import.meta.url).href;
-const FILES = { wasm: 'vision_wasm_internal.wasm?v=1', model: 'pose_landmarker_lite.task?v=1' };
+const FILES = { wasm: 'vision_wasm_internal.wasm?v=2', model: 'pose_landmarker_lite.task?v=2' };
 const BYTES = 11153617 + 5777746; // both files, for the progress figure
 
 export async function openCamera(video) {
@@ -51,7 +51,7 @@ export async function track(video, { wasm, model }, wanted, seen, failed) {
     marker?.close();
     marker = null;
     marker = await PoseLandmarker.createFromOptions(
-      { wasmLoaderPath: `${AT}vision_wasm_internal.js?v=1`, wasmBinaryPath: wasm },
+      { wasmLoaderPath: `${AT}vision_wasm_internal.js?v=2`, wasmBinaryPath: wasm },
       { baseOptions: { modelAssetBuffer: model.slice(), delegate }, runningMode: 'VIDEO', numPoses: 1 },
     );
     using = delegate;

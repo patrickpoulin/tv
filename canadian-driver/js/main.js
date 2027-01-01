@@ -1,8 +1,9 @@
 // Front page: either become the big screen, or join one with its code.
 // Everything the TV loads (all but controller.js and tilt.js) must run in the old Chrome built into
 // Samsung TVs, back to version 69: no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
-import { askForMotion } from './tilt.js?v=2';
-import { COLORS, NAME_LENGTH, cleanName } from './players.js?v=2';
+import { askForMotion } from './tilt.js?v=3';
+import { COLORS, NAME_LENGTH, cleanName } from './players.js?v=3';
+import { offerFullScreen, openAlone } from '../../party/alone.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const errors = {
@@ -28,14 +29,15 @@ $('colors').append(...COLORS.map((c, i) => {
 
 const preset = new URLSearchParams(location.search).get('code');
 if (/^\d{4}$/.test(preset || '')) $('code').value = preset;
-else if (matchMedia('(min-width: 800px) and (hover: hover)').matches) $('host').focus(); // lets a TV remote just press OK
+else if (matchMedia('(min-width: 800px) and (hover: hover)').matches) $('host').focus(); // Enter starts it
 
 $('host').addEventListener('click', async () => {
   $('host').disabled = true;
   try {
-    const { startHost } = await import('./host.js?v=2');
+    const { startHost } = await import('./host.js?v=3');
     show('screen');
     startHost();
+    offerFullScreen();
   } catch (err) {
     console.error(err);
     if (window.party) { window.party.exit(); return; }
@@ -70,7 +72,7 @@ $('join').addEventListener('submit', async (event) => {
     $('join-error').textContent = message;
   };
   const allowed = await motion;
-  const { startController } = await import('./controller.js?v=2');
+  const { startController } = await import('./controller.js?v=3');
   startController(code, me, allowed, {
     joined: () => show('controller'),
     failed: (why) => { if (window.party) window.party.exit(why); else { show('home'); reset(errors[why]); } },
@@ -92,4 +94,4 @@ if (window.party) {
     if (mine) mine.checked = true;
     $('join').dispatchEvent(new Event('submit', { cancelable: true }));
   }
-}
+} else openAlone($('host'));

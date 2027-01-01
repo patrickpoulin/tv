@@ -156,7 +156,7 @@ The phone works out the song's beat and which parts sound alike, and the routine
 
 In `karaoke/`. Pick it in a party like any game, or open [annie.games/karaoke](https://annie.games/karaoke/) for a karaoke night with its own code. The TV plays karaoke videos in YouTube's own player, and phones are the songbook.
 
-1. Open the page on the TV and press **Start karaoke here**. Phones scan the QR code or type the code. Up to 30 can join, at any time. In a party everyone's already in, and the limit is the party's twelve.
+1. Open the page on the TV, or on a computer and press **Start karaoke here**. Phones scan the QR code or type the code. Up to 30 can join, at any time. In a party everyone's already in, and the limit is the party's twelve.
 2. On a phone, browse by artist, song or what's popular, search, or paste a YouTube link. If a song has several versions, pick one, then tap **Add to the line**.
 3. The TV calls each singer up by name. They tap **Start** on their phone when they're ready. They can also pause, start over or skip, and so can the first person who joined, or anyone with the TV's remote.
 4. After each song there are ten seconds for everyone to clap from their phones.
@@ -183,10 +183,10 @@ It reads 500 videos every three minutes until it has them all, then starts again
 
 1. Give it its own folder with an `index.html`. Libraries and fonts are in `vendor/`.
 2. Add it to `GAMES` in `party/games.js`, with a 2000×1125 `poster.webp` and a 1200-wide `poster-small.webp` in its folder.
-3. Copy the way an existing game joins: `party/bridge.js` loaded right after PeerJS, the `window.party` block at the end of `js/main.js`, the `window.party` lines in `js/net.js` and `showCode`, and a call to `window.party.playing(true or false)` on the phone as rounds start and end.
+3. Copy the way an existing game joins: `party/bridge.js` loaded right after PeerJS, the `window.party` block at the end of `js/main.js`, with `openAlone` and `offerFullScreen` from `party/alone.js`, the `window.party` lines in `js/net.js` and `showCode`, and a call to `window.party.playing(true or false)` on the phone as rounds start and end.
 4. Add its page to search: copy the tags in the `<head>` and the “About” section from another game's `index.html`, make a 1200×630 `share.jpg`, and add the game to the list on the front page, `sitemap.xml`, `llms.txt` and `llms-full.txt`. A test checks all of these.
 
-Inside a party a game runs in a frame. It still thinks it opens its own PeerJS room, but the party hands it a stand-in that uses the connection each phone already has. Opened directly, such as at `/bingo/`, a game still works alone with its own code, which is handy for testing.
+Inside a party a game runs in a frame. It still thinks it opens its own PeerJS room, but the party hands it a stand-in that uses the connection each phone already has. Opened directly, such as at `/bingo/`, a game still works alone with its own code: a TV starts it by itself, phones get only the form for joining, and computers choose. That is handy for testing.
 
 ## Hosting
 
@@ -217,6 +217,7 @@ Each page has its own title, description, share picture and [schema.org](https:/
 | --- | --- |
 | `party/main.js`, `party/tv.js`, `party/phone.js` | The front page: deciding which kind of screen this is, then the party on the TV and on the phone |
 | `party/screen.js` | Telling a TV, a phone and a computer apart |
+| `party/alone.js` | What a game's own page does on a TV or a phone when there's no party |
 | `party/games.js` | The list of games, who sits out, and the party's colors |
 | `party/net.js` | The party's room and code |
 | `karaoke/js/line.js`, `karaoke/js/songs.js` | Karaoke's rules: whose turn is next, and reading artists and songs out of video titles |
@@ -282,6 +283,6 @@ Each page has its own title, description, share picture and [schema.org](https:/
 | `vendor/mediapipe/` | MediaPipe Tasks Vision 0.10.35 and its lite pose model (Apache 2.0). Don't move to 1.0 or later without checking: from 1.0 it sends usage reports to Google. |
 | `vendor/` | Shared by all the games: three.js 0.188, PeerJS 1.5.5 (converted with `esbuild --target=chrome69` for older TVs), qrcode-generator 2.0.4 (all MIT) and Barlow Condensed (OFL) |
 
-Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 3: `sed -i 's/?v=3/?v=4/' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 4`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 8: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1, and so does `guide.css`. The “About” text in a game's `index.html` isn't used in a party, so changing only that needs no new number.
+Browsers keep files for about ten minutes, and TVs have no hard refresh. When you change a game, raise its number in every `?v=` in its folder and its `v` in `party/games.js`. For Bingo, which is on 4: `sed -i -E '/vendor\/|\.\.\/party\//!s/\?v=4/?v=5/g' bingo/index.html $(find bingo/js bingo/css -type f)`, then set `v: 5`. A test checks that the two match. Leave the `vendor/` numbers alone unless those files change. The party's own files are on 9: raise the number in `index.html` and `party/*.js`. `bridge.js` has its own number, in each game's `index.html`, and is on 1, and so do `guide.css` and `alone.js`. The “About” text in a game's `index.html` isn't used in a party, so changing only that needs no new number.
 
 Run the tests with `npm test`. To work on it, `npm start` serves it on port 8080. Phones only share motion data with HTTPS pages, so test tilt on the published site. To test the card game with several players on one computer, open each in a separate private window or browser, because a browser keeps one seat.

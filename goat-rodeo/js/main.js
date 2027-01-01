@@ -1,7 +1,8 @@
 // Front page: either become the big screen, or join one with its code.
 // Everything the TV loads (all but phone.js) must run in the old Chrome built into
 // Samsung TVs, back to version 69: no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
-import { COLORS, NAME_LENGTH, cleanName } from './players.js?v=2';
+import { COLORS, NAME_LENGTH, cleanName } from './players.js?v=3';
+import { offerFullScreen, openAlone } from '../../party/alone.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const errors = {
@@ -28,14 +29,15 @@ $('colors').append(...COLORS.map((c, i) => {
 
 const preset = new URLSearchParams(location.search).get('code');
 if (/^\d{4}$/.test(preset || '')) $('code').value = preset;
-else if (matchMedia('(min-width: 800px) and (hover: hover)').matches) $('host').focus(); // lets a TV remote just press OK
+else if (matchMedia('(min-width: 800px) and (hover: hover)').matches) $('host').focus(); // Enter starts it
 
 $('host').addEventListener('click', async () => {
   $('host').disabled = true;
   try {
-    const { startHost } = await import('./host.js?v=2');
+    const { startHost } = await import('./host.js?v=3');
     show('screen');
     startHost();
+    offerFullScreen();
   } catch (err) {
     console.error(err);
     if (window.party) { window.party.exit(); return; }
@@ -65,7 +67,7 @@ $('join').addEventListener('submit', async (event) => {
   $('join-error').textContent = '';
   $('join-button').disabled = true;
   $('join-button').textContent = 'Joining';
-  const { startPhone } = await import('./phone.js?v=2');
+  const { startPhone } = await import('./phone.js?v=3');
   startPhone(code, me, {
     joined: () => show('pad'),
     failed(why) {
@@ -93,4 +95,4 @@ if (window.party) {
     if (mine) mine.checked = true;
     $('join').dispatchEvent(new Event('submit', { cancelable: true }));
   }
-}
+} else openAlone($('host'));

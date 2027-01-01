@@ -1,7 +1,7 @@
 // The phone: roll, tap the dice to keep, and pick a box on your scorecard.
-import { joinRoom } from './net.js?v=2';
-import { BOXES, ENCORE, ROLLS, box, encore, isOpen, madeOf, numbersTotal, scoreFor, total } from './rules.js?v=2';
-import { COLORS, die } from './art.js?v=2';
+import { joinRoom } from './net.js?v=3';
+import { BOXES, ENCORE, ROLLS, box, encore, isOpen, madeOf, numbersTotal, scoreFor, total } from './rules.js?v=3';
+import { COLORS, die } from './art.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const TUMBLE = 900; // the same as on the TV

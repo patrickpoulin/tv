@@ -1,9 +1,9 @@
 // The TV: shows the letters and the clock, checks everyone's words, and adds up the scores.
 import qrcode from '../../vendor/qrcode.mjs';
-import { MAX_PLAYERS, SECONDS, addPlayer, createGame, find, finish, isIn, ranked, removePlayer, scored, start, total, tryWord } from './rules.js?v=1';
-import { hostRoom } from './net.js?v=1';
-import { COLORS, logo, square } from './art.js?v=1';
-import { createSound } from './sound.js?v=1';
+import { MAX_PLAYERS, SECONDS, addPlayer, createGame, find, finish, isIn, ranked, removePlayer, scored, start, total, tryWord } from './rules.js?v=2';
+import { hostRoom } from './net.js?v=2';
+import { COLORS, logo, square } from './art.js?v=2';
+import { createSound } from './sound.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const GONE = 20000; // away this long between rounds and your place is freed
@@ -31,7 +31,7 @@ export function startHost() {
 
   // The word list is a big file, so nobody can start until it's here.
   function loadWords() {
-    fetch('words/words.txt?v=1')
+    fetch('words/words.txt?v=2')
       .then((r) => { if (!r.ok) throw new Error(`Word list: ${r.status}`); return r.text(); })
       .then((text) => { words = new Set(text.trim().split('\n')); refresh(); })
       .catch((err) => { console.warn(err); setTimeout(loadWords, 3000); });

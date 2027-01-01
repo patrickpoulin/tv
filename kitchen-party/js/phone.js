@@ -1,8 +1,8 @@
 // The phone: picks the song, then stands by the TV, watches one player, and sends the TV where their body is.
-import { joinRoom } from './net.js?v=1';
-import { COLORS, makeLook } from './players.js?v=1';
-import { sendSong } from './share.js?v=1';
-import { believable, pack, turnedAspect, uprightTurns } from './body.js?v=1';
+import { joinRoom } from './net.js?v=2';
+import { COLORS, makeLook } from './players.js?v=2';
+import { sendSong } from './share.js?v=2';
+import { believable, pack, turnedAspect, uprightTurns } from './body.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
@@ -57,7 +57,7 @@ export function startPhone(code, wanted, page) {
     const mine = sender = { got() {}, stop() {} };
     const working = (text) => { if (sender === mine || busy) { busy = text; showSong(); } };
     try {
-      const { readSong } = await import('./pick.js?v=1');
+      const { readSong } = await import('./pick.js?v=2');
       const { bytes, about } = await readSong(file, working);
       if (sender !== mine || over) return; // they chose something else meanwhile
       busy = 'Sending it to the TV';
@@ -97,7 +97,7 @@ export function startPhone(code, wanted, page) {
     $('camera-error').textContent = '';
     say('Starting the camera');
     try {
-      const { openCamera, loadFiles, track } = await import('./camera.js?v=1');
+      const { openCamera, loadFiles, track } = await import('./camera.js?v=2');
       // Ask first, while the tap still counts, then fetch the tracking files.
       stream = await openCamera(video);
       if (over) { stopCamera(); return; }
@@ -192,7 +192,7 @@ export function startPhone(code, wanted, page) {
     keepAwake();
     if (!stream) return;
     if (stream.getVideoTracks().some((t) => t.readyState === 'ended')) {
-      try { const { openCamera } = await import('./camera.js?v=1'); stream = await openCamera(video); } catch (err) { broke(err); }
+      try { const { openCamera } = await import('./camera.js?v=2'); stream = await openCamera(video); } catch (err) { broke(err); }
     } else video.play().catch(() => {});
   }
   document.addEventListener('visibilitychange', back);

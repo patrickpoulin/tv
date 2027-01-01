@@ -1,10 +1,10 @@
 // The TV: puts the player in the net, takes the shots, and measures how far behind them it is.
 import qrcode from '../../vendor/qrcode.mjs';
-import { hostRoom } from './net.js?v=1';
-import { unpack } from './body.js?v=1';
-import { LEVELS, SHOTS, TUNING, advance, createGame, createTiming, follow, handsUp, placeOf, retake, roomOf, savesIn, toGoal } from './rules.js?v=1';
-import { createRenderer } from './render.js?v=1';
-import { createSound } from './sound.js?v=1';
+import { hostRoom } from './net.js?v=2';
+import { unpack } from './body.js?v=2';
+import { LEVELS, SHOTS, TUNING, advance, createGame, createTiming, follow, handsUp, placeOf, retake, roomOf, savesIn, toGoal } from './rules.js?v=2';
+import { createRenderer } from './render.js?v=2';
+import { createSound } from './sound.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };

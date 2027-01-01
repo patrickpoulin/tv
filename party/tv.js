@@ -2,9 +2,9 @@
 // Must run in the old Chrome built into Samsung TVs, back to version 69:
 // no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
 import qrcode from '../vendor/qrcode.mjs';
-import { GAMES, MAX_PARTY, chooseSeats, colorOf, fit, gameOf, pickColor } from './games.js?v=8';
-import { hostParty } from './net.js?v=8';
-import { tvWire } from './wire.js?v=8';
+import { GAMES, MAX_PARTY, chooseSeats, colorOf, fit, gameOf, pickColor } from './games.js?v=9';
+import { hostParty } from './net.js?v=9';
+import { tvWire } from './wire.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 const FORGET = 300000; // away this long and your place in the party goes

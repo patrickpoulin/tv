@@ -58,6 +58,9 @@ h1, h2, .wipe { font-weight: 800; font-style: italic; }
 [data-phase='play'] #video { visibility: visible; }
 .panel { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; padding: 0 8rem; }
 [data-phase='idle'] .welcome, [data-phase='call'] .call, [data-phase='clap'] .clap { display: flex; }
+.welcome .source { margin-top: 3rem; font-size: 2.2rem; color: var(--soft); }
+#full-screen { top: auto !important; right: 3rem; bottom: 4.5rem; left: auto !important; transform: none !important; }
+#tv:not([data-phase='idle']) ~ #full-screen { display: none; } /* nothing may cover YouTube's player */
 .panel .wipe { align-self: flex-start; }
 .wipe.big { font-size: 27rem; line-height: .95; margin-bottom: 4rem; }
 .join-big { display: flex; align-items: center; font-size: 4rem; }

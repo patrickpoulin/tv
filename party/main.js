@@ -1,9 +1,9 @@
 // The front page. A TV starts a party straight away, a phone gets the form to join one, and a
 // computer is asked which it is.
 // The TV loads this, so no ?. or ??, .at(), replaceChildren() or Object.fromEntries().
-import { COLORS } from './games.js?v=8';
-import { NAME_LENGTH, cleanName } from './net.js?v=8';
-import { screenKind } from './screen.js?v=8';
+import { COLORS } from './games.js?v=9';
+import { NAME_LENGTH, cleanName } from './net.js?v=9';
+import { screenKind } from './screen.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 const errors = {
@@ -22,7 +22,7 @@ function show(id) {
 
 async function beTv() {
   try {
-    const { startTv } = await import('./tv.js?v=8');
+    const { startTv } = await import('./tv.js?v=9');
     startTv(show);
   } catch (err) {
     console.error(err);
@@ -76,7 +76,7 @@ $('join-form').addEventListener('submit', async (event) => {
   $('join-button').disabled = true;
   $('join-button').textContent = 'Joining';
   await motion;
-  const { startPhone } = await import('./phone.js?v=8');
+  const { startPhone } = await import('./phone.js?v=9');
   startPhone(code, me, {
     joined() {
       // So a refresh keeps the code filled in.

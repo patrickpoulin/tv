@@ -1,8 +1,8 @@
 // The phone: thumbs for gas, turbo and lanes; tilt it, or use two more buttons, to balance.
-import { joinRoom } from './net.js?v=2';
-import { askForMotion, createTilt } from './tilt.js?v=2';
-import { COLORS, makeLook, ordinal } from './players.js?v=2';
-import { TRACKS } from './sim/track.js?v=2';
+import { joinRoom } from './net.js?v=3';
+import { askForMotion, createTilt } from './tilt.js?v=3';
+import { COLORS, makeLook, ordinal } from './players.js?v=3';
+import { TRACKS } from './sim/track.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'back', ArrowRight: 'forward', ' ': 'gas', Shift: 'turbo' };
